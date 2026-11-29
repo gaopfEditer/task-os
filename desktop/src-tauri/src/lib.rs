@@ -749,7 +749,15 @@ pub fn run() {
             if let Err(err) = switch_main_to_bundled_frontend(app.handle()) {
                 eprintln!("主窗口切到内嵌前端失败: {err}");
             }
-            ensure_price_bubble(app.handle())?;
+            if let Err(err) = ensure_price_bubble(app.handle()) {
+                // 气泡创建失败不应让整进程退出（否则会表现为「闪一下就没」）
+                eprintln!("行情气泡创建失败（主窗口仍保留）: {err}");
+            }
+            if let Some(main) = app.get_webview_window("main") {
+                let _ = main.show();
+                let _ = main.unminimize();
+                let _ = main.set_focus();
+            }
             // 开发版自启会注册 debug exe，现已可无 1420 自举；正式环境建议用 release 安装包并自启。
             if let Err(err) = app.autolaunch().enable() {
                 eprintln!("开机自启注册失败: {err}");

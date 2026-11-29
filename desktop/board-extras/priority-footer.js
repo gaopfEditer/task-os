@@ -12,8 +12,24 @@ export var STORAGE_KEYS = {
   seen: 'taskos.desktop.priority.seen',
   notify: 'taskos.desktop.priority.notify',
   range: 'taskos.desktop.priority.range',
+  footerTab: 'taskos.desktop.priority.footerTab',
   debug: 'taskos.desktop.priority.debug'
 };
+
+export var PRIORITY_FOOTER_TABS = Object.freeze([
+  Object.freeze({ id: 'main', name: '主要关注' }),
+  Object.freeze({ id: 'copy', name: '跟单信号' }),
+  Object.freeze({ id: 'telegram', name: 'Telegram信号' }),
+  Object.freeze({ id: 'strategy', name: '策略推荐' })
+]);
+
+export var DEFAULT_FOOTER_TAB = 'main';
+export var BINANCE_COPY_ROOT_SOURCE_ID = 'binance_copy_trading';
+
+export var KOLVIP_STRATEGY_SOURCES = Object.freeze([
+  Object.freeze({ id: 'strategy_dabiaoke', name: '大镖客会员策略' }),
+  Object.freeze({ id: 'strategy_drhash', name: 'Dr.Hash会员群' })
+]);
 
 /** Public relay on the VPS. Used only when the user has not saved a base URL. */
 export var DEFAULT_BASE_URL = 'https://op.g.ezcoin.ink';
@@ -62,10 +78,9 @@ export var QUEUE_LIMIT = 200;
 export var SEEN_CAP = 800;
 export var DEFAULT_ITEM_RANGE = 'today';
 export var ITEM_RANGE_OPTIONS = Object.freeze([
-  Object.freeze({ id: 'today', name: '今天 0 点起' }),
-  Object.freeze({ id: '24h', name: '最近 24h' }),
-  Object.freeze({ id: 'week', name: '最近一周' }),
-  Object.freeze({ id: 'all', name: '全部' })
+  Object.freeze({ id: 'today', name: '今天' }),
+  Object.freeze({ id: '24h', name: '近24h' }),
+  Object.freeze({ id: 'week', name: '近一周' })
 ]);
 export var LIST_FOLD_LIMIT = 4;
 export var TEXT_FOLD_LINES = 4;
@@ -185,8 +200,11 @@ export function priorityNotice(item, sourceName) {
     var summary = buildCdpPlatformSummary(item, [item]);
     if (summary) parts.push(summary.split('\n')[0]);
   } else {
+    var pmeta = metaOf(item);
+    if (pmeta.via === 'copy_trading' && pmeta.isClose) parts.push('平仓提醒');
     if (view.symbol) parts.push(view.symbol);
     if (view.direction) parts.push(view.direction);
+    if (view.yieldValue) parts.push(view.yieldValue);
   }
   var body = parts.join(' ');
   if (!body) body = view.text || '新优先卡片';
@@ -415,14 +433,88 @@ export function isAutoscriptFeedSourceId(id) {
   return KOLVIP_AUTOTRADE_SOURCES.some(function (src) { return src.id === s; });
 }
 
+export function prioritySourceTab(sourceId) {
+  var s = String(sourceId || '');
+  if (!s) return 'main';
+  if (s === BINANCE_COPY_ROOT_SOURCE_ID || s.indexOf('copy_lead_') === 0) return 'copy';
+  if (s.indexOf('tg_') === 0) return 'telegram';
+  if (s.indexOf('strategy_') === 0) return 'strategy';
+  return 'main';
+}
+
+export function isExtendedAutoscriptFeedSourceId(id) {
+  if (isAutoscriptFeedSourceId(id)) return true;
+  var tab = prioritySourceTab(id);
+  return tab === 'copy' || tab === 'telegram' || tab === 'strategy';
+}
+
 export function isLocalPrioritySourceId(id) {
-  return id === OI_REPORT_SOURCE_ID || isAutoscriptFeedSourceId(id);
+  return id === OI_REPORT_SOURCE_ID || isExtendedAutoscriptFeedSourceId(id);
+}
+
+export function parseFooterTabKey(raw) {
+  var key = String(raw || '').trim();
+  for (var i = 0; i < PRIORITY_FOOTER_TABS.length; i++) {
+    if (PRIORITY_FOOTER_TABS[i].id === key) return key;
+  }
+  return DEFAULT_FOOTER_TAB;
+}
+
+export function footerTabLabel(tabId) {
+  for (var i = 0; i < PRIORITY_FOOTER_TABS.length; i++) {
+    if (PRIORITY_FOOTER_TABS[i].id === tabId) return PRIORITY_FOOTER_TABS[i].name;
+  }
+  return PRIORITY_FOOTER_TABS[0].name;
+}
+
+/**
+ * @param {string} tabId
+ * @param {Array<{id:string,name?:string}>} sources
+ * @param {Array<{source?:string}>} [items]
+ */
+export function arrangeSourcesForFooterTab(tabId, sources, items) {
+  var tab = parseFooterTabKey(tabId);
+  var list = sources && sources.length ? sources.slice() : DEFAULT_SOURCES.slice();
+  if (tab === 'main') {
+    return arrangePrioritySources(list.filter(function (src) {
+      return src && prioritySourceTab(src.id) === 'main';
+    }));
+  }
+  var seen = Object.create(null);
+  /** @type {Array<{id:string,name:string}>} */
+  var out = [];
+  function add(source) {
+    if (!source || !source.id || seen[source.id]) return;
+    if (prioritySourceTab(source.id) !== tab) return;
+    seen[source.id] = true;
+    out.push({ id: source.id, name: source.name || source.id });
+  }
+  list.forEach(add);
+  (items || []).forEach(function (item) {
+    if (!item || !item.source) return;
+    if (prioritySourceTab(item.source) !== tab) return;
+    add({ id: item.source, name: item.source });
+  });
+  if (tab === 'copy' && !seen[BINANCE_COPY_ROOT_SOURCE_ID]) {
+    add({ id: BINANCE_COPY_ROOT_SOURCE_ID, name: '币安带单' });
+  }
+  if (tab === 'strategy') {
+    KOLVIP_STRATEGY_SOURCES.forEach(function (src) {
+      if (!seen[src.id]) add(src);
+    });
+  }
+  out.sort(function (a, b) {
+    return String(a.name).localeCompare(String(b.name), 'zh-Hans-CN');
+  });
+  return out;
 }
 
 export function localPriorityAlwaysOn() {
   var map = { oi_report: true };
   AUTOSCRIPT_FEED_SOURCES.forEach(function (src) { map[src.id] = true; });
   KOLVIP_AUTOTRADE_SOURCES.forEach(function (src) { map[src.id] = true; });
+  KOLVIP_STRATEGY_SOURCES.forEach(function (src) { map[src.id] = true; });
+  map[BINANCE_COPY_ROOT_SOURCE_ID] = true;
   return map;
 }
 
@@ -522,7 +614,7 @@ export function isTradeCard(item) {
   var meta = metaOf(item);
   var kind = String(meta.kind || '').trim();
   if (kind === 'card' || kind === 'order' || kind === 'cdp') return true;
-  if (meta.via === 'ocr' || meta.via === 'text' || meta.via === 'card' || meta.via === 'order' || meta.via === 'cdp') return true;
+  if (meta.via === 'ocr' || meta.via === 'text' || meta.via === 'card' || meta.via === 'order' || meta.via === 'cdp' || meta.via === 'copy_trading') return true;
   if (firstEntry(card, SYMBOL_KEYS) || firstEntry(card, DIRECTION_KEYS) || firstEntry(card, YIELD_KEYS)) return true;
   if (meta.yield_pct != null && meta.yield_pct !== '' && (typeof meta.yield_pct === 'number' || typeof meta.yield_pct === 'string')) {
     return true;
@@ -770,7 +862,10 @@ export function formatCdpRunMainLine(signal) {
   var symbol = signal.symbol || '—';
   var direction = signal.direction || '—';
   var opened = signal.openedAt ? signal.openedAt : '—';
-  return channel + ' · ' + symbol + ' · ' + direction + ' · 开单 ' + opened;
+  var line = channel + ' · ' + symbol + ' · ' + direction + ' · 开单 ' + opened;
+  var cid = String(signal.cardId || '').trim();
+  if (cid) line += ' · #' + cid;
+  return line;
 }
 
 export function buildCdpPlatformSummary(item, allItems) {
@@ -836,7 +931,8 @@ export function describeItem(item, sourceName) {
     price: stringFrom(firstEntry(card, PRICE_KEYS)),
     yieldValue: yieldText(card, meta),
     text: shortText(card),
-    via: meta.via === 'ocr' || meta.via === 'text' ? meta.via : '',
+    via: meta.via === 'ocr' || meta.via === 'text' ? meta.via : (meta.via === 'copy_trading' ? 'copy' : ''),
+    isClose: !!meta.isClose || meta.event === 'copy_close' || meta.event === 'copy_settled',
     interval: stringFrom(firstEntry(card, ['interval', '周期'])) || String(meta.interval || '').trim(),
     volumeSurge: stringFrom(firstEntry(card, ['volumeSurgeLabel', '是否放量'])) || String(meta.volumeSurgeLabel || '').trim(),
     pattern: stringFrom(firstEntry(card, ['pattern', '形态'])) || String(meta.pattern || '').trim(),
@@ -870,7 +966,8 @@ export function formatTime(iso, timeZone) {
 /** Unset or unknown values use today from 00:00 Asia/Hong_Kong. */
 export function parseRangeKey(raw) {
   var s = String(raw == null ? '' : raw).trim().toLowerCase();
-  if (s === 'today' || s === '24h' || s === 'week' || s === 'all') return s;
+  if (s === 'all') return 'week';
+  if (s === 'today' || s === '24h' || s === 'week') return s;
   return DEFAULT_ITEM_RANGE;
 }
 
@@ -1046,6 +1143,18 @@ export function foldList(items, limit, expanded) {
   return { items: list.slice(0, cap), hidden: list.length - cap, folded: true };
 }
 
+
+export function footerTabUnseenCount(tabId, items, seenMap) {
+  var tab = parseFooterTabKey(tabId);
+  var n = 0;
+  (items || []).forEach(function (item) {
+    if (!item || prioritySourceTab(item.source) !== tab) return;
+    if (!isTradeCard(item) || !item.id) return;
+    var seen = seenSet(seenMap, item.source);
+    if (!seen[item.id]) n += 1;
+  });
+  return n;
+}
 
 export function sourceCounts(items, sourceId, seenIds) {
   var messages = 0;
@@ -1232,6 +1341,15 @@ var api = {
   mapOiReportItem: mapOiReportItem,
   withOiReportSource: withOiReportSource,
   arrangePrioritySources: arrangePrioritySources,
+  PRIORITY_FOOTER_TABS: PRIORITY_FOOTER_TABS,
+  DEFAULT_FOOTER_TAB: DEFAULT_FOOTER_TAB,
+  BINANCE_COPY_ROOT_SOURCE_ID: BINANCE_COPY_ROOT_SOURCE_ID,
+  KOLVIP_STRATEGY_SOURCES: KOLVIP_STRATEGY_SOURCES,
+  prioritySourceTab: prioritySourceTab,
+  isExtendedAutoscriptFeedSourceId: isExtendedAutoscriptFeedSourceId,
+  parseFooterTabKey: parseFooterTabKey,
+  footerTabLabel: footerTabLabel,
+  arrangeSourcesForFooterTab: arrangeSourcesForFooterTab,
   isLocalPrioritySourceId: isLocalPrioritySourceId,
   localPriorityAlwaysOn: localPriorityAlwaysOn,
   AUTOSCRIPT_CARD_SOURCE: AUTOSCRIPT_CARD_SOURCE,
@@ -1280,6 +1398,7 @@ var api = {
   formatTime: formatTime,
   sourceCounts: sourceCounts,
   footerRows: footerRows,
+  footerTabUnseenCount: footerTabUnseenCount,
   applySnapshot: function () {},
   openList: function () {},
   closePanel: function () {},
@@ -1310,6 +1429,8 @@ function mountFooter(footer) {
     holdSnapshot: false,
     lastError: ''
   };
+  /** @type {Array<{id:string,name?:string}>} */
+  var feedRegistry = [];
   var session = 0;
   var socket = null;
   var retryTimer = null;
@@ -1510,12 +1631,41 @@ function mountFooter(footer) {
     return next;
   }
 
+  function readFooterTabKey() {
+    try {
+      return parseFooterTabKey(localStorage.getItem(STORAGE_KEYS.footerTab));
+    } catch (e) {
+      return DEFAULT_FOOTER_TAB;
+    }
+  }
+
+  function writeFooterTabKey(key) {
+    var next = parseFooterTabKey(key);
+    try {
+      localStorage.setItem(STORAGE_KEYS.footerTab, next);
+    } catch (e) {}
+    return next;
+  }
+
+  function currentFooterTab() {
+    return readFooterTabKey();
+  }
+
   function currentRange() {
     return readRangeKey();
   }
 
   function visibleItems() {
     return filterItemsByRange(state.items, currentRange(), new Date());
+  }
+
+  function footerTabSources() {
+    var tab = currentFooterTab();
+    if (tab === 'main') {
+      return arrangeSourcesForFooterTab('main', state.sources, state.items);
+    }
+    var pool = feedRegistry.length ? feedRegistry : state.sources;
+    return arrangeSourcesForFooterTab(tab, pool, state.items);
   }
 
   function sourceName(id) {
@@ -1555,7 +1705,7 @@ function mountFooter(footer) {
   function renderFooter() {
     var host = document.getElementById('priorityRows');
     if (!host) return;
-    var rows = footerRows(state.sources, visibleItems(), loadSeen(), displayConfigured(), localPriorityAlwaysOn());
+    var rows = footerRows(footerTabSources(), visibleItems(), loadSeen(), displayConfigured(), localPriorityAlwaysOn());
     host.textContent = '';
     rows.forEach(function (row) {
       var el = document.createElement('div');
@@ -1601,7 +1751,7 @@ function mountFooter(footer) {
     if (errEl) {
       if (state.lastError) {
         errEl.hidden = false;
-        errEl.textContent = '连接中转失败，正在重试（切到「全部」仍可能为空直到连接成功）';
+        errEl.textContent = '连接中转失败，正在重试（可切换更大时间范围，连接成功前可能为空）';
       } else {
         errEl.hidden = true;
         errEl.textContent = '';
@@ -1649,7 +1799,7 @@ function mountFooter(footer) {
         empty.textContent = '该时段暂无消息（当前：' + rangeOptionLabel(currentRange()) + '）';
       } else if (listSource === OI_REPORT_SOURCE_ID) {
         empty.textContent = state.oiConfigured ? '暂无 BTC/ETH 5m 放量影线' : '未连接到本机 /oi（127.0.0.1:8765）';
-      } else if (isAutoscriptFeedSourceId(listSource)) {
+      } else if (isExtendedAutoscriptFeedSourceId(listSource)) {
         empty.textContent = state.autoscriptConfigured
           ? '暂无记录'
           : '未连接到本机 auto-script 实时源（127.0.0.1:3852）';
@@ -1718,6 +1868,12 @@ function mountFooter(footer) {
       } else if (view.symbol || view.direction || view.yieldValue) {
         var main = document.createElement('div');
         main.className = 'priority-item-main';
+        if (metaOf(item).via === 'copy_trading' && metaOf(item).isClose) {
+          var closeTag = document.createElement('span');
+          closeTag.className = 'priority-copy-close-tag';
+          closeTag.textContent = metaOf(item).event === 'copy_settled' ? '结算' : '平仓';
+          main.appendChild(closeTag);
+        }
         if (view.symbol) {
           var sym = document.createElement('b');
           sym.textContent = view.symbol;
@@ -1870,6 +2026,40 @@ function mountFooter(footer) {
     if (textEl.parentNode) textEl.parentNode.insertBefore(btn, textEl.nextSibling);
   }
 
+  function paintFooterTabButtons(host) {
+    if (!host) return;
+    host.textContent = '';
+    var current = currentFooterTab();
+    PRIORITY_FOOTER_TABS.forEach(function (opt) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('data-footer-tab', opt.id);
+      btn.className = current === opt.id ? 'is-on' : '';
+      btn.appendChild(document.createTextNode(opt.name));
+      var tabFresh = footerTabUnseenCount(opt.id, visibleItems(), loadSeen());
+      if (tabFresh > 0) {
+        var tabBadge = document.createElement('span');
+        tabBadge.className = 'priority-tab-badge';
+        tabBadge.textContent = String(tabFresh > 99 ? '99+' : tabFresh);
+        tabBadge.title = '未读新卡 ' + tabFresh;
+        btn.appendChild(tabBadge);
+      }
+      btn.setAttribute('aria-selected', current === opt.id ? 'true' : 'false');
+      btn.addEventListener('click', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        writeFooterTabKey(opt.id);
+        render();
+      });
+      btn.addEventListener('dblclick', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      });
+      host.appendChild(btn);
+    });
+  }
+
   function paintRangeButtons(host) {
     if (!host) return;
     host.textContent = '';
@@ -1895,11 +2085,14 @@ function mountFooter(footer) {
   }
 
   function renderRangeBars() {
+    var tabBar = document.getElementById('priorityFooterTabs');
     var footerBar = document.getElementById('priorityFooterRange');
     var listBar = document.getElementById('priorityRangeBar');
     var hint = document.getElementById('priorityFilterHint');
+    if (tabBar) tabBar.hidden = false;
     if (footerBar) footerBar.hidden = false;
     if (listBar) listBar.hidden = panelMode !== 'list';
+    paintFooterTabButtons(tabBar);
     paintRangeButtons(footerBar);
     paintRangeButtons(listBar);
     paintRangeButtons(document.getElementById('prioritySettingsRange'));
@@ -2394,18 +2587,22 @@ function mountFooter(footer) {
 
   function applyAutoscriptItems(nextItems, origin) {
     var previous = itemIdSet(state.items.filter(function (item) {
-      return item && isAutoscriptFeedSourceId(item.source);
+      return item && isExtendedAutoscriptFeedSourceId(item.source);
     }));
-    var ids = [];
-    AUTOSCRIPT_FEED_SOURCES.forEach(function (src) { ids.push(src.id); });
-    KOLVIP_AUTOTRADE_SOURCES.forEach(function (src) { ids.push(src.id); });
-    var merged = state.items.filter(function (item) {
-      return item && !isAutoscriptFeedSourceId(item.source);
+    var sourceIds = Object.create(null);
+    (nextItems || []).forEach(function (item) {
+      if (item && item.source) sourceIds[item.source] = true;
     });
-    ids.forEach(function (sid) {
+    var merged = state.items.filter(function (item) {
+      return item && !isExtendedAutoscriptFeedSourceId(item.source);
+    });
+    Object.keys(sourceIds).forEach(function (sid) {
       merged = replaceSourceItems(merged, sid, (nextItems || []).filter(function (item) {
         return item && item.source === sid;
       }));
+    });
+    (nextItems || []).forEach(function (item) {
+      if (item && item.source) ensureSource(item.source);
     });
     state.autoscriptConfigured = true;
     state.sources = arrangePrioritySources(state.sources);
@@ -2433,7 +2630,23 @@ function mountFooter(footer) {
     if (!sourcesUrl) return Promise.reject(new Error('autoscript feed url empty'));
     return fetchAutoscriptFeed(sourcesUrl, secret).then(function (body) {
       var listed = parseSources(body);
-      if (!listed.length) listed = AUTOSCRIPT_FEED_SOURCES.concat(KOLVIP_AUTOTRADE_SOURCES);
+      if (!listed.length) {
+        listed = AUTOSCRIPT_FEED_SOURCES.concat(KOLVIP_AUTOTRADE_SOURCES).concat(KOLVIP_STRATEGY_SOURCES);
+      }
+      feedRegistry = listed.slice();
+      listed.forEach(function (source) {
+        if (!source || !source.id) return;
+        var name = source.name || source.id;
+        var found = false;
+        for (var si = 0; si < state.sources.length; si++) {
+          if (state.sources[si].id === source.id) {
+            found = true;
+            if (name && state.sources[si].name !== name) state.sources[si].name = name;
+            break;
+          }
+        }
+        if (!found) state.sources = state.sources.concat([{ id: source.id, name: name }]);
+      });
       return Promise.all(listed.map(function (source) {
         return fetchAutoscriptFeed(autoscriptFeedQueueUrl(base, source.id, QUEUE_LIMIT), secret).then(function (payload) {
           return parseQueueItems(payload).filter(function (item) { return item.source === source.id; });
@@ -2487,7 +2700,7 @@ function mountFooter(footer) {
       var data;
       try { data = JSON.parse(ev.data); } catch (e) { return; }
       if (!data || data.type !== 'priority_card') return;
-      if (!isAutoscriptFeedSourceId(data.source)) return;
+      if (!isExtendedAutoscriptFeedSourceId(data.source)) return;
       var known = itemIdSet(state.items);
       var arrived = ingestPriorityFrame([], data);
       state.items = ingestPriorityFrame(state.items, data);

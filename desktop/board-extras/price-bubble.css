@@ -159,6 +159,29 @@ html, body {
   min-height: 0;
   flex: 1 1 auto;
 }
+.priority-footer .priority-tabs,
+.priority-footer .priority-range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.priority-footer .priority-tabs {
+  padding: 2px 0 0;
+}
+.priority-footer .priority-tabs button {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #c9d1d9;
+  cursor: pointer;
+}
+.priority-footer .priority-tabs button.is-on {
+  border-color: rgba(255, 106, 0, 0.55);
+  background: rgba(255, 106, 0, 0.22);
+  color: #fff;
+}
 .priority-footer .priority-range {
   padding: 2px 0 4px;
   gap: 4px;
@@ -297,6 +320,27 @@ html, body {
   font-size: 11px;
 }
 .priority-item.is-new .priority-badge { color: #ffb86c; font-weight: 700; }
+.priority-tabs button .priority-tab-badge {
+  margin-left: 6px;
+  padding: 0 5px;
+  min-width: 16px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  border-radius: 999px;
+  background: #f85149;
+  color: #fff;
+  vertical-align: middle;
+}
+.priority-copy-close-tag {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(248, 81, 73, 0.2);
+  color: #ff7b72;
+}
 .priority-item-main {
   display: flex;
   flex-wrap: wrap;

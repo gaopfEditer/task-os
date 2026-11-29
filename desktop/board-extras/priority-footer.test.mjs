@@ -40,7 +40,12 @@ import {
   mapOiReportItem,
   withOiReportSource,
   arrangePrioritySources,
+  arrangeSourcesForFooterTab,
+  prioritySourceTab,
+  parseFooterTabKey,
+  PRIORITY_FOOTER_TABS,
   isLocalPrioritySourceId,
+  isExtendedAutoscriptFeedSourceId,
   AUTOSCRIPT_CARD_SOURCE,
   AUTOSCRIPT_ORDER_SOURCE,
   AUTOSCRIPT_CDP_SOURCE,
@@ -600,6 +605,7 @@ test('cdp run_end shows signal line and per-platform publish summary', () => {
   assert.match(formatCdpRunMainLine(sig), /XAU/);
   assert.match(formatCdpRunMainLine(sig), /做空/);
   assert.match(formatCdpRunMainLine(sig), /开单/);
+  assert.match(formatCdpRunMainLine({ ...sig, cardId: '3229' }), /#3229/);
   const summary = buildCdpPlatformSummary(runEnd, siblings);
   assert.match(summary, /发布汇总 · 成功 2\/4/);
   assert.match(summary, /✓ Gate：done/);
@@ -717,6 +723,28 @@ test('order and cdp items describe status and count as new cards', () => {
   assert.equal(queen.newCards, 0);
 });
 
+test('footer tabs partition local feed sources', () => {
+  assert.equal(PRIORITY_FOOTER_TABS.length, 4);
+  assert.equal(parseFooterTabKey('telegram'), 'telegram');
+  assert.equal(prioritySourceTab('tg_1001720924085'), 'telegram');
+  assert.equal(prioritySourceTab('strategy_dabiaoke'), 'strategy');
+  assert.equal(prioritySourceTab('copy_lead_abc'), 'copy');
+  assert.equal(prioritySourceTab('kolvip_huajie'), 'main');
+  assert.equal(isExtendedAutoscriptFeedSourceId('tg_1001720924085'), true);
+  const sources = DEFAULT_SOURCES.concat([
+    { id: 'tg_1001720924085', name: 'Leo' },
+    { id: 'strategy_dabiaoke', name: '大镖客' },
+    { id: 'kolvip_huajie', name: '华尔街女王' },
+  ]);
+  const telegramRows = arrangeSourcesForFooterTab('telegram', sources, []);
+  assert.equal(telegramRows.some((r) => r.id === 'tg_1001720924085'), true);
+  const mainRows = arrangeSourcesForFooterTab('main', sources, []);
+  assert.equal(mainRows.some((r) => r.id === 'pangmao'), true);
+  assert.equal(mainRows.some((r) => r.id === 'kolvip_huajie'), true);
+  assert.equal(mainRows.some((r) => r.id === 'tg_1001720924085'), false);
+  assert.equal(arrangeSourcesForFooterTab('strategy', sources, []).some((r) => r.id === 'strategy_dabiaoke'), true);
+});
+
 test('default item range is today from Hong Kong midnight', () => {
   assert.equal(DEFAULT_ITEM_RANGE, 'today');
   assert.equal(parseRangeKey(''), 'today');
@@ -724,8 +752,8 @@ test('default item range is today from Hong Kong midnight', () => {
   assert.equal(parseRangeKey('12h'), 'today');
   assert.equal(parseRangeKey('24h'), '24h');
   assert.equal(parseRangeKey('week'), 'week');
-  assert.equal(parseRangeKey('all'), 'all');
-  assert.equal(rangeOptionLabel('today'), '今天 0 点起');
+  assert.equal(parseRangeKey('all'), 'week');
+  assert.equal(rangeOptionLabel('today'), '今天');
   const now = new Date('2026-11-24T18:30:00.000Z'); // 2026-11-25 02:30 +08
   assert.equal(startOfHongKongDay(now), Date.parse('2026-11-24T16:00:00.000Z'));
   assert.equal(rangeStartMs('today', now), Date.parse('2026-11-24T16:00:00.000Z'));
@@ -733,7 +761,7 @@ test('default item range is today from Hong Kong midnight', () => {
   assert.equal(itemInRange({ createdAt: '2026-11-24T15:59:59.000Z' }, 'today', now), false);
   assert.equal(itemInRange({ createdAt: '2026-11-24T16:00:00.000Z' }, 'today', now), true);
   assert.equal(itemInRange({ createdAt: '' }, 'today', now), false);
-  assert.equal(itemInRange({ createdAt: '2026-11-24T15:59:59.000Z' }, 'all', now), true);
+  assert.equal(itemInRange({ createdAt: '2026-11-24T15:59:59.000Z' }, 'week', now), true);
   assert.equal(itemInRange({ createdAt: Date.parse('2026-11-24T16:00:00.000Z') }, 'today', now), true);
   assert.equal(itemInRange({ created_at: '2026-11-24T16:00:00.000Z' }, 'today', now), true);
   const rows = filterItemsByRange([
@@ -761,6 +789,7 @@ test('bubble settings offer a fetch range and four-line text fold styles', () =>
   const css = readFileSync(new URL('./price-bubble.css', import.meta.url), 'utf8');
   const footer = readFileSync(new URL('./priority-footer.js', import.meta.url), 'utf8');
   assert.match(html, /id="priorityRangeBar"/);
+  assert.match(html, /id="priorityFooterTabs"/);
   assert.match(html, /id="priorityFooterRange"/);
   assert.match(html, /id="prioritySettingsRange"/);
   assert.match(html, /拉取范围/);

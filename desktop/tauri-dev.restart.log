@@ -49,3 +49,27 @@ npm warn Unknown env config "devdir". This will stop working in the next major v
 > node scripts/serve-with-market-proxy.mjs
 
 Market-aware static server at http://127.0.0.1:1420
+npm warn Unknown env config "devdir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> task-os-desktop@0.1.0 serve:dist
+> node scripts/serve-with-market-proxy.mjs
+
+Market-aware static server at http://127.0.0.1:1420
+npm warn Unknown env config "devdir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> task-os-desktop@0.1.0 serve:dist
+> node scripts/serve-with-market-proxy.mjs
+
+Market-aware static server at http://127.0.0.1:1420
+npm warn Unknown env config "devdir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> task-os-desktop@0.1.0 serve:dist
+> node scripts/serve-with-market-proxy.mjs
+
+Market-aware static server at http://127.0.0.1:1420
+npm warn Unknown env config "devdir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> task-os-desktop@0.1.0 serve:dist
+> node scripts/serve-with-market-proxy.mjs
+
+Market-aware static server at http://127.0.0.1:1420
