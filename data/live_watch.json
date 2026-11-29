@@ -1,8 +1,36 @@
 {
   "version": 1,
-  "updated_at": "2026-11-29T20:00:00+08:00",
-  "last_slot": "2026-11-29T20:00+08:00",
+  "updated_at": "2026-11-29T23:51:16+08:00",
+  "last_slot": "2026-11-29T00:00+08:00",
   "items": [
+    {
+      "id": "sig:binance_copy_trading:06660a67af3bca2b67b5",
+      "category": "signal",
+      "ts": "2026-11-28T20:29:36+08:00",
+      "title": "币安带单 · IMPERIAL TRADE · ELSA short",
+      "body": "**开仓**\n📉 ELSAUSDT 做空\n入场：0.10214 USDT\n开单价值：124.91722 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5230099962881911809",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5230099962881911809",
+        "profile": "copy-5230099962881911809",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:4c9703024f3f37c1d6e5",
+      "category": "signal",
+      "ts": "2026-11-28T23:49:45+08:00",
+      "title": "币安带单 · IMPERIAL TRADE · VELVET flat",
+      "body": "**平仓提醒**\n📌 VELVETUSDT 中性\n入场：0.0984372 USDT\n开单价值：394.24099 USDT\n📉 VELVETUSDT 做空 入场：0.09844 USDT 开单价值：394.24099 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5230099962881911809",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5230099962881911809",
+        "profile": "copy-5230099962881911809",
+        "source_mode": "binance_copy_trading"
+      }
+    },
     {
       "id": "vpn:20:2026-11-29",
       "category": "vpn",
@@ -6831,28 +6859,6 @@
       "ts": "2026-11-26T21:57:31",
       "title": "控制台发布 · draft (0/0)",
       "body": "【盘面跟读｜BTC】做多 · 精选\n\n平台: gate, okx, binance_square, bitget",
-      "meta": {
-        "source": "publish_history",
-        "status": "draft"
-      }
-    },
-    {
-      "id": "pub:hist:42b237d80673",
-      "category": "publish",
-      "ts": "2026-11-26T21:57:31",
-      "title": "控制台发布 · draft (0/0)",
-      "body": "【跟单参考｜XAU】做空 · 开仓\n\n平台: gate, okx, binance_square, bitget",
-      "meta": {
-        "source": "publish_history",
-        "status": "draft"
-      }
-    },
-    {
-      "id": "pub:hist:317ff7f738d0",
-      "category": "publish",
-      "ts": "2026-11-26T22:03:42",
-      "title": "控制台发布 · draft (0/0)",
-      "body": "平台: gate, okx, binance_square, bitget",
       "meta": {
         "source": "publish_history",
         "status": "draft"
