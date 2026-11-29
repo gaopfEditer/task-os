@@ -8,6 +8,7 @@ import {
   QUEUE_LIMIT,
   STORAGE_KEYS,
   describeItem,
+  resolveFeedOrigin,
   isCdpRunSummary,
   isCdpFeedFragment,
   parseCdpItemId,
@@ -33,6 +34,9 @@ import {
   normalizeBaseUrl,
   noticeForPriorityArrival,
   noticesForPriorityItems,
+  shouldNotifyPriorityItem,
+  consolidatePriorityNotices,
+  PRIORITY_NOTIFY_SOURCE_GAP_MS,
   parseNotifyFlag,
   parseOiReportQueue,
   parseQueueItems,
@@ -41,6 +45,7 @@ import {
   withOiReportSource,
   arrangePrioritySources,
   arrangeSourcesForFooterTab,
+  resolveFeedSourceDisplayName,
   prioritySourceTab,
   parseFooterTabKey,
   PRIORITY_FOOTER_TABS,
@@ -71,6 +76,11 @@ import {
   resolvePriorityConfig,
   seenSet,
   sourceCounts,
+  buildSourceCountIndex,
+  sourceCountsFromIndex,
+  footerTabUnseenCounts,
+  itemBelongsToFeedSource,
+  BINANCE_COPY_ROOT_SOURCE_ID,
   sourceLabelText,
   sourcesUrl,
   toWebSocketUrl,
@@ -133,8 +143,50 @@ test('trade cards are counted separately from plain messages', () => {
   assert.equal(isTradeCard({ id: 'x', source: 'pangmao', card: { symbol: 'ETH' }, meta: {} }), true);
   assert.equal(isTradeCard(plain), false);
 
-  const counts = sourceCounts([trade, plain, { ...trade, id: 'c2' }], 'pangmao', { c1: true });
+  const counts = sourceCounts(
+    [trade, plain, { ...trade, id: 'c2' }],
+    'pangmao',
+    { pangmao: ['c1'] },
+  );
   assert.deepEqual(counts, { messages: 3, newCards: 1 });
+});
+
+test('copy lead footer row uses channel name not copy_lead id', () => {
+  const item = {
+    id: 'copy:copy_lead_demo:1',
+    source: 'copy_lead_demo',
+    createdAt: new Date().toISOString(),
+    card: { channel: '妍持带单', title: '妍持带单', symbol: 'BTCUSDT' },
+    meta: { kind: 'card', via: 'copy_trading' },
+  };
+  assert.equal(resolveFeedSourceDisplayName('copy_lead_demo', item), '妍持带单');
+  assert.equal(resolveFeedSourceDisplayName('copy_lead_demo', null), '带单员');
+  const rows = arrangeSourcesForFooterTab('copy', [], [item]);
+  const lead = rows.find((r) => r.id === 'copy_lead_demo');
+  assert.ok(lead);
+  assert.equal(lead.name, '妍持带单');
+  const footerLead = footerRows(
+    arrangeSourcesForFooterTab('copy', [], [item]),
+    [item],
+    {},
+    true,
+    { copy_lead_demo: true, binance_copy_trading: true },
+  ).find((r) => r.id === 'copy_lead_demo');
+  assert.equal(footerLead.name, '妍持带单');
+});
+
+test('binance copy aggregate counts copy_lead rows', () => {
+  const copyItem = {
+    id: 'copy:copy_lead_a:1',
+    source: 'copy_lead_a',
+    createdAt: new Date().toISOString(),
+    card: { symbol: 'BTCUSDT', direction: 'LONG', text: '开仓' },
+    meta: { kind: 'card', via: 'copy_trading' },
+  };
+  assert.equal(itemBelongsToFeedSource(copyItem, BINANCE_COPY_ROOT_SOURCE_ID), true);
+  const counts = sourceCounts([copyItem], BINANCE_COPY_ROOT_SOURCE_ID, {});
+  assert.equal(counts.messages, 1);
+  assert.equal(counts.newCards, 1);
 });
 
 test('opening the list marks trade cards seen and the new-card count drops', () => {
@@ -382,6 +434,40 @@ test('shared keychain config wins; localStorage migrates only while the store is
   assert.match(desktop, /id="tcRelayNotify"/);
   assert.match(footer, /localStorage\.setItem\(STORAGE_KEYS\.baseUrl/);
   assert.match(footer, /localStorage\.setItem\(STORAGE_KEYS\.secret/);
+});
+
+test('plain channel chat does not trigger system notify; trade cards still do', () => {
+  const chat = {
+    id: 'tg:1',
+    source: 'tg_1003790448483',
+    card: { text: '闲聊不停', channel: '胖猫社区' },
+    meta: { kind: 'message', via: 'message' },
+  };
+  assert.equal(shouldNotifyPriorityItem(chat), false);
+  assert.equal(noticeForPriorityArrival('live', chat, { notify: true, sourceName: '胖猫社区' }), null);
+  const live = noticesForPriorityItems('live', [chat, trade], {
+    notify: true,
+    sourceNameFor: (item) => (item.id === 'c1' ? '胖猫社区' : ''),
+  });
+  assert.equal(live.length, 1);
+  assert.equal(live[0].id, 'c1');
+});
+
+test('consolidatePriorityNotices merges burst and respects source gap', () => {
+  const last = Object.create(null);
+  const now = Date.now();
+  const notes = [
+    { id: 'a', source: 'kolvip_huajie', title: 'Task OS · 华尔街', body: '第一条' },
+    { id: 'b', source: 'kolvip_huajie', title: 'Task OS · 华尔街', body: '第二条' },
+  ];
+  const merged = consolidatePriorityNotices(notes, { now: now, lastBySource: last });
+  assert.equal(merged.length, 1);
+  assert.match(merged[0].body, /2 条新动态/);
+  assert.equal(consolidatePriorityNotices(notes, { now: now + 1000, lastBySource: last }).length, 0);
+  assert.equal(
+    consolidatePriorityNotices(notes, { now: now + PRIORITY_NOTIFY_SOURCE_GAP_MS + 1, lastBySource: last }).length,
+    1,
+  );
 });
 
 test('live priority cards notify; snapshot and historical rows do not', () => {
@@ -683,6 +769,19 @@ test('order and cdp items describe status and count as new cards', () => {
   assert.equal(view.status, 'failed');
   assert.equal(view.reason, 'invalid_symbol_or_direction');
   assert.equal(view.cardId, '3134');
+  const cardWithOrigin = parseQueueItems({
+    items: [{
+      id: 'card:99',
+      source: 'autoscript_cards',
+      createdAt: '2026-11-29T10:00:00.000Z',
+      card: { symbol: 'BTCUSDT', direction: 'LONG', channel: '熬鹰', cardId: '99' },
+      meta: { kind: 'card', signalOrigin: 'kolvip', channelId: 'kolvip-scan-27' }
+    }]
+  })[0];
+  const cardView = describeItem(cardWithOrigin, '信号卡片');
+  assert.equal(cardView.feedOrigin, 'KOLVIP');
+  assert.equal(cardView.channel, '熬鹰');
+  assert.equal(resolveFeedOrigin({ source: 'tg_1001720924085', meta: {} }), 'Telegram');
   const cdp = parseQueueItems({
     items: [{
       id: 'cdp:platform_fail:j1:x',
@@ -723,6 +822,38 @@ test('order and cdp items describe status and count as new cards', () => {
   assert.equal(queen.newCards, 0);
 });
 
+test('source count index matches per-source tally', () => {
+  const items = [
+    trade,
+    plain,
+    {
+      id: 'copy:1',
+      source: 'copy_lead_a',
+      createdAt: trade.createdAt,
+      card: { symbol: 'ETH' },
+      meta: { kind: 'card', via: 'copy_trading' },
+    },
+  ];
+  const seen = { pangmao: ['c1'] };
+  const index = buildSourceCountIndex(items, seen);
+  assert.deepEqual(sourceCountsFromIndex(index, 'pangmao'), sourceCounts(items, 'pangmao', seen));
+  assert.deepEqual(sourceCountsFromIndex(index, 'copy_lead_a'), sourceCounts(items, 'copy_lead_a', seen));
+  assert.deepEqual(sourceCountsFromIndex(index, BINANCE_COPY_ROOT_SOURCE_ID), sourceCounts(items, BINANCE_COPY_ROOT_SOURCE_ID, seen));
+});
+
+test('footer tab unseen counts in one pass', () => {
+  const items = [
+    { ...trade, id: 'c-new' },
+    { id: 'copy:1', source: 'copy_lead_a', card: { symbol: 'BTC' }, meta: { kind: 'card', via: 'copy_trading' } },
+    { id: 'tg:1', source: 'tg_1001720924085', card: { symbol: 'SOL' }, meta: { kind: 'card', via: 'card' } },
+  ];
+  const all = footerTabUnseenCounts(items, {});
+  assert.equal(all.main, 1);
+  assert.equal(all.copy, 1);
+  assert.equal(all.telegram, 1);
+  assert.equal(footerTabUnseenCount('copy', items, {}), all.copy);
+});
+
 test('footer tabs partition local feed sources', () => {
   assert.equal(PRIORITY_FOOTER_TABS.length, 4);
   assert.equal(parseFooterTabKey('telegram'), 'telegram');
@@ -738,6 +869,9 @@ test('footer tabs partition local feed sources', () => {
   ]);
   const telegramRows = arrangeSourcesForFooterTab('telegram', sources, []);
   assert.equal(telegramRows.some((r) => r.id === 'tg_1001720924085'), true);
+  const telegramCatalogOnly = arrangeSourcesForFooterTab('telegram', DEFAULT_SOURCES, []);
+  assert.equal(telegramCatalogOnly.some((r) => r.id === 'tg_1001908181865'), true);
+  assert.equal(telegramCatalogOnly.some((r) => r.id === 'pangmao'), false);
   const mainRows = arrangeSourcesForFooterTab('main', sources, []);
   assert.equal(mainRows.some((r) => r.id === 'pangmao'), true);
   assert.equal(mainRows.some((r) => r.id === 'kolvip_huajie'), true);

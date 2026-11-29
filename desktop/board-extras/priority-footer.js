@@ -56,6 +56,8 @@ export var AUTOSCRIPT_FEED_BASE_CANDIDATES = Object.freeze([
   'http://45.207.196.71:39137'
 ]);
 export var AUTOSCRIPT_FEED_POLL_MS = 10000;
+/** 同一来源系统通知最短间隔，避免活跃频道连弹 */
+export var PRIORITY_NOTIFY_SOURCE_GAP_MS = 25000;
 
 export var AUTOSCRIPT_CARD_SOURCE = Object.freeze({ id: 'autoscript_cards', name: '信号卡片' });
 export var AUTOSCRIPT_ORDER_SOURCE = Object.freeze({ id: 'autoscript_orders', name: '自动挂单/下单' });
@@ -72,6 +74,19 @@ export var KOLVIP_AUTOTRADE_SOURCES = Object.freeze([
   Object.freeze({ id: 'kolvip_fxgold', name: 'FX-黄金信号' }),
   Object.freeze({ id: 'kolvip_binancekiller', name: '币安杀手' }),
   Object.freeze({ id: 'kolvip_aoying', name: '熬鹰' })
+]);
+
+/** 与 auto-script/telegram/channel_profiles.json 频道条目对齐；Telegram 页签占位与统计 */
+export var TELEGRAM_FEED_SOURCES = Object.freeze([
+  Object.freeze({ id: 'tg_1004346465376', name: 'twitter先行消息' }),
+  Object.freeze({ id: 'tg_1001766481463', name: '砸锅卖铁去炒币' }),
+  Object.freeze({ id: 'tg_1003938902957', name: 'Nine Call' }),
+  Object.freeze({ id: 'tg_1003790448483', name: '胖猫社区' }),
+  Object.freeze({ id: 'tg_1001720924085', name: 'Leo-加密貨幣頻道' }),
+  Object.freeze({ id: 'tg_1002666021235', name: 'Ashley的旺財情報局' }),
+  Object.freeze({ id: 'tg_1003962150986', name: '熊貓說交易🐼' }),
+  Object.freeze({ id: 'tg_1001908181865', name: 'Aura_幣圈策略' }),
+  Object.freeze({ id: 'tg_1002355647897', name: '[KAI]的幣圈策略分享' })
 ]);
 
 export var QUEUE_LIMIT = 200;
@@ -212,12 +227,20 @@ export function priorityNotice(item, sourceName) {
   return { title: title, body: body };
 }
 
+/** 仅交易/信号类条目弹系统通知，频道闲聊只更新列表不打扰。 */
+export function shouldNotifyPriorityItem(item) {
+  if (!item || typeof item !== 'object') return false;
+  if (isCdpFeedFragment(item)) return false;
+  if (item.source === OI_REPORT_SOURCE_ID) return true;
+  return isTradeCard(item) || isSignalCard(item);
+}
+
 /** Live frames only. Snapshot / backfill origins, known ids, and seen ids stay quiet. */
 export function noticeForPriorityArrival(origin, item, options) {
   if (origin !== 'live') return null;
   var opts = options || {};
   if (opts.notify === false) return null;
-  if (isCdpFeedFragment(item)) return null;
+  if (!shouldNotifyPriorityItem(item)) return null;
   if (!item || typeof item.id !== 'string' || !item.id) return null;
   if (opts.knownIds && opts.knownIds[item.id]) return null;
   if (opts.seenIds && opts.seenIds[item.id]) return null;
@@ -246,8 +269,49 @@ export function noticesForPriorityItems(origin, items, options) {
       sourceName: sourceName
     });
     if (!note || !item || !item.id) return;
-    out.push({ id: item.id, title: note.title, body: note.body });
+    out.push({ id: item.id, source: item.source, title: note.title, body: note.body });
     known[item.id] = true;
+  });
+  return out;
+}
+
+/**
+ * 合并/节流同源通知，避免高活跃频道连续弹窗。
+ * @param {Array<{id:string,source?:string,title?:string,body?:string}>} notes
+ * @param {{ sourceGapMs?: number, now?: number, lastBySource?: Record<string, number> }} [options]
+ */
+export function consolidatePriorityNotices(notes, options) {
+  var opts = options || {};
+  var gap = opts.sourceGapMs != null ? opts.sourceGapMs : PRIORITY_NOTIFY_SOURCE_GAP_MS;
+  var now = opts.now != null ? opts.now : Date.now();
+  var lastBySource = opts.lastBySource && typeof opts.lastBySource === 'object'
+    ? opts.lastBySource
+    : Object.create(null);
+  var grouped = Object.create(null);
+  (notes || []).forEach(function (note) {
+    if (!note || !note.id) return;
+    var src = String(note.source || '').trim() || '_';
+    if (!grouped[src]) grouped[src] = [];
+    grouped[src].push(note);
+  });
+  var out = [];
+  Object.keys(grouped).forEach(function (src) {
+    var batch = grouped[src];
+    var last = lastBySource[src] || 0;
+    if (batch.length && now - last < gap) return;
+    if (batch.length === 1) {
+      out.push(batch[0]);
+      lastBySource[src] = now;
+      return;
+    }
+    var title = batch[0].title || 'Task OS';
+    var preview = String(batch[batch.length - 1].body || '').trim();
+    var body = batch.length + ' 条新动态';
+    if (preview) {
+      body += '：' + (preview.length > 120 ? preview.slice(0, 120) + '…' : preview);
+    }
+    out.push({ id: batch[batch.length - 1].id, source: src, title: title, body: body });
+    lastBySource[src] = now;
   });
   return out;
 }
@@ -433,6 +497,16 @@ export function isAutoscriptFeedSourceId(id) {
   return KOLVIP_AUTOTRADE_SOURCES.some(function (src) { return src.id === s; });
 }
 
+export function itemBelongsToFeedSource(item, sourceId) {
+  if (!item || !sourceId) return false;
+  var s = String(item.source || '');
+  var want = String(sourceId);
+  if (want === BINANCE_COPY_ROOT_SOURCE_ID) {
+    return s === BINANCE_COPY_ROOT_SOURCE_ID || s.indexOf('copy_lead_') === 0;
+  }
+  return s === want;
+}
+
 export function prioritySourceTab(sourceId) {
   var s = String(sourceId || '');
   if (!s) return 'main';
@@ -467,6 +541,63 @@ export function footerTabLabel(tabId) {
   return PRIORITY_FOOTER_TABS[0].name;
 }
 
+function knownCatalogSourceName(sourceId) {
+  var id = String(sourceId || '').trim();
+  if (!id) return '';
+  if (id === BINANCE_COPY_ROOT_SOURCE_ID) return '币安带单';
+  if (id === OI_REPORT_SOURCE.id) return OI_REPORT_SOURCE.name;
+  var lists = [TELEGRAM_FEED_SOURCES, KOLVIP_STRATEGY_SOURCES, KOLVIP_AUTOTRADE_SOURCES, AUTOSCRIPT_FEED_SOURCES];
+  for (var li = 0; li < lists.length; li++) {
+    for (var i = 0; i < lists[li].length; i++) {
+      if (lists[li][i].id === id) return lists[li][i].name || id;
+    }
+  }
+  for (var d = 0; d < DEFAULT_SOURCES.length; d++) {
+    if (DEFAULT_SOURCES[d].id === id) return DEFAULT_SOURCES[d].name || id;
+  }
+  return '';
+}
+
+/** 气泡跟单行/页签：copy_lead_* 用卡片 channel/title（带单员配置名），不展示原始 id */
+export function resolveFeedSourceDisplayName(sourceId, hintItem) {
+  var id = String(sourceId || '').trim();
+  if (!id) return '';
+  var catalog = knownCatalogSourceName(id);
+  if (catalog && catalog !== id) return catalog;
+  if (id.indexOf('copy_lead_') === 0 && hintItem) {
+    var card = cardOf(hintItem);
+    var label = stringFrom(firstEntry(card, CHANNEL_KEYS)) || stringFrom(firstEntry(card, TEXT_TITLE_KEYS));
+    if (label && label !== id && !/^copy_lead_/i.test(label)) return label;
+  }
+  if (id.indexOf('copy_lead_') === 0) return '带单员';
+  return catalog || id;
+}
+
+export function latestItemForSource(items, sourceId) {
+  var want = String(sourceId || '').trim();
+  if (!want) return null;
+  var best = null;
+  var bestTs = -1;
+  (items || []).forEach(function (it) {
+    if (!it || String(it.source || '').trim() !== want) return;
+    var ts = itemTimestampMs(it);
+    if (ts >= bestTs) {
+      bestTs = ts;
+      best = it;
+    }
+  });
+  return best;
+}
+
+function feedSourceRowName(source, items, hintItem) {
+  var id = source && source.id ? String(source.id) : '';
+  if (!id) return '';
+  var catalogName = source && source.name ? String(source.name).trim() : '';
+  if (catalogName && catalogName !== id && id.indexOf('copy_lead_') !== 0) return catalogName;
+  var hint = hintItem || latestItemForSource(items, id);
+  return resolveFeedSourceDisplayName(id, hint);
+}
+
 /**
  * @param {string} tabId
  * @param {Array<{id:string,name?:string}>} sources
@@ -483,20 +614,25 @@ export function arrangeSourcesForFooterTab(tabId, sources, items) {
   var seen = Object.create(null);
   /** @type {Array<{id:string,name:string}>} */
   var out = [];
-  function add(source) {
+  function add(source, hintItem) {
     if (!source || !source.id || seen[source.id]) return;
     if (prioritySourceTab(source.id) !== tab) return;
     seen[source.id] = true;
-    out.push({ id: source.id, name: source.name || source.id });
+    out.push({ id: source.id, name: feedSourceRowName(source, items, hintItem) });
   }
-  list.forEach(add);
+  list.forEach(function (source) { add(source); });
   (items || []).forEach(function (item) {
     if (!item || !item.source) return;
     if (prioritySourceTab(item.source) !== tab) return;
-    add({ id: item.source, name: item.source });
+    add({ id: item.source, name: item.source }, item);
   });
   if (tab === 'copy' && !seen[BINANCE_COPY_ROOT_SOURCE_ID]) {
     add({ id: BINANCE_COPY_ROOT_SOURCE_ID, name: '币安带单' });
+  }
+  if (tab === 'telegram') {
+    TELEGRAM_FEED_SOURCES.forEach(function (src) {
+      if (!seen[src.id]) add(src);
+    });
   }
   if (tab === 'strategy') {
     KOLVIP_STRATEGY_SOURCES.forEach(function (src) {
@@ -514,8 +650,28 @@ export function localPriorityAlwaysOn() {
   AUTOSCRIPT_FEED_SOURCES.forEach(function (src) { map[src.id] = true; });
   KOLVIP_AUTOTRADE_SOURCES.forEach(function (src) { map[src.id] = true; });
   KOLVIP_STRATEGY_SOURCES.forEach(function (src) { map[src.id] = true; });
+  TELEGRAM_FEED_SOURCES.forEach(function (src) { map[src.id] = true; });
   map[BINANCE_COPY_ROOT_SOURCE_ID] = true;
   return map;
+}
+
+export function mergeFeedCatalogSources(listed) {
+  var have = Object.create(null);
+  var out = [];
+  (listed || []).forEach(function (src) {
+    if (!src || !src.id || have[src.id]) return;
+    have[src.id] = true;
+    out.push({ id: src.id, name: src.name || src.id });
+  });
+  TELEGRAM_FEED_SOURCES.concat(KOLVIP_STRATEGY_SOURCES).forEach(function (src) {
+    if (!src || !src.id || have[src.id]) return;
+    have[src.id] = true;
+    out.push({ id: src.id, name: src.name || src.id });
+  });
+  if (!have[BINANCE_COPY_ROOT_SOURCE_ID]) {
+    out.push({ id: BINANCE_COPY_ROOT_SOURCE_ID, name: '币安带单' });
+  }
+  return out;
 }
 
 /**
@@ -918,14 +1074,50 @@ export function buildCdpPlatformSummary(item, allItems) {
   return lines.join('\n');
 }
 
+export function formatFeedOriginLabel(raw) {
+  var s = String(raw == null ? '' : raw).trim().toLowerCase();
+  if (!s) return '';
+  if (s === 'tg' || s.indexOf('telegram') >= 0) return 'Telegram';
+  if (s.indexOf('kolvip') >= 0) return 'KOLVIP';
+  if (s.indexOf('discord') >= 0) return 'Discord';
+  if (s.indexOf('binance') >= 0 || s === 'copy' || s.indexOf('copy_') === 0) return '币安带单';
+  return String(raw).trim();
+}
+
+/** 信号卡片 / 挂单 / CDP 的 kolvip·telegram 等来源标签 */
+export function resolveFeedOrigin(item) {
+  if (!item || typeof item !== 'object') return '';
+  var meta = metaOf(item);
+  var card = cardOf(item);
+  var keys = ['signalOrigin', 'feedOrigin', 'origin', 'sourceType', 'source_type'];
+  var i;
+  for (i = 0; i < keys.length; i++) {
+    var v = meta[keys[i]] != null ? meta[keys[i]] : card[keys[i]];
+    var label = formatFeedOriginLabel(v);
+    if (label) return label;
+  }
+  var src = String(item.source || '');
+  if (src.indexOf('tg_') === 0) return 'Telegram';
+  if (src.indexOf('kolvip_') === 0) return 'KOLVIP';
+  if (src.indexOf('strategy_') === 0) return '策略';
+  if (meta.telegramChatId) return 'Telegram';
+  var cid = String(meta.channelId || '').trim();
+  if (/^kolvip/i.test(cid) || cid.indexOf('kolvip-scan-') === 0) return 'KOLVIP';
+  if (/^-?\d{10,}$/.test(cid)) return 'Telegram';
+  return '';
+}
+
 export function describeItem(item, sourceName) {
   var card = cardOf(item);
   var meta = metaOf(item);
+  var channel = stringFrom(firstEntry(card, CHANNEL_KEYS));
+  if (!channel && meta.channel) channel = stringFrom(meta.channel);
   return {
     id: item && typeof item.id === 'string' ? item.id : '',
     time: item && typeof item.createdAt === 'string' ? item.createdAt : '',
     sourceName: sourceName || (item && item.source) || '',
-    channel: stringFrom(firstEntry(card, CHANNEL_KEYS)),
+    feedOrigin: resolveFeedOrigin(item),
+    channel: channel,
     symbol: stringFrom(firstEntry(card, SYMBOL_KEYS)),
     direction: stringFrom(firstEntry(card, DIRECTION_KEYS)),
     price: stringFrom(firstEntry(card, PRICE_KEYS)),
@@ -1145,25 +1337,65 @@ export function foldList(items, limit, expanded) {
 
 
 export function footerTabUnseenCount(tabId, items, seenMap) {
+  var all = footerTabUnseenCounts(items, seenMap);
   var tab = parseFooterTabKey(tabId);
-  var n = 0;
-  (items || []).forEach(function (item) {
-    if (!item || prioritySourceTab(item.source) !== tab) return;
-    if (!isTradeCard(item) || !item.id) return;
-    var seen = seenSet(seenMap, item.source);
-    if (!seen[item.id]) n += 1;
-  });
-  return n;
+  return all[tab] || 0;
 }
 
-export function sourceCounts(items, sourceId, seenIds) {
+/** 单次遍历各页签未读新卡数，避免切换 tab 时重复扫描条目 */
+export function footerTabUnseenCounts(items, seenMap) {
+  var out = { main: 0, copy: 0, telegram: 0, strategy: 0 };
+  (items || []).forEach(function (item) {
+    if (!item || !isTradeCard(item) || !item.id) return;
+    var tab = prioritySourceTab(item.source);
+    if (!out.hasOwnProperty(tab)) return;
+    var seen = seenSet(seenMap, item.source);
+    if (!seen[item.id]) out[tab] += 1;
+  });
+  return out;
+}
+
+/** 单次遍历各来源消息/新卡计数，供 footer 多行复用 */
+export function buildSourceCountIndex(items, seenMap) {
+  var index = Object.create(null);
+  function tally(sourceId, item) {
+    if (!sourceId) return;
+    if (!index[sourceId]) index[sourceId] = { messages: 0, newCards: 0 };
+    index[sourceId].messages += 1;
+    if (isTradeCard(item) && item.id) {
+      var seen = seenSet(seenMap, item.source);
+      if (!seen[item.id]) index[sourceId].newCards += 1;
+    }
+  }
+  (items || []).forEach(function (item) {
+    if (!item || isCdpFeedFragment(item)) return;
+    var sid = item.source;
+    if (!sid) return;
+    tally(sid, item);
+    if (sid === BINANCE_COPY_ROOT_SOURCE_ID || String(sid).indexOf('copy_lead_') === 0) {
+      tally(BINANCE_COPY_ROOT_SOURCE_ID, item);
+    }
+  });
+  return index;
+}
+
+export function sourceCountsFromIndex(index, sourceId) {
+  var row = index && index[sourceId];
+  if (!row) return { messages: 0, newCards: 0 };
+  return { messages: row.messages, newCards: row.newCards };
+}
+
+export function sourceCounts(items, sourceId, seenMap) {
   var messages = 0;
   var fresh = 0;
   (items || []).forEach(function (item) {
-    if (!item || item.source !== sourceId) return;
+    if (!item || !itemBelongsToFeedSource(item, sourceId)) return;
     if (isCdpFeedFragment(item)) return;
     messages += 1;
-    if (isTradeCard(item) && item.id && !(seenIds && seenIds[item.id])) fresh += 1;
+    if (isTradeCard(item) && item.id) {
+      var seen = seenSet(seenMap, item.source);
+      if (!seen[item.id]) fresh += 1;
+    }
   });
   return { messages: messages, newCards: fresh };
 }
@@ -1302,16 +1534,19 @@ export function parseSources(body) {
   return out;
 }
 
-export function footerRows(sources, items, seenMap, configured, alwaysOn) {
+export function footerRows(sources, items, seenMap, configured, alwaysOn, countIndex) {
   var list = sources && sources.length ? sources : DEFAULT_SOURCES;
   return list.map(function (source) {
     var id = source && source.id ? source.id : 'pangmao';
-    var name = source && source.name ? source.name : id;
+    var name = feedSourceRowName(source || { id: id }, items, null);
+    if (!name) name = id;
     var on = !!configured || !!(alwaysOn && alwaysOn[id]);
     if (!on) {
       return { id: id, name: name, messages: 0, newCards: 0, unconfigured: true };
     }
-    var counts = sourceCounts(items, id, seenSet(seenMap, id));
+    var counts = countIndex
+      ? sourceCountsFromIndex(countIndex, id)
+      : sourceCounts(items, id, seenMap);
     return {
       id: id,
       name: name,
@@ -1350,6 +1585,8 @@ var api = {
   parseFooterTabKey: parseFooterTabKey,
   footerTabLabel: footerTabLabel,
   arrangeSourcesForFooterTab: arrangeSourcesForFooterTab,
+  resolveFeedSourceDisplayName: resolveFeedSourceDisplayName,
+  latestItemForSource: latestItemForSource,
   isLocalPrioritySourceId: isLocalPrioritySourceId,
   localPriorityAlwaysOn: localPriorityAlwaysOn,
   AUTOSCRIPT_CARD_SOURCE: AUTOSCRIPT_CARD_SOURCE,
@@ -1395,8 +1632,13 @@ var api = {
   buildCdpPlatformSummary: buildCdpPlatformSummary,
   autoscriptOrderIdentityId: autoscriptOrderIdentityId,
   describeItem: describeItem,
+  formatFeedOriginLabel: formatFeedOriginLabel,
+  resolveFeedOrigin: resolveFeedOrigin,
   formatTime: formatTime,
   sourceCounts: sourceCounts,
+  buildSourceCountIndex: buildSourceCountIndex,
+  sourceCountsFromIndex: sourceCountsFromIndex,
+  footerTabUnseenCounts: footerTabUnseenCounts,
   footerRows: footerRows,
   footerTabUnseenCount: footerTabUnseenCount,
   applySnapshot: function () {},
@@ -1615,20 +1857,26 @@ function mountFooter(footer) {
     } catch (e) {}
   }
 
+  /** 气泡 WebView 里 localStorage 偶发不写回；内存值保证本次会话内范围切换生效 */
+  var activeRangeKey = '';
+
   function readRangeKey() {
+    if (activeRangeKey) return parseRangeKey(activeRangeKey);
     try {
-      return parseRangeKey(localStorage.getItem(STORAGE_KEYS.range));
+      activeRangeKey = parseRangeKey(localStorage.getItem(STORAGE_KEYS.range));
     } catch (e) {
-      return DEFAULT_ITEM_RANGE;
+      activeRangeKey = DEFAULT_ITEM_RANGE;
     }
+    return activeRangeKey;
   }
 
   function writeRangeKey(key) {
-    var next = parseRangeKey(key);
+    activeRangeKey = parseRangeKey(key);
+    footerRowsRenderKey = '';
     try {
-      localStorage.setItem(STORAGE_KEYS.range, next);
+      localStorage.setItem(STORAGE_KEYS.range, activeRangeKey);
     } catch (e) {}
-    return next;
+    return activeRangeKey;
   }
 
   function readFooterTabKey() {
@@ -1656,6 +1904,7 @@ function mountFooter(footer) {
   }
 
   function visibleItems() {
+    if (renderPass && renderPass.visible) return renderPass.visible;
     return filterItemsByRange(state.items, currentRange(), new Date());
   }
 
@@ -1675,12 +1924,17 @@ function mountFooter(footer) {
     return id || '';
   }
 
-  function ensureSource(id) {
+  function ensureSource(id, hintItem) {
     if (!id) return;
+    var label = resolveFeedSourceDisplayName(id, hintItem);
     for (var i = 0; i < state.sources.length; i++) {
-      if (state.sources[i].id === id) return;
+      if (state.sources[i].id !== id) continue;
+      if (label && label !== id && (state.sources[i].name === id || !state.sources[i].name)) {
+        state.sources[i].name = label;
+      }
+      return;
     }
-    state.sources = arrangePrioritySources(state.sources.concat([{ id: id, name: id }]));
+    state.sources = arrangePrioritySources(state.sources.concat([{ id: id, name: label || id }]));
   }
 
   function writeDebugState() {
@@ -1702,10 +1956,76 @@ function mountFooter(footer) {
     } catch (e) {}
   }
 
+  var footerRowsRenderKey = '';
+  /** @type {{ rangeKey: string, seen: object, visible: Array, tabUnseen: object, countIndex: object } | null} */
+  var renderPass = null;
+
+  function beginRenderPass() {
+    var rangeKey = currentRange();
+    if (renderPass && renderPass.rangeKey === rangeKey) return;
+    if (renderPass) renderPass = null;
+    var seen = loadSeen();
+    var visible = filterItemsByRange(state.items, rangeKey, new Date());
+    renderPass = {
+      rangeKey: rangeKey,
+      seen: seen,
+      visible: visible,
+      tabUnseen: footerTabUnseenCounts(visible, seen),
+      countIndex: buildSourceCountIndex(visible, seen),
+    };
+  }
+
+  function endRenderPass() {
+    renderPass = null;
+  }
+
+  function seenForRender() {
+    return renderPass && renderPass.seen ? renderPass.seen : loadSeen();
+  }
+
+  function renderAfterFooterTabChange() {
+    beginRenderPass();
+    try {
+      footerRowsRenderKey = '';
+      renderFooter();
+      paintFooterTabButtons(document.getElementById('priorityFooterTabs'));
+    } finally {
+      endRenderPass();
+    }
+  }
+
   function renderFooter() {
     var host = document.getElementById('priorityRows');
     if (!host) return;
-    var rows = footerRows(footerTabSources(), visibleItems(), loadSeen(), displayConfigured(), localPriorityAlwaysOn());
+    var seen = seenForRender();
+    var visible = visibleItems();
+    var countIndex = renderPass && renderPass.countIndex ? renderPass.countIndex : null;
+    var rows = footerRows(
+      footerTabSources(),
+      visible,
+      seen,
+      displayConfigured(),
+      localPriorityAlwaysOn(),
+      countIndex,
+    );
+    var key = currentRange() + '|' + rows.map(function (row) {
+      return [row.id, row.name, row.messages, row.newCards, row.unconfigured ? 1 : 0].join('\t');
+    }).join('\n');
+    if (key === footerRowsRenderKey && host.childElementCount === rows.length) {
+      var errOnly = document.getElementById('priorityFooterError');
+      if (errOnly) {
+        if (state.lastError) {
+          errOnly.hidden = false;
+          errOnly.textContent = '连接中转失败，正在重试（可切换更大时间范围，连接成功前可能为空）';
+        } else {
+          errOnly.hidden = true;
+          errOnly.textContent = '';
+        }
+      }
+      writeDebugState();
+      return;
+    }
+    footerRowsRenderKey = key;
     host.textContent = '';
     rows.forEach(function (row) {
       var el = document.createElement('div');
@@ -1764,7 +2084,7 @@ function mountFooter(footer) {
     return visibleItems().filter(function (item) {
       if (!item) return false;
       if (isCdpFeedFragment(item)) return false;
-      return !listSource || item.source === listSource;
+      return !listSource || itemBelongsToFeedSource(item, listSource);
     }).slice().sort(function (a, b) {
       var ta = a.createdAt || '';
       var tb = b.createdAt || '';
@@ -1793,7 +2113,7 @@ function mountFooter(footer) {
       empty.className = 'priority-empty';
       var ranged = currentRange() !== 'all';
       var hadOlder = ranged && state.items.some(function (item) {
-        return item && (!listSource || item.source === listSource);
+        return item && (!listSource || itemBelongsToFeedSource(item, listSource));
       });
       if (hadOlder) {
         empty.textContent = '该时段暂无消息（当前：' + rangeOptionLabel(currentRange()) + '）';
@@ -1829,6 +2149,18 @@ function mountFooter(footer) {
       src.setAttribute('aria-readonly', 'true');
       src.textContent = view.sourceName || item.source || '';
       meta.appendChild(src);
+      if (view.feedOrigin) {
+        var feedOrigin = document.createElement('span');
+        feedOrigin.className = 'priority-feed-origin';
+        feedOrigin.textContent = view.feedOrigin;
+        meta.appendChild(feedOrigin);
+      }
+      if (view.channel) {
+        var feedChannel = document.createElement('span');
+        feedChannel.className = 'priority-feed-channel';
+        feedChannel.textContent = view.channel;
+        meta.appendChild(feedChannel);
+      }
       if (view.via) {
         var via = document.createElement('span');
         via.textContent = view.via;
@@ -2026,31 +2358,53 @@ function mountFooter(footer) {
     if (textEl.parentNode) textEl.parentNode.insertBefore(btn, textEl.nextSibling);
   }
 
+  function applyFooterTabButtonState(btn, opt, current, tabFresh) {
+    btn.className = current === opt.id ? 'is-on' : '';
+    btn.setAttribute('aria-selected', current === opt.id ? 'true' : 'false');
+    var badge = btn.querySelector('.priority-tab-badge');
+    if (tabFresh > 0) {
+      if (!badge) {
+        badge = document.createElement('span');
+        badge.className = 'priority-tab-badge';
+        btn.appendChild(badge);
+      }
+      badge.textContent = String(tabFresh > 99 ? '99+' : tabFresh);
+      badge.title = '未读新卡 ' + tabFresh;
+    } else if (badge) badge.remove();
+  }
+
   function paintFooterTabButtons(host) {
     if (!host) return;
-    host.textContent = '';
     var current = currentFooterTab();
+    var unseen = renderPass && renderPass.tabUnseen
+      ? renderPass.tabUnseen
+      : footerTabUnseenCounts(visibleItems(), seenForRender());
+    if (host.childElementCount === PRIORITY_FOOTER_TABS.length) {
+      var incrementalOk = true;
+      PRIORITY_FOOTER_TABS.forEach(function (opt, index) {
+        var btn = host.children[index];
+        if (!btn || btn.getAttribute('data-footer-tab') !== opt.id) {
+          incrementalOk = false;
+          return;
+        }
+        applyFooterTabButtonState(btn, opt, current, unseen[opt.id] || 0);
+      });
+      if (incrementalOk) return;
+    }
+    host.textContent = '';
     PRIORITY_FOOTER_TABS.forEach(function (opt) {
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.setAttribute('role', 'tab');
       btn.setAttribute('data-footer-tab', opt.id);
-      btn.className = current === opt.id ? 'is-on' : '';
       btn.appendChild(document.createTextNode(opt.name));
-      var tabFresh = footerTabUnseenCount(opt.id, visibleItems(), loadSeen());
-      if (tabFresh > 0) {
-        var tabBadge = document.createElement('span');
-        tabBadge.className = 'priority-tab-badge';
-        tabBadge.textContent = String(tabFresh > 99 ? '99+' : tabFresh);
-        tabBadge.title = '未读新卡 ' + tabFresh;
-        btn.appendChild(tabBadge);
-      }
-      btn.setAttribute('aria-selected', current === opt.id ? 'true' : 'false');
+      applyFooterTabButtonState(btn, opt, current, unseen[opt.id] || 0);
       btn.addEventListener('click', function (event) {
         event.preventDefault();
         event.stopPropagation();
         writeFooterTabKey(opt.id);
-        render();
+        if (panelMode) render();
+        else renderAfterFooterTabChange();
       });
       btn.addEventListener('dblclick', function (event) {
         event.preventDefault();
@@ -2062,19 +2416,35 @@ function mountFooter(footer) {
 
   function paintRangeButtons(host) {
     if (!host) return;
-    host.textContent = '';
     var current = currentRange();
+    if (host.childElementCount === ITEM_RANGE_OPTIONS.length) {
+      var incrementalOk = true;
+      ITEM_RANGE_OPTIONS.forEach(function (opt, index) {
+        var btn = host.children[index];
+        if (!btn || btn.getAttribute('data-range') !== opt.id) {
+          incrementalOk = false;
+          return;
+        }
+        btn.className = current === opt.id ? 'is-on' : '';
+        btn.setAttribute('aria-pressed', current === opt.id ? 'true' : 'false');
+      });
+      if (incrementalOk) return;
+    }
+    host.textContent = '';
     ITEM_RANGE_OPTIONS.forEach(function (opt) {
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.setAttribute('data-range', opt.id);
       btn.className = current === opt.id ? 'is-on' : '';
+      btn.setAttribute('aria-pressed', current === opt.id ? 'true' : 'false');
       btn.textContent = opt.name;
       btn.addEventListener('click', function (event) {
         event.preventDefault();
         event.stopPropagation();
+        if (currentRange() === opt.id) return;
         writeRangeKey(opt.id);
-        render();
+        if (panelMode) render();
+        else renderAfterRangeChange();
       });
       btn.addEventListener('dblclick', function (event) {
         event.preventDefault();
@@ -2082,6 +2452,45 @@ function mountFooter(footer) {
       });
       host.appendChild(btn);
     });
+  }
+
+  function renderAfterRangeChange() {
+    beginRenderPass();
+    try {
+      renderFooter();
+      paintRangeButtons(document.getElementById('priorityFooterRange'));
+      updatePriorityFilterHint();
+    } finally {
+      endRenderPass();
+    }
+  }
+
+  function updatePriorityFilterHint() {
+    var hint = document.getElementById('priorityFilterHint');
+    if (!hint) return;
+    var latestHint = formatLatestCardHint(latestSignalCard(state.items || []));
+    if (latestHint) {
+      hint.hidden = false;
+      hint.textContent = latestHint;
+      hint.title = latestHint;
+      hint.classList.add('is-latest');
+      return;
+    }
+    hint.classList.remove('is-latest');
+    hint.removeAttribute('title');
+    var total = (state.items || []).length;
+    var visible = visibleItems().length;
+    var hiddenCount = total - visible;
+    if (currentRange() !== 'all' && hiddenCount > 0 && visible === 0) {
+      hint.hidden = false;
+      hint.textContent = '该时段暂无消息（当前：' + rangeOptionLabel(currentRange()) + '），已隐藏 ' + hiddenCount + ' 条，可切换范围';
+    } else if (currentRange() !== 'all' && hiddenCount > 0) {
+      hint.hidden = false;
+      hint.textContent = '已按「' + rangeOptionLabel(currentRange()) + '」筛选，另有 ' + hiddenCount + ' 条更早记录';
+    } else {
+      hint.hidden = true;
+      hint.textContent = '';
+    }
   }
 
   function renderRangeBars() {
@@ -2096,31 +2505,7 @@ function mountFooter(footer) {
     paintRangeButtons(footerBar);
     paintRangeButtons(listBar);
     paintRangeButtons(document.getElementById('prioritySettingsRange'));
-    if (hint) {
-      var latestHint = formatLatestCardHint(latestSignalCard(state.items || []));
-      if (latestHint) {
-        hint.hidden = false;
-        hint.textContent = latestHint;
-        hint.title = latestHint;
-        hint.classList.add('is-latest');
-      } else {
-        hint.classList.remove('is-latest');
-        hint.removeAttribute('title');
-        var total = (state.items || []).length;
-        var visible = visibleItems().length;
-        var hiddenCount = total - visible;
-        if (currentRange() !== 'all' && hiddenCount > 0 && visible === 0) {
-          hint.hidden = false;
-          hint.textContent = '该时段暂无消息（当前：' + rangeOptionLabel(currentRange()) + '），已隐藏 ' + hiddenCount + ' 条，可切换范围';
-        } else if (currentRange() !== 'all' && hiddenCount > 0) {
-          hint.hidden = false;
-          hint.textContent = '已按「' + rangeOptionLabel(currentRange()) + '」筛选，另有 ' + hiddenCount + ' 条更早记录';
-        } else {
-          hint.hidden = true;
-          hint.textContent = '';
-        }
-      }
-    }
+    updatePriorityFilterHint();
   }
 
   function renderSourceField() {
@@ -2134,10 +2519,15 @@ function mountFooter(footer) {
   }
 
   function render() {
-    renderFooter();
-    renderSourceField();
-    renderRangeBars();
-    if (panelMode) renderList();
+    beginRenderPass();
+    try {
+      renderFooter();
+      renderSourceField();
+      renderRangeBars();
+      if (panelMode) renderList();
+    } finally {
+      endRenderPass();
+    }
   }
 
   function requestLayout(mode) {
@@ -2184,7 +2574,7 @@ function mountFooter(footer) {
     var seenMap = loadSeen();
     var grouped = Object.create(null);
     state.items.forEach(function (item) {
-      if (sourceId && item.source !== sourceId) return;
+      if (sourceId && !itemBelongsToFeedSource(item, sourceId)) return;
       if (!isTradeCard(item) || !item.id) return;
       var set = seenSet(seenMap, item.source);
       if (!set[item.id]) highlighted[item.id] = true;
@@ -2295,6 +2685,7 @@ function mountFooter(footer) {
         return sourceName(item && item.source);
       }
     });
+    notes = consolidatePriorityNotices(notes, { lastBySource: lastNotifyAtBySource });
     notes.forEach(showSystemNotice);
   }
 
@@ -2309,7 +2700,7 @@ function mountFooter(footer) {
     state.items = ingestPriorityFrame(state.items, frame);
     if (frame.source) ensureSource(frame.source);
     publishNotices('live', arrived, known);
-    if (panelMode === 'list' && (!listSource || frame.source === listSource) && isTradeCard(frame) && frame.id) {
+    if (panelMode === 'list' && (!listSource || itemBelongsToFeedSource(frame, listSource)) && isTradeCard(frame) && frame.id) {
       if (!isCdpFeedFragment(frame)) {
         if (!seenSet(loadSeen(), frame.source)[frame.id]) highlighted[frame.id] = true;
         saveSeen(markSeen(loadSeen(), frame.source, [frame.id]));
@@ -2544,6 +2935,7 @@ function mountFooter(footer) {
   var selectedAutoscriptBase = '';
   var selectedOiBase = '';
   var feedReady = false;
+  var lastNotifyAtBySource = Object.create(null);
 
   function fetchAutoscriptFeed(url, secret) {
     var tauri = window.__TAURI__;
@@ -2598,11 +2990,11 @@ function mountFooter(footer) {
     });
     Object.keys(sourceIds).forEach(function (sid) {
       merged = replaceSourceItems(merged, sid, (nextItems || []).filter(function (item) {
-        return item && item.source === sid;
+        return itemBelongsToFeedSource(item, sid);
       }));
     });
     (nextItems || []).forEach(function (item) {
-      if (item && item.source) ensureSource(item.source);
+      if (item && item.source) ensureSource(item.source, item);
     });
     state.autoscriptConfigured = true;
     state.sources = arrangePrioritySources(state.sources);
@@ -2633,8 +3025,9 @@ function mountFooter(footer) {
       if (!listed.length) {
         listed = AUTOSCRIPT_FEED_SOURCES.concat(KOLVIP_AUTOTRADE_SOURCES).concat(KOLVIP_STRATEGY_SOURCES);
       }
-      feedRegistry = listed.slice();
-      listed.forEach(function (source) {
+      var catalog = mergeFeedCatalogSources(listed);
+      feedRegistry = catalog;
+      catalog.forEach(function (source) {
         if (!source || !source.id) return;
         var name = source.name || source.id;
         var found = false;
@@ -2647,15 +3040,26 @@ function mountFooter(footer) {
         }
         if (!found) state.sources = state.sources.concat([{ id: source.id, name: name }]);
       });
-      return Promise.all(listed.map(function (source) {
+      return Promise.all(catalog.map(function (source) {
         return fetchAutoscriptFeed(autoscriptFeedQueueUrl(base, source.id, QUEUE_LIMIT), secret).then(function (payload) {
-          return parseQueueItems(payload).filter(function (item) { return item.source === source.id; });
+          return parseQueueItems(payload).filter(function (item) {
+            return itemBelongsToFeedSource(item, source.id);
+          });
         }, function () { return []; });
       })).then(function (groups) {
         var next = [];
         groups.forEach(function (g) { next = next.concat(g); });
-        selectedAutoscriptBase = base;
-        applyAutoscriptItems(next, 'snapshot');
+        return fetchAutoscriptFeed(autoscriptFeedQueueUrl(base, '', QUEUE_LIMIT), secret).then(function (payload) {
+          var bulk = parseQueueItems(payload).filter(function (item) {
+            return item && isExtendedAutoscriptFeedSourceId(item.source);
+          });
+          next = mergeItems(next, bulk);
+          selectedAutoscriptBase = base;
+          applyAutoscriptItems(next, 'snapshot');
+        }, function () {
+          selectedAutoscriptBase = base;
+          applyAutoscriptItems(next, 'snapshot');
+        });
       });
     });
   }
