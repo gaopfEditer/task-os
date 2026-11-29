@@ -1,8 +1,33 @@
 {
   "version": 1,
-  "updated_at": "2026-11-29T16:00:00+08:00",
-  "last_slot": "2026-11-29T16:00+08:00",
+  "updated_at": "2026-11-29T20:00:00+08:00",
+  "last_slot": "2026-11-29T20:00+08:00",
   "items": [
+    {
+      "id": "vpn:20:2026-11-29",
+      "category": "vpn",
+      "ts": "2026-11-29T20:00:00+08:00",
+      "title": "VPN Guard · OK · clash",
+      "body": "健康: 正常\n出口归属: clash",
+      "meta": {
+        "ok": true,
+        "owner": "clash"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:0da0228390e0450089af",
+      "category": "signal",
+      "ts": "2026-11-29T18:19:47+08:00",
+      "title": "币安带单 · Sky株式会社 · HYPE short",
+      "body": "**平仓提醒**\n📉 HYPEUSDT 做空\n入场：61.0 USDT\n开单价值：89.67 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/4532994172262753536",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-4532994172262753536",
+        "profile": "copy-4532994172262753536",
+        "source_mode": "binance_copy_trading"
+      }
+    },
     {
       "id": "pub:run_end:?:body:0f4ee39c8279:2026-11-29T13:57:36+08:00",
       "category": "publish",
@@ -6824,28 +6849,6 @@
     },
     {
       "id": "pub:hist:317ff7f738d0",
-      "category": "publish",
-      "ts": "2026-11-26T22:03:42",
-      "title": "控制台发布 · draft (0/0)",
-      "body": "平台: gate, okx, binance_square, bitget",
-      "meta": {
-        "source": "publish_history",
-        "status": "draft"
-      }
-    },
-    {
-      "id": "pub:hist:7fa4897093c1",
-      "category": "publish",
-      "ts": "2026-11-26T22:03:42",
-      "title": "控制台发布 · draft (0/0)",
-      "body": "平台: gate, okx, binance_square, bitget",
-      "meta": {
-        "source": "publish_history",
-        "status": "draft"
-      }
-    },
-    {
-      "id": "pub:hist:d84cb04c1036",
       "category": "publish",
       "ts": "2026-11-26T22:03:42",
       "title": "控制台发布 · draft (0/0)",
