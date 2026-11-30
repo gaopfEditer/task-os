@@ -894,8 +894,10 @@ test('default item range is today from Hong Kong midnight', () => {
   assert.equal(parseRangeKey('12h'), 'today');
   assert.equal(parseRangeKey('24h'), '24h');
   assert.equal(parseRangeKey('week'), 'week');
+  assert.equal(parseRangeKey('30d'), '30d');
   assert.equal(parseRangeKey('all'), 'week');
   assert.equal(rangeOptionLabel('today'), '今天');
+  assert.equal(rangeOptionLabel('30d'), '近30天');
   const now = new Date('2026-11-24T18:30:00.000Z'); // 2026-11-25 02:30 +08
   assert.equal(startOfHongKongDay(now), Date.parse('2026-11-24T16:00:00.000Z'));
   assert.equal(rangeStartMs('today', now), Date.parse('2026-11-24T16:00:00.000Z'));
@@ -911,6 +913,20 @@ test('default item range is today from Hong Kong midnight', () => {
     { id: 'new', createdAt: '2026-11-24T16:00:01.000Z' }
   ], 'today', now);
   assert.deepEqual(rows.map((row) => row.id), ['new']);
+});
+
+test('item range 30d uses rolling 30-day window from now', () => {
+  const now = new Date('2026-11-24T18:30:00.000Z');
+  const start30 = Date.parse('2026-10-25T18:30:00.000Z');
+  assert.equal(rangeStartMs('30d', now), start30);
+  assert.equal(itemInRange({ createdAt: '2026-10-25T18:29:59.000Z' }, '30d', now), false);
+  assert.equal(itemInRange({ createdAt: '2026-10-25T18:30:00.000Z' }, '30d', now), true);
+  assert.equal(itemInRange({ createdAt: '2026-11-24T18:30:00.000Z' }, '30d', now), true);
+  const rows = filterItemsByRange([
+    { id: 'outside', createdAt: '2026-10-25T18:29:59.000Z' },
+    { id: 'inside', createdAt: '2026-10-25T18:30:00.000Z' }
+  ], '30d', now);
+  assert.deepEqual(rows.map((row) => row.id), ['inside']);
 });
 
 test('long lists fold after four rows until expanded', () => {

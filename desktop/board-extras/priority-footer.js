@@ -98,7 +98,8 @@ export var DEFAULT_ITEM_RANGE = 'today';
 export var ITEM_RANGE_OPTIONS = Object.freeze([
   Object.freeze({ id: 'today', name: '今天' }),
   Object.freeze({ id: '24h', name: '近24h' }),
-  Object.freeze({ id: 'week', name: '近一周' })
+  Object.freeze({ id: 'week', name: '近一周' }),
+  Object.freeze({ id: '30d', name: '近30天' })
 ]);
 export var LIST_FOLD_LIMIT = 4;
 export var TEXT_FOLD_LINES = 4;
@@ -1267,7 +1268,7 @@ export function formatTime(iso, timeZone) {
 export function parseRangeKey(raw) {
   var s = String(raw == null ? '' : raw).trim().toLowerCase();
   if (s === 'all') return 'week';
-  if (s === 'today' || s === '24h' || s === 'week') return s;
+  if (s === 'today' || s === '24h' || s === 'week' || s === '30d') return s;
   return DEFAULT_ITEM_RANGE;
 }
 
@@ -1299,6 +1300,7 @@ export function rangeStartMs(rangeKey, now) {
   if (key === 'all') return 0;
   if (key === '24h') return at - 24 * 60 * 60 * 1000;
   if (key === 'week') return at - 7 * 24 * 60 * 60 * 1000;
+  if (key === '30d') return at - 30 * 24 * 60 * 60 * 1000;
   return startOfHongKongDay(at);
 }
 
