@@ -1,8 +1,198 @@
 {
   "version": 1,
-  "updated_at": "2026-11-30T08:00:00+08:00",
-  "last_slot": "2026-11-30T08:00+08:00",
+  "updated_at": "2026-11-30T20:00:00+08:00",
+  "last_slot": "2026-11-30T20:00+08:00",
   "items": [
+    {
+      "id": "vpn:20:2026-11-30",
+      "category": "vpn",
+      "ts": "2026-11-30T20:00:00+08:00",
+      "title": "VPN Guard · OK · clash",
+      "body": "健康: 正常\n出口归属: clash",
+      "meta": {
+        "ok": true,
+        "owner": "clash"
+      }
+    },
+    {
+      "id": "bitget:card:3269:1511207999341498369",
+      "category": "bitget",
+      "ts": "2026-11-30T08:06:15+00:00",
+      "title": "自动下单 · XAU · placed",
+      "body": "{\"holdSide\": null, \"orderType\": null, \"size\": null, \"stopLossPrice\": null, \"error\": null, \"reason\": null}",
+      "meta": {
+        "card_id": 3269,
+        "source": "collector_api"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:d987e44a98618d588f28",
+      "category": "signal",
+      "ts": "2026-11-30T19:51:39+08:00",
+      "title": "币安带单 · 短线的king · SOXL long",
+      "body": "**开仓**\n📈 SOXLUSDT 做多\n入场：39.36 USDT\n开单价值：499.87 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5241753281755337728",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5241753281755337728",
+        "profile": "copy-5241753281755337728",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:fc78194ac75a194d679d",
+      "category": "signal",
+      "ts": "2026-11-30T18:51:50+08:00",
+      "title": "币安带单 · IMPERIAL TRADE · NIGHT short",
+      "body": "**平仓提醒**\n📉 NIGHTUSDT 做空\n入场：0.05166 USDT\n开单价值：7159.76981 USDT\n📉 NIGHTUSDT 做空 入场：0.0516563 USDT 开单价值：7159.7698 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5230099962881911809",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5230099962881911809",
+        "profile": "copy-5230099962881911809",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:ce387029ced01f588537",
+      "category": "signal",
+      "ts": "2026-11-30T18:57:52+08:00",
+      "title": "币安带单 · IMPERIAL TRADE · NIGHT short",
+      "body": "**开仓**\n📉 NIGHTUSDT 做空\n入场：0.05174 USDT\n开单价值：499.96362 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5230099962881911809",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5230099962881911809",
+        "profile": "copy-5230099962881911809",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:cd691b6180a7f34b90c0",
+      "category": "signal",
+      "ts": "2026-11-30T18:43:18+08:00",
+      "title": "币安带单 · 短线的king · SOXL long",
+      "body": "**平仓提醒**\n📈 SOXLUSDT 做多\n入场：39.76 USDT\n开单价值：505.35 USDT\n📈 SOXLUSDT 做多 入场：39.76 USDT 开单价值：505.3496 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5241753281755337728",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5241753281755337728",
+        "profile": "copy-5241753281755337728",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:c88921317b801053e9ef",
+      "category": "signal",
+      "ts": "2026-11-30T18:33:49+08:00",
+      "title": "币安带单 · IMPERIAL TRADE · BTW short",
+      "body": "**平仓提醒**\n📉 BTWUSDT 做空\n入场：1.5106 USDT\n开单价值：220.5460 USDT\n📉 BTWUSDT 做空 入场：1.510589 USDT 开单价值：220.54599 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5230099962881911809",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5230099962881911809",
+        "profile": "copy-5230099962881911809",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:a23e595bc381723c3128",
+      "category": "signal",
+      "ts": "2026-11-30T18:16:26+08:00",
+      "title": "币安带单 · Eth孙满仓 · ETH long",
+      "body": "**开仓**\n📈 ETHUSDT 做多\n入场：市价\n开单价值：765.48 USDT\n📈 ETHUSDT 做多 入场：1656.88 USDT 开单价值：765.47856 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5221328836951983617",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5221328836951983617",
+        "profile": "copy-5221328836951983617",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:ad0aa60210e3af84846e",
+      "category": "signal",
+      "ts": "2026-11-30T18:19:54+08:00",
+      "title": "币安带单 · Eth孙满仓 · ETH long",
+      "body": "**开仓**\n📈 ETHUSDT 做多\n入场：市价\n开单价值：759.14 USDT\n📈 ETHUSDT 做多 入场：1661.14 USDT 开单价值：759.14098 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5221328836951983617",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5221328836951983617",
+        "profile": "copy-5221328836951983617",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:42fae8c49136c0eaed2f",
+      "category": "signal",
+      "ts": "2026-11-30T18:11:20+08:00",
+      "title": "币安带单 · Eth孙满仓 · ETH long",
+      "body": "**开仓**\n📈 ETHUSDT 做多\n入场：1653.22 USDT\n开单价值：2367.411 USDT\n📈 ETHUSDT 做多 入场：市价 开单价值：2367.41 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5221328836951983617",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5221328836951983617",
+        "profile": "copy-5221328836951983617",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:3abd436f2663e92b3190",
+      "category": "signal",
+      "ts": "2026-11-30T17:59:32+08:00",
+      "title": "币安带单 · 金木爱交易 · ETH short",
+      "body": "**开仓**\n📉 ETHUSDT 做空\n入场：1648.87677 USDT\n开单价值：183025.32 USDT\n📉 ETHUSDT 做空 入场：市价 开单价值：183025.32 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5305355976370339073",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5305355976370339073",
+        "profile": "copy-5305355976370339073",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:0dc5d335e03910634aab",
+      "category": "signal",
+      "ts": "2026-11-30T17:27:35+08:00",
+      "title": "币安带单 · 短线的king · SOXL long",
+      "body": "**开仓**\n📈 SOXLUSDT 做多\n入场：39.34 USDT\n开单价值：500.01 USDT\n📈 SOXLUSDT 做多 入场：39.34 USDT 开单价值：500.0114 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5241753281755337728",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5241753281755337728",
+        "profile": "copy-5241753281755337728",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:c5450f52c2a70dedb903",
+      "category": "signal",
+      "ts": "2026-11-30T16:44:06+08:00",
+      "title": "币安带单 · 金木爱交易 · ETH short",
+      "body": "**开仓**\n📉 ETHUSDT 做空\n入场：1658.35478 USDT\n开单价值：737266.39 USDT\n📉 ETHUSDT 做空 入场：市价 开单价值：737266.39 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5305355976370339073",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5305355976370339073",
+        "profile": "copy-5305355976370339073",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:60627e2f87c25858942a",
+      "category": "signal",
+      "ts": "2026-11-30T16:46:43+08:00",
+      "title": "币安带单 · Sky株式会社 · SKHYNIX short",
+      "body": "**开仓**\n📉 SKHYNIXUSDT 做空\n入场：930.0 USDT\n开单价值：948.6 USDT\n📉 SKHYNIXUSDT 做空 入场：930.00 USDT 开单价值：948.60 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/4532994172262753536",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-4532994172262753536",
+        "profile": "copy-4532994172262753536",
+        "source_mode": "binance_copy_trading"
+      }
+    },
     {
       "id": "bitget:card:3249:failed",
       "category": "bitget",
@@ -6783,202 +6973,6 @@
         "trade": true,
         "handle": "copy-5219911688676500225",
         "profile": "copy-5219911688676500225",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:8fea2d49b489f423a286",
-      "category": "signal",
-      "ts": "2026-11-27T21:06:00+08:00",
-      "title": "币安带单 · DAmorné · SOXL short",
-      "body": "**回合结算** 盈亏 +0.96%\n📉 SOXLUSDT 做空\n入场：36.54 USDT\n开单价值：6169.779 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5219911688676500225",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5219911688676500225",
-        "profile": "copy-5219911688676500225",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:8ef1dbeaafed6043e9fd",
-      "category": "signal",
-      "ts": "2026-11-27T21:24:58+08:00",
-      "title": "币安带单 · DAmorné · SOXL short",
-      "body": "**回合结算** 盈亏 +0.96%\n📉 SOXLUSDT 做空\n入场：36.19 USDT\n开单价值：3.619 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5219911688676500225",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5219911688676500225",
-        "profile": "copy-5219911688676500225",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:bc0809fba13451ef89b2",
-      "category": "signal",
-      "ts": "2026-11-27T21:25:13+08:00",
-      "title": "币安带单 · DAmorné · SOXL short",
-      "body": "**回合结算** 盈亏 +0.90%\n📉 SOXLUSDT 做空\n入场：36.24 USDT\n开单价值：3.624 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5219911688676500225",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5219911688676500225",
-        "profile": "copy-5219911688676500225",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:8cfcae268f4e6bab2c0d",
-      "category": "signal",
-      "ts": "2026-11-27T21:25:25+08:00",
-      "title": "币安带单 · DAmorné · SOXL short",
-      "body": "**回合结算** 盈亏 +0.74%\n📉 SOXLUSDT 做空\n入场：36.25 USDT\n开单价值：3.625 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5219911688676500225",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5219911688676500225",
-        "profile": "copy-5219911688676500225",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:fa1976a9a42714a66b37",
-      "category": "signal",
-      "ts": "2026-11-27T22:29:12+08:00",
-      "title": "币安带单 · DAmorné · SOXL short",
-      "body": "**回合结算** 盈亏 +3.30%\n📉 SOXLUSDT 做空\n入场：35.18 USDT\n开单价值：203151.48 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5219911688676500225",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5219911688676500225",
-        "profile": "copy-5219911688676500225",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:771d5168faa835033b59",
-      "category": "signal",
-      "ts": "2026-10-31T20:37:08+08:00",
-      "title": "币安带单 · Bran Brandon · CRCL long",
-      "body": "**平仓提醒**\n📈 CRCLUSDT 做多\n入场：73.2729551 USDT\n开单价值：74673.934 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5126298543040831233",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5126298543040831233",
-        "profile": "copy-5126298543040831233",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:b9e6f74124e13f5b161e",
-      "category": "signal",
-      "ts": "2026-11-04T23:24:10+08:00",
-      "title": "币安带单 · Bran Brandon · SOXL long",
-      "body": "**回合结算** 盈亏 -10.01%\n📈 SOXLUSDT 做多\n入场：70.0 USDT\n开单价值：739330.2 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5126298543040831233",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5126298543040831233",
-        "profile": "copy-5126298543040831233",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:2eb2fcd0d3d313ad66ff",
-      "category": "signal",
-      "ts": "2026-11-04T23:33:19+08:00",
-      "title": "币安带单 · Bran Brandon · SOXL long",
-      "body": "**回合结算** 盈亏 -8.72%\n📈 SOXLUSDT 做多\n入场：69.0 USDT\n开单价值：126619.14 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5126298543040831233",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5126298543040831233",
-        "profile": "copy-5126298543040831233",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:1365f7e4202b2839d5eb",
-      "category": "signal",
-      "ts": "2026-11-05T00:05:27+08:00",
-      "title": "币安带单 · Bran Brandon · SOXL long",
-      "body": "**回合结算** 盈亏 -10.01%\n📈 SOXLUSDT 做多\n入场：62.99 USDT\n开单价值：29903.873 USDT\n📈 SOXLUSDT 做多 入场：62.9802815 USDT 开单价值：17961.346 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5126298543040831233",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5126298543040831233",
-        "profile": "copy-5126298543040831233",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:5402d1456e18aa9ee82b",
-      "category": "signal",
-      "ts": "2026-11-05T00:05:29+08:00",
-      "title": "币安带单 · Bran Brandon · SOXL long",
-      "body": "**平仓提醒**\n📈 SOXLUSDT 做多\n入场：62.847067 USDT\n开单价值：225941.49 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5126298543040831233",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5126298543040831233",
-        "profile": "copy-5126298543040831233",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:4695c598c42059374aae",
-      "category": "signal",
-      "ts": "2026-11-05T00:05:37+08:00",
-      "title": "币安带单 · Bran Brandon · SOXL long",
-      "body": "**平仓提醒**\n📈 SOXLUSDT 做多\n入场：62.9686943 USDT\n开单价值：232937.57 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5126298543040831233",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5126298543040831233",
-        "profile": "copy-5126298543040831233",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:a60fa22c8630e26b1d0b",
-      "category": "signal",
-      "ts": "2026-11-05T00:05:59+08:00",
-      "title": "币安带单 · Bran Brandon · SOXL long",
-      "body": "**平仓提醒**\n📈 SOXLUSDT 做多\n入场：63.0315153 USDT\n开单价值：273722.55 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5126298543040831233",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5126298543040831233",
-        "profile": "copy-5126298543040831233",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:03ca54061dd426d810ab",
-      "category": "signal",
-      "ts": "2026-11-16T20:28:03+08:00",
-      "title": "币安带单 · Bran Brandon · SOXL long",
-      "body": "**开仓**\n📈 SOXLUSDT 做多\n入场：50.3 USDT\n开单价值：25001.615 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5126298543040831233",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5126298543040831233",
-        "profile": "copy-5126298543040831233",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:e536c43b59542f291746",
-      "category": "signal",
-      "ts": "2026-11-17T17:16:19+08:00",
-      "title": "币安带单 · Bran Brandon · SOXL long",
-      "body": "**开仓**\n📈 SOXLUSDT 做多\n入场：47.6 USDT\n开单价值：8499.932 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5126298543040831233",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5126298543040831233",
-        "profile": "copy-5126298543040831233",
         "source_mode": "binance_copy_trading"
       }
     }
