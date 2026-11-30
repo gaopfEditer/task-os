@@ -1435,6 +1435,208 @@ export function filterItemsByRange(items, rangeKey, now) {
   return (items || []).filter(function (item) { return itemInRange(item, key, now); });
 }
 
+var SETTLED_TRADE_STATUS = Object.freeze({
+  closed: true,
+  settled: true,
+  win: true,
+  loss: true,
+  won: true,
+  lost: true,
+  breakeven: true,
+  be: true,
+  tp: true,
+  sl: true,
+  take_profit: true,
+  stop_loss: true,
+  stopped: true,
+  closed_win: true,
+  closed_loss: true,
+  takeprofit: true,
+  stoploss: true
+});
+
+var OPEN_TRADE_STATUS = Object.freeze({
+  pending: true,
+  open: true,
+  new: true,
+  active: true,
+  tpsl_set: true,
+  placing: true,
+  submitted: true,
+  partial: true,
+  filled: true,
+  failed: true,
+  cancelled: true,
+  canceled: true,
+  skip: true,
+  skipped: true,
+  unfilled: true
+});
+
+var R_MULTIPLE_KEYS = ['rMultiple', 'r_multiple', 'r_mult', 'expectancyR', 'rr', 'r'];
+var REALIZED_PNL_KEYS = ['realizedPnl', 'realized_pnl', 'pnlUsd', 'pnl_usd', 'pnl', 'profit', 'profitUsd', 'yield_pct', 'yield'];
+var INITIAL_RISK_KEYS = ['initialRisk', 'initial_risk', 'riskUsd', 'risk_usd', 'risk', 'stopRisk', 'riskPct', 'risk_pct'];
+var OUTCOME_KEYS = ['outcome', 'result', 'tradeResult', 'trade_result'];
+
+/** Parse a numeric trade field; strips % and common separators. */
+export function parseTradeNumber(raw) {
+  if (raw == null || raw === '') return null;
+  if (typeof raw === 'number' && isFinite(raw)) return raw;
+  var s = String(raw).trim().replace(/,/g, '');
+  if (!s) return null;
+  s = s.replace(/%$/, '');
+  var num = Number(s);
+  if (isFinite(num)) return num;
+  var m = s.match(/-?\d+(?:\.\d+)?/);
+  if (!m) return null;
+  num = Number(m[0]);
+  return isFinite(num) ? num : null;
+}
+
+function pickTradeNumber(obj, keys) {
+  if (!obj || typeof obj !== 'object') return null;
+  for (var i = 0; i < keys.length; i++) {
+    var v = parseTradeNumber(obj[keys[i]]);
+    if (v != null) return v;
+  }
+  return null;
+}
+
+function tradeStatusToken(item) {
+  var view = describeItem(item, '');
+  return String(view.status || metaOf(item).status || '').trim().toLowerCase();
+}
+
+function tradeOutcomeToken(item) {
+  var meta = metaOf(item);
+  var card = cardOf(item);
+  var raw = '';
+  var i;
+  for (i = 0; i < OUTCOME_KEYS.length; i++) {
+    if (meta[OUTCOME_KEYS[i]] != null && meta[OUTCOME_KEYS[i]] !== '') {
+      raw = meta[OUTCOME_KEYS[i]];
+      break;
+    }
+    if (card[OUTCOME_KEYS[i]] != null && card[OUTCOME_KEYS[i]] !== '') {
+      raw = card[OUTCOME_KEYS[i]];
+      break;
+    }
+  }
+  var s = String(raw == null ? '' : raw).trim().toLowerCase();
+  if (!s) return '';
+  if (s === 'win' || s === 'won' || s === 'profit' || s === '盈利' || s === '胜') return 'win';
+  if (s === 'loss' || s === 'lost' || s === 'lose' || s === '亏损' || s === '负') return 'loss';
+  if (s === 'breakeven' || s === 'be' || s === '平') return 'breakeven';
+  return '';
+}
+
+function finiteRealizedPnl(item) {
+  var pnl = pickTradeNumber(metaOf(item), REALIZED_PNL_KEYS);
+  if (pnl != null) return pnl;
+  return pickTradeNumber(cardOf(item), REALIZED_PNL_KEYS);
+}
+
+function finiteInitialRisk(item) {
+  var risk = pickTradeNumber(metaOf(item), INITIAL_RISK_KEYS);
+  if (risk != null && risk > 0) return risk;
+  risk = pickTradeNumber(cardOf(item), INITIAL_RISK_KEYS);
+  if (risk != null && risk > 0) return risk;
+  var meta = metaOf(item);
+  var card = cardOf(item);
+  var entry = parseTradeNumber(meta.entryPrice || meta.entry || card.entryPrice || card.entry);
+  var stop = parseTradeNumber(meta.stopPrice || meta.stop || meta.stopLoss || card.stopLoss || card.stop);
+  var qty = parseTradeNumber(meta.qty || meta.size || meta.quantity || card.qty || card.size);
+  if (entry != null && stop != null && qty != null && qty > 0) return Math.abs(entry - stop) * qty;
+  return null;
+}
+
+/**
+ * Per-trade R multiple: payload rMultiple / r_* first; else realized PnL ÷ initial risk when both exist.
+ * Initial risk uses explicit risk fields, else |entry − stop| × size.
+ */
+export function tradeRMultipleValue(item) {
+  var meta = metaOf(item);
+  var card = cardOf(item);
+  var i;
+  for (i = 0; i < R_MULTIPLE_KEYS.length; i++) {
+    var key = R_MULTIPLE_KEYS[i];
+    var direct = parseTradeNumber(meta[key] != null ? meta[key] : card[key]);
+    if (direct != null) return direct;
+  }
+  var pnl = finiteRealizedPnl(item);
+  var risk = finiteInitialRisk(item);
+  if (pnl != null && risk != null && risk > 0) return pnl / risk;
+  return null;
+}
+
+/** Count only settled/evaluated trades; skip pending open signals and unfilled orders. */
+export function isSettledEvaluatedTrade(item) {
+  if (!item || !isTradeCard(item) || isCdpFeedFragment(item)) return false;
+  var meta = metaOf(item);
+  var status = tradeStatusToken(item);
+  if (meta.settled === true || meta.evaluated === true) return true;
+  if (meta.event === 'copy_settled') return true;
+  if (OPEN_TRADE_STATUS[status]) return false;
+  if (SETTLED_TRADE_STATUS[status]) return true;
+  var outcome = tradeOutcomeToken(item);
+  if (outcome) return true;
+  var view = describeItem(item, '');
+  if (view.isClose) {
+    if (finiteRealizedPnl(item) != null || tradeRMultipleValue(item) != null || outcome) return true;
+    if (meta.event === 'copy_settled') return true;
+    return false;
+  }
+  if (tradeRMultipleValue(item) != null && SETTLED_TRADE_STATUS[status]) return true;
+  return false;
+}
+
+export function isSettledTradeWin(item) {
+  if (!isSettledEvaluatedTrade(item)) return false;
+  var outcome = tradeOutcomeToken(item);
+  if (outcome === 'win') return true;
+  if (outcome === 'loss' || outcome === 'breakeven') return false;
+  var pnl = finiteRealizedPnl(item);
+  if (pnl != null) return pnl > 0;
+  var r = tradeRMultipleValue(item);
+  if (r != null) return r > 0;
+  return false;
+}
+
+export function sourceSettledTradeStats(items, sourceId, rangeKey, now) {
+  var settled = 0;
+  var wins = 0;
+  var totalR = 0;
+  var hasR = false;
+  (items || []).forEach(function (item) {
+    if (!item || !itemBelongsToFeedSource(item, sourceId)) return;
+    if (rangeKey && !itemInRange(item, rangeKey, now)) return;
+    if (!isSettledEvaluatedTrade(item)) return;
+    settled += 1;
+    if (isSettledTradeWin(item)) wins += 1;
+    var r = tradeRMultipleValue(item);
+    if (r != null && isFinite(r)) {
+      totalR += r;
+      hasR = true;
+    }
+  });
+  return { settled: settled, wins: wins, totalR: hasR ? totalR : null };
+}
+
+export function formatSourceStatsSuffix(stats) {
+  if (!stats || stats.settled < 1) return '';
+  var pct = Math.round(stats.wins * 100 / stats.settled);
+  var rPart = stats.totalR != null && isFinite(stats.totalR)
+    ? stats.totalR.toFixed(1)
+    : '0.0';
+  return '（' + pct + '%|' + rPart + 'R）';
+}
+
+export function formatSourceNameWithStats(baseName, stats) {
+  var base = String(baseName == null ? '' : baseName);
+  var suffix = formatSourceStatsSuffix(stats);
+  return suffix ? base + suffix : base;
+}
+
 export function foldList(items, limit, expanded) {
   var list = items || [];
   var cap = Number(limit);
@@ -1644,7 +1846,7 @@ export function parseSources(body) {
   return out;
 }
 
-export function footerRows(sources, items, seenMap, configured, alwaysOn, countIndex) {
+export function footerRows(sources, items, seenMap, configured, alwaysOn, countIndex, rangeKey, now) {
   var list = sources && sources.length ? sources : DEFAULT_SOURCES;
   return list.map(function (source) {
     var id = source && source.id ? source.id : 'pangmao';
@@ -1657,9 +1859,10 @@ export function footerRows(sources, items, seenMap, configured, alwaysOn, countI
     var counts = countIndex
       ? sourceCountsFromIndex(countIndex, id)
       : sourceCounts(items, id, seenMap);
+    var stats = sourceSettledTradeStats(items, id, rangeKey, now);
     return {
       id: id,
-      name: name,
+      name: formatSourceNameWithStats(name, stats),
       messages: counts.messages,
       newCards: counts.newCards,
       unconfigured: false
@@ -1724,6 +1927,13 @@ var api = {
   rangeStartMs: rangeStartMs,
   itemInRange: itemInRange,
   filterItemsByRange: filterItemsByRange,
+  parseTradeNumber: parseTradeNumber,
+  tradeRMultipleValue: tradeRMultipleValue,
+  isSettledEvaluatedTrade: isSettledEvaluatedTrade,
+  isSettledTradeWin: isSettledTradeWin,
+  sourceSettledTradeStats: sourceSettledTradeStats,
+  formatSourceStatsSuffix: formatSourceStatsSuffix,
+  formatSourceNameWithStats: formatSourceNameWithStats,
   foldList: foldList,
   normalizeBaseUrl: normalizeBaseUrl,
   sourcesUrl: sourcesUrl,
@@ -2063,6 +2273,15 @@ function mountFooter(footer) {
     return id || '';
   }
 
+  function sourceDisplayLabel(sourceId) {
+    var id = String(sourceId || '').trim();
+    if (!id) return '';
+    var base = feedSourceRowName({ id: id, name: sourceName(id) }, visibleItems(), null);
+    if (!base) base = id;
+    var stats = sourceSettledTradeStats(visibleItems(), id, currentRange(), new Date());
+    return formatSourceNameWithStats(base, stats);
+  }
+
   function ensureSource(id, hintItem) {
     if (!id) return;
     var label = resolveFeedSourceDisplayName(id, hintItem);
@@ -2146,6 +2365,8 @@ function mountFooter(footer) {
       displayConfigured(),
       localPriorityAlwaysOn(),
       countIndex,
+      currentRange(),
+      new Date()
     );
     var key = currentRange() + '|' + rows.map(function (row) {
       return [row.id, row.name, row.messages, row.newCards, row.unconfigured ? 1 : 0].join('\t');
@@ -2240,7 +2461,7 @@ function mountFooter(footer) {
       title.classList.toggle('priority-source-name', titleIsSource);
       if (panelMode === 'settings') title.textContent = '优先队列设置';
       else if (!listSource) title.textContent = '全部来源';
-      else title.textContent = sourceName(listSource);
+      else title.textContent = sourceDisplayLabel(listSource);
     }
     if (!list) return;
     list.hidden = panelMode !== 'list';
