@@ -137,7 +137,7 @@ html, body {
 .bubble-open:hover { background: rgba(255, 106, 0, 0.85); }
 
 .priority-footer {
-  width: 228px;
+  width: 304px;
   max-height: 276px;
   overflow: auto;
   display: flex;
