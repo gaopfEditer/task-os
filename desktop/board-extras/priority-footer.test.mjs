@@ -69,6 +69,10 @@ import {
   isSettledEvaluatedTrade,
   isSettledTradeWin,
   sourceSettledTradeStats,
+  parseFeedSourceCatalogStats,
+  resolveSourceDisplayStats,
+  dedupeCopyTradingItems,
+  mergeFeedCatalogSources,
   formatSourceStatsSuffix,
   formatSourceNameWithStats,
   foldList,
@@ -86,6 +90,7 @@ import {
   buildSourceCountIndex,
   sourceCountsFromIndex,
   footerTabUnseenCounts,
+  footerTabUnseenCount,
   itemBelongsToFeedSource,
   BINANCE_COPY_ROOT_SOURCE_ID,
   sourceLabelText,
@@ -202,6 +207,105 @@ test('binance copy aggregate counts copy_lead rows', () => {
   const counts = sourceCounts([copyItem], BINANCE_COPY_ROOT_SOURCE_ID, {});
   assert.equal(counts.messages, 1);
   assert.equal(counts.newCards, 1);
+});
+
+test('parseSources keeps optional catalog win_rate and nested stats', () => {
+  assert.deepEqual(parseSources({
+    sources: [
+      {
+        id: 'copy_lead_alpha',
+        name: '爽翻翻',
+        win_rate: 0.76,
+        total_r: 12.3,
+      },
+    ],
+  }), [{
+    id: 'copy_lead_alpha',
+    name: '爽翻翻',
+    win_rate: 0.76,
+    total_r: 12.3,
+  }]);
+
+  const catalog = parseFeedSourceCatalogStats({
+    stats: { '30d': { win_rate: 68, total_r: 4.2, settled: 25, wins: 17 } },
+  }, '30d');
+  assert.equal(catalog.winRatePct, 68);
+  assert.equal(catalog.totalR, 4.2);
+  assert.equal(catalog.settled, 25);
+});
+
+test('footer copy lead uses catalog win_rate when queue has no settled rows', () => {
+  const catalog = [
+    { id: BINANCE_COPY_ROOT_SOURCE_ID, name: '全部' },
+    { id: 'copy_lead_alpha', name: '爽翻翻', win_rate: 76, total_r: 8.4 },
+  ];
+  const rows = arrangeSourcesForFooterTab('copy', catalog, []);
+  assert.ok(rows.some((r) => r.id === 'copy_lead_alpha' && r.name === '爽翻翻'));
+  const openOnly = [{
+    id: 'copy:open',
+    source: 'copy_lead_alpha',
+    createdAt: new Date().toISOString(),
+    card: { symbol: 'BTCUSDT', direction: 'LONG' },
+    meta: { via: 'copy_trading' },
+  }];
+  const footerLead = footerRows(
+    rows,
+    openOnly,
+    {},
+    true,
+    { copy_lead_alpha: true, [BINANCE_COPY_ROOT_SOURCE_ID]: true },
+    null,
+    '30d',
+    new Date(),
+    catalog,
+  ).find((r) => r.id === 'copy_lead_alpha');
+  assert.ok(footerLead);
+  assert.equal(footerLead.name, '爽翻翻（76%|8.4R）');
+});
+
+test('resolveSourceDisplayStats prefers catalog win_rate over short queue sample', () => {
+  const stats = resolveSourceDisplayStats(
+    [{
+      id: 'copy:settled',
+      source: 'copy_lead_a',
+      createdAt: '2026-11-24T17:00:00.000Z',
+      card: { symbol: 'BTC' },
+      meta: { via: 'copy_trading', settled: true, outcome: 'win', rMultiple: 1.2 },
+    }],
+    'copy_lead_a',
+    '30d',
+    new Date('2026-11-24T18:30:00.000Z'),
+    { id: 'copy_lead_a', win_rate: 80, total_r: 15.5 },
+    [],
+  );
+  assert.equal(stats.winRatePct, 80);
+  assert.equal(stats.totalR, 15.5);
+  assert.equal(formatSourceStatsSuffix(stats), '（80%|15.5R）');
+});
+
+test('tradeRMultipleValue reads actual_r from copy settled payload', () => {
+  assert.equal(tradeRMultipleValue({ meta: { via: 'copy_trading', actual_r: 2.5 } }), 2.5);
+  assert.equal(tradeRMultipleValue({ meta: { via: 'copy_trading', actualR: -1.1 } }), -1.1);
+});
+
+test('dedupeCopyTradingItems keeps settled row over parallel open card', () => {
+  const open = {
+    id: 'copy:old',
+    source: 'copy_lead_a',
+    createdAt: '2026-11-24T17:00:00.000Z',
+    card: { symbol: 'BTCUSDT', direction: 'LONG' },
+    meta: { via: 'copy_trading', cardId: 'round-9' },
+  };
+  const settled = {
+    id: 'copy:new',
+    source: 'copy_lead_a',
+    createdAt: '2026-11-24T17:05:00.000Z',
+    card: { symbol: 'BTCUSDT', direction: 'LONG' },
+    meta: { via: 'copy_trading', cardId: 'round-9', event: 'copy_settled', settled: true, actual_r: 1.3 },
+  };
+  const merged = dedupeCopyTradingItems([open, settled]);
+  assert.equal(merged.length, 1);
+  assert.equal(merged[0].id, 'copy:new');
 });
 
 test('copy tab lists binance aggregate as 全部 first with stats label', () => {
@@ -1362,13 +1466,13 @@ test('latest signal-card hint summarizes channel, symbol, price, direction and H
   assert.equal(latestSignalCard([tiedKolvip, sparse]).source, AUTOSCRIPT_CARD_SOURCE.id);
 
   const footer = readFileSync(new URL('./priority-footer.js', import.meta.url), 'utf8');
-  const renderFn = footer.slice(
-    footer.indexOf('function renderRangeBars'),
-    footer.indexOf('function renderSourceField')
+  const hintFnSrc = footer.slice(
+    footer.indexOf('function updatePriorityFilterHint'),
+    footer.indexOf('function renderRangeBars')
   );
-  assert.match(renderFn, /formatLatestCardHint\(latestSignalCard\(state\.items/);
-  assert.match(renderFn, /classList\.add\('is-latest'\)/);
-  assert.match(renderFn, /该时段暂无消息/);
+  assert.match(hintFnSrc, /formatLatestCardHint\(latestSignalCard\(state\.items/);
+  assert.match(hintFnSrc, /classList\.add\('is-latest'\)/);
+  assert.match(hintFnSrc, /该时段暂无消息/);
   const css = readFileSync(new URL('./price-bubble.css', import.meta.url), 'utf8');
   assert.match(css, /\.priority-filter-hint\.is-latest\s*\{[^}]*color:\s*#c9d1d9/s);
   assert.match(footer, /该时段暂无消息[\s\S]{0,80}已隐藏/);
