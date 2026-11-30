@@ -585,6 +585,55 @@ export function mergeRelayQueueWithLocalItems(nextItems, localNow, autoscriptCon
   return mergeItems(mergeItems(relayOnly, relayExtended), localNonExtended);
 }
 
+/**
+ * Merge auto-script live-feed rows into relay queue items without wiping the last good rows
+ * on transient empty / partial poll failures.
+ *
+ * @param {object[]} existingItems
+ * @param {object[]} incomingItems
+ * @param {{ confirmedEmpty?: boolean, replaceSourceIds?: string[] }} [options]
+ */
+export function mergeAutoscriptFeedSnapshot(existingItems, incomingItems, options) {
+  var existing = existingItems || [];
+  var incoming = incomingItems || [];
+  var opts = options || {};
+  var replaceIds = Array.isArray(opts.replaceSourceIds) ? opts.replaceSourceIds : null;
+
+  if (replaceIds && replaceIds.length) {
+    var merged = existing.slice();
+    replaceIds.forEach(function (sid) {
+      if (!sid) return;
+      merged = replaceSourceItems(merged, sid, incoming.filter(function (item) {
+        return itemBelongsToFeedSource(item, sid);
+      }));
+    });
+    return merged;
+  }
+
+  if (!incoming.length) {
+    if (opts.confirmedEmpty) {
+      return existing.filter(function (item) {
+        return item && !isExtendedAutoscriptFeedSourceId(item.source);
+      });
+    }
+    return existing.slice();
+  }
+
+  var merged = existing.filter(function (item) {
+    return item && !isExtendedAutoscriptFeedSourceId(item.source);
+  });
+  var sourceIds = Object.create(null);
+  incoming.forEach(function (item) {
+    if (item && item.source) sourceIds[item.source] = true;
+  });
+  Object.keys(sourceIds).forEach(function (sid) {
+    merged = replaceSourceItems(merged, sid, incoming.filter(function (item) {
+      return itemBelongsToFeedSource(item, sid);
+    }));
+  });
+  return merged;
+}
+
 export function parseFooterTabKey(raw) {
   var key = String(raw || '').trim();
   for (var i = 0; i < PRIORITY_FOOTER_TABS.length; i++) {
@@ -1658,6 +1707,7 @@ var api = {
   preferRemoteAutoscriptFeed: preferRemoteAutoscriptFeed,
   buildAutoscriptFeedBaseCandidates: buildAutoscriptFeedBaseCandidates,
   mergeRelayQueueWithLocalItems: mergeRelayQueueWithLocalItems,
+  mergeAutoscriptFeedSnapshot: mergeAutoscriptFeedSnapshot,
   autoscriptFeedSourcesUrl: autoscriptFeedSourcesUrl,
   autoscriptFeedQueueUrl: autoscriptFeedQueueUrl,
   autoscriptFeedWebSocketUrl: autoscriptFeedWebSocketUrl,
@@ -3066,32 +3116,33 @@ function mountFooter(footer) {
     });
   }
 
-  function applyAutoscriptItems(nextItems, origin) {
+  function applyAutoscriptItems(nextItems, origin, mergeOptions) {
     var previous = itemIdSet(state.items.filter(function (item) {
       return item && isExtendedAutoscriptFeedSourceId(item.source);
     }));
-    var sourceIds = Object.create(null);
-    (nextItems || []).forEach(function (item) {
-      if (item && item.source) sourceIds[item.source] = true;
+    var incoming = nextItems || [];
+    var opts = mergeOptions || {};
+    var partial = !!(opts.replaceSourceIds && opts.replaceSourceIds.length);
+    var hadExtended = state.items.some(function (item) {
+      return item && isExtendedAutoscriptFeedSourceId(item.source);
     });
-    var merged = state.items.filter(function (item) {
-      return item && !isExtendedAutoscriptFeedSourceId(item.source);
-    });
-    Object.keys(sourceIds).forEach(function (sid) {
-      merged = replaceSourceItems(merged, sid, (nextItems || []).filter(function (item) {
-        return itemBelongsToFeedSource(item, sid);
-      }));
-    });
-    (nextItems || []).forEach(function (item) {
+    if (!incoming.length && !opts.confirmedEmpty && !partial && hadExtended) {
+      render();
+      return;
+    }
+    var merged = mergeAutoscriptFeedSnapshot(state.items, incoming, opts);
+    incoming.forEach(function (item) {
       if (item && item.source) ensureSource(item.source, item);
     });
-    state.autoscriptConfigured = true;
+    if (opts.confirmedEmpty || incoming.length || partial) {
+      state.autoscriptConfigured = true;
+    }
     state.sources = arrangePrioritySources(state.sources);
     state.items = merged;
-    var arrived = nextItems.filter(function (item) { return item && item.id && !previous[item.id]; });
+    var arrived = incoming.filter(function (item) { return item && item.id && !previous[item.id]; });
     if (feedReady) publishNotices(origin || 'live', arrived, previous);
     else {
-      publishNotices('snapshot', nextItems, previous);
+      publishNotices('snapshot', incoming, previous);
       feedReady = true;
     }
     render();
@@ -3130,23 +3181,40 @@ function mountFooter(footer) {
       });
       return Promise.all(catalog.map(function (source) {
         return fetchAutoscriptFeed(autoscriptFeedQueueUrl(base, source.id, QUEUE_LIMIT), secret).then(function (payload) {
-          return parseQueueItems(payload).filter(function (item) {
-            return itemBelongsToFeedSource(item, source.id);
-          });
-        }, function () { return []; });
+          return {
+            sourceId: source.id,
+            ok: true,
+            items: parseQueueItems(payload).filter(function (item) {
+              return itemBelongsToFeedSource(item, source.id);
+            })
+          };
+        }, function () {
+          return { sourceId: source.id, ok: false, items: [] };
+        });
       })).then(function (groups) {
         var next = [];
-        groups.forEach(function (g) { next = next.concat(g); });
+        var replaceSourceIds = [];
+        groups.forEach(function (g) {
+          if (!g || !g.ok) return;
+          replaceSourceIds.push(g.sourceId);
+          next = next.concat(g.items || []);
+        });
         return fetchAutoscriptFeed(autoscriptFeedQueueUrl(base, '', QUEUE_LIMIT), secret).then(function (payload) {
           var bulk = parseQueueItems(payload).filter(function (item) {
             return item && isExtendedAutoscriptFeedSourceId(item.source);
           });
           next = mergeItems(next, bulk);
           selectedAutoscriptBase = base;
-          applyAutoscriptItems(next, 'snapshot');
+          applyAutoscriptItems(next, 'snapshot', {
+            confirmedEmpty: !next.length && replaceSourceIds.length === catalog.length
+          });
         }, function () {
           selectedAutoscriptBase = base;
-          applyAutoscriptItems(next, 'snapshot');
+          if (!next.length) {
+            render();
+            return;
+          }
+          applyAutoscriptItems(next, 'snapshot', { replaceSourceIds: replaceSourceIds });
         });
       });
     });
