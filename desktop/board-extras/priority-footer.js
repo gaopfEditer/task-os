@@ -609,7 +609,7 @@ export function mergeAutoscriptFeedSnapshot(existingItems, incomingItems, option
         return itemBelongsToFeedSource(item, sid);
       }));
     });
-    return merged;
+    return dedupeCopyTradingItems(merged);
   }
 
   if (!incoming.length) {
@@ -633,7 +633,7 @@ export function mergeAutoscriptFeedSnapshot(existingItems, incomingItems, option
       return itemBelongsToFeedSource(item, sid);
     }));
   });
-  return merged;
+  return dedupeCopyTradingItems(merged);
 }
 
 /**
@@ -738,7 +738,8 @@ function feedSourceRowName(source, items, hintItem) {
   if (!id) return '';
   if (id === BINANCE_COPY_ROOT_SOURCE_ID) return BINANCE_COPY_ROOT_DISPLAY_NAME;
   var catalogName = source && source.name ? String(source.name).trim() : '';
-  if (catalogName && catalogName !== id && id.indexOf('copy_lead_') !== 0) return catalogName;
+  if (catalogName && catalogName !== id && !/^copy_lead_/i.test(catalogName)) return catalogName;
+  if (id.indexOf('copy_lead_') === 0 && catalogName && catalogName !== id) return catalogName;
   var hint = hintItem || latestItemForSource(items, id);
   return resolveFeedSourceDisplayName(id, hint);
 }
@@ -804,13 +805,45 @@ export function localPriorityAlwaysOn() {
   return map;
 }
 
+function mergeCatalogSourceFields(prev, next) {
+  if (!next) return prev;
+  if (!prev) return next;
+  var name = next.name && next.name !== next.id ? next.name : prev.name;
+  var row = {
+    id: prev.id,
+    name: name || prev.id
+  };
+  if (next.stats || prev.stats) row.stats = next.stats || prev.stats;
+  var keys = ['win_rate', 'winRate', 'total_r', 'totalR', 'settled', 'wins'];
+  for (var i = 0; i < keys.length; i++) {
+    var k = keys[i];
+    if (next[k] != null) row[k] = next[k];
+    else if (prev[k] != null) row[k] = prev[k];
+  }
+  return row;
+}
+
 export function mergeFeedCatalogSources(listed) {
   var have = Object.create(null);
   var out = [];
   (listed || []).forEach(function (src) {
-    if (!src || !src.id || have[src.id]) return;
-    have[src.id] = true;
-    out.push({ id: src.id, name: src.name || src.id });
+    if (!src || !src.id) return;
+    var row = {
+      id: src.id,
+      name: src.name || src.id
+    };
+    if (src.stats) row.stats = src.stats;
+    var keys = ['win_rate', 'winRate', 'total_r', 'totalR', 'settled', 'wins', 'ranges', 'rangeStats'];
+    for (var ki = 0; ki < keys.length; ki++) {
+      if (src[keys[ki]] != null) row[keys[ki]] = src[keys[ki]];
+    }
+    if (have[src.id]) {
+      var idx = have[src.id];
+      out[idx] = mergeCatalogSourceFields(out[idx], row);
+      return;
+    }
+    have[src.id] = out.length;
+    out.push(row);
   });
   TELEGRAM_FEED_SOURCES.concat(KOLVIP_STRATEGY_SOURCES).forEach(function (src) {
     if (!src || !src.id || have[src.id]) return;
@@ -1513,7 +1546,18 @@ var OPEN_TRADE_STATUS = Object.freeze({
   unfilled: true
 });
 
-var R_MULTIPLE_KEYS = ['rMultiple', 'r_multiple', 'r_mult', 'expectancyR', 'rr', 'r'];
+var R_MULTIPLE_KEYS = ['rMultiple', 'r_multiple', 'r_mult', 'actual_r', 'actualR', 'expectancyR', 'rr', 'r'];
+var CATALOG_WIN_RATE_KEYS = ['win_rate', 'winRate', 'win_pct', 'winPct', 'winrate'];
+var CATALOG_TOTAL_R_KEYS = ['total_r', 'totalR', 'total_r_mult', 'r_total', 'expectancy_r', 'expectancyR'];
+var CATALOG_SETTLED_KEYS = ['settled', 'settled_count', 'trade_count', 'trades', 'samples', 'count'];
+var CATALOG_WINS_KEYS = ['wins', 'win_count', 'win_trades'];
+var CATALOG_RANGE_ALIASES = Object.freeze({
+  today: ['today', 'day', '1d'],
+  '24h': ['24h', '24hours'],
+  week: ['week', '7d', '7days'],
+  '30d': ['30d', '30days', 'days', 'rank', 'rank_days', 'default', 'recent'],
+  all: ['all', 'lifetime', 'total']
+});
 var REALIZED_PNL_USD_KEYS = ['realizedPnl', 'realized_pnl', 'pnlUsd', 'pnl_usd', 'profitUsd'];
 var REALIZED_PNL_PCT_KEYS = ['pnlPct', 'pnl_pct', 'yield_pct', 'yield', '收益率'];
 var INITIAL_RISK_USD_KEYS = ['initialRisk', 'initial_risk', 'riskUsd', 'risk_usd', 'stopRisk'];
@@ -1704,12 +1748,75 @@ export function isSettledTradeWin(item) {
   return false;
 }
 
+function copyTradingDedupeKey(item) {
+  if (!item) return '';
+  var meta = metaOf(item);
+  if (meta.via !== 'copy_trading' && String(item.source || '').indexOf('copy_lead_') !== 0) return '';
+  var card = cardOf(item);
+  var i;
+  var roundKeys = ['copyRoundId', 'copy_round_id', 'roundId', 'round_id', 'tradeId', 'trade_id', 'dedupeKey', 'dedupe_key'];
+  for (i = 0; i < roundKeys.length; i++) {
+    var round = String(meta[roundKeys[i]] != null ? meta[roundKeys[i]] : '').trim();
+    if (round) return String(item.source || '') + ':round:' + round;
+  }
+  var cardId = String(meta.cardId != null && meta.cardId !== '' ? meta.cardId : (card.cardId || '')).trim();
+  if (cardId) return String(item.source || '') + ':card:' + cardId;
+  var sym = String(card.symbol || card.pair || '').trim().toUpperCase();
+  var dir = String(card.direction || card.side || '').trim().toUpperCase();
+  if (sym && dir) {
+    return String(item.source || '') + ':sig:' + sym + ':' + dir + ':' + String(meta.event || meta.isClose || '');
+  }
+  return '';
+}
+
+function copyTradingItemRank(item) {
+  var meta = metaOf(item);
+  var settled = isSettledEvaluatedTrade(item) ? 4 : 0;
+  var close = meta.isClose || meta.event === 'copy_settled' || meta.event === 'copy_close' ? 2 : 0;
+  var ts = itemTimestampMs(item);
+  if (!isFinite(ts)) ts = 0;
+  return settled + close + ts / 1e15;
+}
+
+/** Defensive collapse when live-feed emits both open and settled rows for the same copy round. */
+export function dedupeCopyTradingItems(items) {
+  var list = items || [];
+  var winners = Object.create(null);
+  var keyed = Object.create(null);
+  list.forEach(function (item) {
+    if (!item) return;
+    var key = copyTradingDedupeKey(item);
+    if (!key) return;
+    var prev = winners[key];
+    if (!prev || copyTradingItemRank(item) >= copyTradingItemRank(prev)) winners[key] = item;
+    keyed[key] = true;
+  });
+  if (!Object.keys(winners).length) return list.slice();
+  var used = Object.create(null);
+  var out = [];
+  list.forEach(function (item) {
+    if (!item) return;
+    var key = copyTradingDedupeKey(item);
+    if (!key) {
+      out.push(item);
+      return;
+    }
+    if (used[key]) return;
+    used[key] = true;
+    out.push(winners[key] || item);
+  });
+  return out;
+}
+
 export function sourceSettledTradeStats(items, sourceId, rangeKey, now) {
+  var pool = sourceId === BINANCE_COPY_ROOT_SOURCE_ID || String(sourceId).indexOf('copy_lead_') === 0
+    ? dedupeCopyTradingItems(items)
+    : (items || []);
   var settled = 0;
   var wins = 0;
   var totalR = 0;
   var hasR = false;
-  (items || []).forEach(function (item) {
+  pool.forEach(function (item) {
     if (!item || !itemBelongsToFeedSource(item, sourceId)) return;
     if (rangeKey && !itemInRange(item, rangeKey, now)) return;
     if (!isSettledEvaluatedTrade(item)) return;
@@ -1724,9 +1831,138 @@ export function sourceSettledTradeStats(items, sourceId, rangeKey, now) {
   return { settled: settled, wins: wins, totalR: hasR ? totalR : null };
 }
 
+function pickCatalogNumber(obj, keys) {
+  if (!obj || typeof obj !== 'object') return null;
+  for (var i = 0; i < keys.length; i++) {
+    var v = parseTradeNumber(obj[keys[i]]);
+    if (v != null) return v;
+  }
+  return null;
+}
+
+function normalizeCatalogWinRatePct(raw) {
+  var v = parseTradeNumber(raw);
+  if (v == null) return null;
+  if (v > 0 && v <= 1) return v * 100;
+  return v;
+}
+
+function catalogStatsFromRecord(obj) {
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+  var winRatePct = null;
+  for (var wi = 0; wi < CATALOG_WIN_RATE_KEYS.length; wi++) {
+    if (!Object.prototype.hasOwnProperty.call(obj, CATALOG_WIN_RATE_KEYS[wi])) continue;
+    winRatePct = normalizeCatalogWinRatePct(obj[CATALOG_WIN_RATE_KEYS[wi]]);
+    if (winRatePct != null) break;
+  }
+  var totalR = pickCatalogNumber(obj, CATALOG_TOTAL_R_KEYS);
+  var settled = pickCatalogNumber(obj, CATALOG_SETTLED_KEYS);
+  var wins = pickCatalogNumber(obj, CATALOG_WINS_KEYS);
+  if (winRatePct == null && totalR == null && settled == null && wins == null) return null;
+  return {
+    winRatePct: winRatePct,
+    totalR: totalR,
+    settled: settled != null && settled > 0 ? Math.round(settled) : 0,
+    wins: wins != null && wins >= 0 ? Math.round(wins) : 0
+  };
+}
+
+function catalogRangeCandidates(rangeKey) {
+  var key = parseRangeKey(rangeKey);
+  var out = [key];
+  var aliases = CATALOG_RANGE_ALIASES[key];
+  if (aliases) out = out.concat(aliases);
+  return out;
+}
+
+function pickNestedCatalogStats(source, rangeKey) {
+  if (!source || typeof source !== 'object') return null;
+  var buckets = [source.stats, source.ranges, source.rangeStats];
+  var keys = catalogRangeCandidates(rangeKey);
+  var i;
+  var bi;
+  for (bi = 0; bi < buckets.length; bi++) {
+    var bucket = buckets[bi];
+    if (!bucket || typeof bucket !== 'object' || Array.isArray(bucket)) continue;
+    for (i = 0; i < keys.length; i++) {
+      if (!Object.prototype.hasOwnProperty.call(bucket, keys[i])) continue;
+      var nested = catalogStatsFromRecord(bucket[keys[i]]);
+      if (nested) return nested;
+    }
+    var flat = catalogStatsFromRecord(bucket);
+    if (flat) return flat;
+  }
+  return catalogStatsFromRecord(source);
+}
+
+export function parseFeedSourceCatalogStats(source, rangeKey) {
+  return pickNestedCatalogStats(source, rangeKey);
+}
+
+function mergeCatalogAndQueueStats(catalog, computed) {
+  var settled = computed && computed.settled > 0 ? computed.settled : 0;
+  var wins = computed && computed.wins > 0 ? computed.wins : 0;
+  var totalR = computed && computed.totalR != null ? computed.totalR : null;
+  var winRatePct = null;
+  if (catalog) {
+    if (catalog.winRatePct != null && isFinite(catalog.winRatePct)) winRatePct = catalog.winRatePct;
+    if (catalog.settled > 0) {
+      settled = catalog.settled;
+      wins = catalog.wins > 0
+        ? catalog.wins
+        : (winRatePct != null ? Math.round(winRatePct * catalog.settled / 100) : wins);
+    }
+    if (catalog.totalR != null && isFinite(catalog.totalR)) totalR = catalog.totalR;
+  }
+  var out = { settled: settled, wins: wins, totalR: totalR };
+  if (winRatePct != null) out.winRatePct = winRatePct;
+  return out;
+}
+
+export function resolveSourceDisplayStats(items, sourceId, rangeKey, now, catalogSource, allSources) {
+  var computed = sourceSettledTradeStats(items, sourceId, rangeKey, now);
+  var catalog = catalogSource ? pickNestedCatalogStats(catalogSource, rangeKey) : null;
+  var id = String(sourceId || '').trim();
+  if (!catalog && id === BINANCE_COPY_ROOT_SOURCE_ID) {
+    var agg = { settled: 0, wins: 0, totalR: null, winRatePct: null };
+    var hasPct = false;
+    var rSum = 0;
+    var hasR = false;
+    (allSources || []).forEach(function (src) {
+      if (!src || !src.id || src.id === BINANCE_COPY_ROOT_SOURCE_ID) return;
+      if (String(src.id).indexOf('copy_lead_') !== 0) return;
+      var row = pickNestedCatalogStats(src, rangeKey);
+      if (!row) return;
+      if (row.settled > 0) {
+        agg.settled += row.settled;
+        agg.wins += row.wins > 0 ? row.wins : Math.round((row.winRatePct || 0) * row.settled / 100);
+      } else if (row.winRatePct != null) {
+        hasPct = true;
+      }
+      if (row.totalR != null && isFinite(row.totalR)) {
+        rSum += row.totalR;
+        hasR = true;
+      }
+    });
+    if (agg.settled > 0) {
+      agg.winRatePct = Math.round(agg.wins * 100 / agg.settled);
+      catalog = agg;
+    } else if (hasPct || hasR) {
+      catalog = { settled: 0, wins: 0, totalR: hasR ? rSum : null, winRatePct: null };
+    }
+  }
+  if (!catalog || (catalog.settled < 1 && catalog.winRatePct == null && catalog.totalR == null)) {
+    return computed;
+  }
+  return mergeCatalogAndQueueStats(catalog, computed);
+}
+
 export function formatSourceStatsSuffix(stats) {
-  if (!stats || stats.settled < 1) return '';
-  var pct = Math.round(stats.wins * 100 / stats.settled);
+  if (!stats) return '';
+  var pct = null;
+  if (stats.winRatePct != null && isFinite(stats.winRatePct)) pct = Math.round(stats.winRatePct);
+  else if (stats.settled >= 1) pct = Math.round(stats.wins * 100 / stats.settled);
+  if (pct == null) return '';
   if (stats.totalR != null && isFinite(stats.totalR)) {
     return '（' + pct + '%|' + stats.totalR.toFixed(1) + 'R）';
   }
@@ -1930,7 +2166,7 @@ export function parseQueueItems(body) {
       createdAt: frame && frame.createdAt
     });
   });
-  return out;
+  return dedupeCopyTradingItems(out);
 }
 
 export function parseSources(body) {
@@ -1943,16 +2179,33 @@ export function parseSources(body) {
     if (!id || seen[id]) return;
     seen[id] = true;
     var name = typeof source.name === 'string' && source.name.trim() ? source.name.trim() : id;
-    out.push({ id: id, name: name });
+    var row = { id: id, name: name };
+  if (source.stats && typeof source.stats === 'object') row.stats = source.stats;
+    if (source.ranges && typeof source.ranges === 'object') row.ranges = source.ranges;
+    if (source.rangeStats && typeof source.rangeStats === 'object') row.rangeStats = source.rangeStats;
+    var passthrough = ['win_rate', 'winRate', 'total_r', 'totalR', 'settled', 'wins'];
+    for (var pi = 0; pi < passthrough.length; pi++) {
+      var pk = passthrough[pi];
+      if (source[pk] != null) row[pk] = source[pk];
+    }
+    out.push(row);
   });
   return out;
 }
 
-export function footerRows(sources, items, seenMap, configured, alwaysOn, countIndex, rangeKey, now) {
+export function footerRows(sources, items, seenMap, configured, alwaysOn, countIndex, rangeKey, now, catalogSources) {
   var list = sources && sources.length ? sources : DEFAULT_SOURCES;
+  var catalogList = catalogSources && catalogSources.length ? catalogSources : list;
+  function catalogFor(id) {
+    for (var i = 0; i < catalogList.length; i++) {
+      if (catalogList[i] && catalogList[i].id === id) return catalogList[i];
+    }
+    return null;
+  }
   return list.map(function (source) {
     var id = source && source.id ? source.id : 'pangmao';
-    var name = feedSourceRowName(source || { id: id }, items, null);
+    var catalog = catalogFor(id) || source;
+    var name = feedSourceRowName(catalog || { id: id }, items, null);
     if (!name) name = id;
     var on = !!configured || !!(alwaysOn && alwaysOn[id]);
     if (!on) {
@@ -1961,7 +2214,7 @@ export function footerRows(sources, items, seenMap, configured, alwaysOn, countI
     var counts = countIndex
       ? sourceCountsFromIndex(countIndex, id)
       : sourceCounts(items, id, seenMap);
-    var stats = sourceSettledTradeStats(items, id, rangeKey, now);
+    var stats = resolveSourceDisplayStats(items, id, rangeKey, now, catalog, catalogList);
     return {
       id: id,
       name: formatSourceNameWithStats(name, stats),
@@ -2035,6 +2288,9 @@ var api = {
   isSettledEvaluatedTrade: isSettledEvaluatedTrade,
   isSettledTradeWin: isSettledTradeWin,
   sourceSettledTradeStats: sourceSettledTradeStats,
+  parseFeedSourceCatalogStats: parseFeedSourceCatalogStats,
+  resolveSourceDisplayStats: resolveSourceDisplayStats,
+  dedupeCopyTradingItems: dedupeCopyTradingItems,
   formatSourceStatsSuffix: formatSourceStatsSuffix,
   formatSourceNameWithStats: formatSourceNameWithStats,
   foldList: foldList,
@@ -2377,12 +2633,30 @@ function mountFooter(footer) {
     return id || '';
   }
 
+  function catalogSourceById(sourceId) {
+    var want = String(sourceId || '').trim();
+    if (!want) return null;
+    var pool = feedRegistry.length ? feedRegistry : state.sources;
+    for (var i = 0; i < pool.length; i++) {
+      if (pool[i] && pool[i].id === want) return pool[i];
+    }
+    return null;
+  }
+
   function sourceDisplayLabel(sourceId) {
     var id = String(sourceId || '').trim();
     if (!id) return '';
-    var base = feedSourceRowName({ id: id, name: sourceName(id) }, visibleItems(), null);
+    var catalog = catalogSourceById(id);
+    var base = feedSourceRowName(catalog || { id: id, name: sourceName(id) }, visibleItems(), null);
     if (!base) base = id;
-    var stats = sourceSettledTradeStats(visibleItems(), id, currentRange(), new Date());
+    var stats = resolveSourceDisplayStats(
+      visibleItems(),
+      id,
+      currentRange(),
+      new Date(),
+      catalog,
+      feedRegistry.length ? feedRegistry : state.sources
+    );
     return formatSourceNameWithStats(base, stats);
   }
 
@@ -2462,15 +2736,18 @@ function mountFooter(footer) {
     var seen = seenForRender();
     var visible = visibleItems();
     var countIndex = renderPass && renderPass.countIndex ? renderPass.countIndex : null;
+    var tabSources = footerTabSources();
+    var catalog = feedRegistry.length ? feedRegistry : state.sources;
     var rows = footerRows(
-      footerTabSources(),
+      tabSources,
       visible,
       seen,
       displayConfigured(),
       localPriorityAlwaysOn(),
       countIndex,
       currentRange(),
-      new Date()
+      new Date(),
+      catalog
     );
     var key = currentRange() + '|' + rows.map(function (row) {
       return [row.id, row.name, row.messages, row.newCards, row.unconfigured ? 1 : 0].join('\t');
@@ -2545,11 +2822,11 @@ function mountFooter(footer) {
   }
 
   function itemsForList() {
-    return visibleItems().filter(function (item) {
+    return dedupeCopyTradingItems(visibleItems().filter(function (item) {
       if (!item) return false;
       if (isCdpFeedFragment(item)) return false;
       return !listSource || itemBelongsToFeedSource(item, listSource);
-    }).slice().sort(function (a, b) {
+    })).slice().sort(function (a, b) {
       var ta = a.createdAt || '';
       var tb = b.createdAt || '';
       if (ta === tb) return 0;
@@ -3507,11 +3784,12 @@ function mountFooter(footer) {
         for (var si = 0; si < state.sources.length; si++) {
           if (state.sources[si].id === source.id) {
             found = true;
+            state.sources[si] = mergeCatalogSourceFields(state.sources[si], source);
             if (name && state.sources[si].name !== name) state.sources[si].name = name;
             break;
           }
         }
-        if (!found) state.sources = state.sources.concat([{ id: source.id, name: name }]);
+        if (!found) state.sources = state.sources.concat([mergeCatalogSourceFields(null, source)]);
       });
       return Promise.all(catalog.map(function (source) {
         return fetchAutoscriptFeed(autoscriptFeedQueueUrl(base, source.id, QUEUE_LIMIT), secret).then(function (payload) {
