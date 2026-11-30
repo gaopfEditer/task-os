@@ -90,6 +90,7 @@ import {
   preferRemoteAutoscriptFeed,
   buildAutoscriptFeedBaseCandidates,
   mergeRelayQueueWithLocalItems,
+  mergeAutoscriptFeedSnapshot,
 } from './priority-footer.js';
 
 const trade = {
@@ -959,6 +960,45 @@ test('autoscript and oi feed candidates prefer localhost then the Mac FRP path',
   assert.equal(winOrder[0], AUTOSCRIPT_FEED_FRP_FALLBACK);
   assert.equal(winOrder[winOrder.length - 1], 'http://127.0.0.1:3852');
   assert.match(footer, new RegExp('AUTOSCRIPT_FEED_WS_RECONNECT_MS = ' + AUTOSCRIPT_FEED_WS_RECONNECT_MS));
+});
+
+test('mergeAutoscriptFeedSnapshot keeps prior extended rows on transient empty polls', () => {
+  const pangmao = { id: 'p1', source: 'pangmao', card: {}, meta: {} };
+  const copyRow = {
+    id: 'copy:1',
+    source: 'copy_lead_demo',
+    createdAt: '2026-11-30T00:00:00.000Z',
+    card: { symbol: 'BTCUSDT' },
+    meta: { via: 'copy_trading' },
+  };
+  const existing = [pangmao, copyRow];
+  assert.deepEqual(mergeAutoscriptFeedSnapshot(existing, []), existing);
+  const cleared = mergeAutoscriptFeedSnapshot(existing, [], { confirmedEmpty: true });
+  assert.deepEqual(cleared, [pangmao]);
+});
+
+test('mergeAutoscriptFeedSnapshot patches only sources that succeeded on partial polls', () => {
+  const keep = {
+    id: 'copy:old',
+    source: 'copy_lead_alpha',
+    card: { symbol: 'ETH' },
+    meta: { via: 'copy_trading' },
+  };
+  const fresh = {
+    id: 'copy:new',
+    source: 'copy_lead_beta',
+    card: { symbol: 'BTC' },
+    meta: { via: 'copy_trading' },
+  };
+  const existing = [keep, fresh];
+  const partial = mergeAutoscriptFeedSnapshot(
+    existing,
+  [{ id: 'copy:beta2', source: 'copy_lead_beta', card: { symbol: 'SOL' }, meta: {} }],
+    { replaceSourceIds: ['copy_lead_beta'] },
+  );
+  assert.ok(partial.some((it) => it.id === 'copy:old'));
+  assert.ok(partial.some((it) => it.id === 'copy:beta2'));
+  assert.ok(!partial.some((it) => it.id === 'copy:new'));
 });
 
 test('mergeRelayQueueWithLocalItems keeps relay copy rows when autoscript feed is down', () => {
