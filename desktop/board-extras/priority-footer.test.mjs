@@ -988,6 +988,44 @@ test('source row stats suffix uses settled trades in range with exact label form
   assert.equal(formatSourceNameWithStats('胖猫社区', { settled: 0, wins: 0, totalR: null }), '胖猫社区');
   assert.equal(tradeRMultipleValue({ meta: { realizedPnl: 120, initialRisk: 40 } }), 3);
   assert.equal(parseTradeNumber('12.3%'), 12.3);
+
+  const noRStats = { settled: 2, wins: 1, totalR: null };
+  assert.equal(formatSourceStatsSuffix(noRStats), '（50%）');
+  assert.equal(formatSourceNameWithStats('胖猫社区', noRStats), '胖猫社区（50%）');
+
+  const outcomeOnlyPool = [
+    {
+      id: 'w-out',
+      source: 'pangmao',
+      createdAt: '2026-11-24T17:00:00.000Z',
+      card: { symbol: 'BTC' },
+      meta: { settled: true, outcome: 'win' },
+    },
+    {
+      id: 'l-out',
+      source: 'pangmao',
+      createdAt: '2026-11-24T17:05:00.000Z',
+      card: { symbol: 'ETH' },
+      meta: { settled: true, outcome: 'loss' },
+    },
+  ];
+  const outcomeStats = sourceSettledTradeStats(outcomeOnlyPool, 'pangmao', 'today', now);
+  assert.equal(outcomeStats.totalR, null);
+  assert.equal(formatSourceStatsSuffix(outcomeStats), '（50%）');
+
+  assert.equal(tradeRMultipleValue({
+    meta: { settled: true, pnlPct: 4.5, riskPct: 1.5 },
+  }), 3);
+  assert.equal(tradeRMultipleValue({
+    meta: { settled: true, yield_pct: 3 },
+    card: { entryPrice: 100, stopPrice: 97 },
+  }), 1);
+  assert.equal(tradeRMultipleValue({
+    meta: { settled: true, yield_pct: 2.5, riskPct: 5 },
+  }), 0.5);
+  assert.equal(tradeRMultipleValue({
+    meta: { settled: true, realizedPnl: 10, yield_pct: 99, riskPct: 1 },
+  }), null);
 });
 
 test('item range 30d uses rolling 30-day window from now', () => {

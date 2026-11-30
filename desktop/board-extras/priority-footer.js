@@ -1474,8 +1474,12 @@ var OPEN_TRADE_STATUS = Object.freeze({
 });
 
 var R_MULTIPLE_KEYS = ['rMultiple', 'r_multiple', 'r_mult', 'expectancyR', 'rr', 'r'];
-var REALIZED_PNL_KEYS = ['realizedPnl', 'realized_pnl', 'pnlUsd', 'pnl_usd', 'pnl', 'profit', 'profitUsd', 'yield_pct', 'yield'];
-var INITIAL_RISK_KEYS = ['initialRisk', 'initial_risk', 'riskUsd', 'risk_usd', 'risk', 'stopRisk', 'riskPct', 'risk_pct'];
+var REALIZED_PNL_USD_KEYS = ['realizedPnl', 'realized_pnl', 'pnlUsd', 'pnl_usd', 'profitUsd'];
+var REALIZED_PNL_PCT_KEYS = ['pnlPct', 'pnl_pct', 'yield_pct', 'yield', '收益率'];
+var INITIAL_RISK_USD_KEYS = ['initialRisk', 'initial_risk', 'riskUsd', 'risk_usd', 'stopRisk'];
+var INITIAL_RISK_PCT_KEYS = ['riskPct', 'risk_pct', 'stopPct', 'stop_pct'];
+var REALIZED_PNL_ANY_KEYS = REALIZED_PNL_USD_KEYS.concat(REALIZED_PNL_PCT_KEYS, ['pnl', 'profit']);
+var PRICE_FIELD_KEYS = ['entryPrice', 'entry', 'stopPrice', 'stop', 'stopLoss'];
 var OUTCOME_KEYS = ['outcome', 'result', 'tradeResult', 'trade_result'];
 
 /** Parse a numeric trade field; strips % and common separators. */
@@ -1531,28 +1535,80 @@ function tradeOutcomeToken(item) {
 }
 
 function finiteRealizedPnl(item) {
-  var pnl = pickTradeNumber(metaOf(item), REALIZED_PNL_KEYS);
+  var pnl = pickTradeNumber(metaOf(item), REALIZED_PNL_ANY_KEYS);
   if (pnl != null) return pnl;
-  return pickTradeNumber(cardOf(item), REALIZED_PNL_KEYS);
+  return pickTradeNumber(cardOf(item), REALIZED_PNL_ANY_KEYS);
 }
 
-function finiteInitialRisk(item) {
-  var risk = pickTradeNumber(metaOf(item), INITIAL_RISK_KEYS);
-  if (risk != null && risk > 0) return risk;
-  risk = pickTradeNumber(cardOf(item), INITIAL_RISK_KEYS);
-  if (risk != null && risk > 0) return risk;
+function finiteScalarPriceField(obj, key) {
+  if (!obj || obj[key] == null || obj[key] === '') return null;
+  var s = String(obj[key]).trim();
+  if (!s || [...s].length > 24) return null;
+  if (/止盈|止损|理由|仓位|信心度|倍数|点位/.test(s)) return null;
+  if (!/^-?\d+(?:\.\d+)?%?$/.test(s.replace(/,/g, ''))) return null;
+  var n = parseTradeNumber(s);
+  return n != null && n > 0 ? n : null;
+}
+
+function tradeEntryStopPrices(item) {
   var meta = metaOf(item);
   var card = cardOf(item);
-  var entry = parseTradeNumber(meta.entryPrice || meta.entry || card.entryPrice || card.entry);
-  var stop = parseTradeNumber(meta.stopPrice || meta.stop || meta.stopLoss || card.stopLoss || card.stop);
+  var entry = finiteScalarPriceField(meta, 'entryPrice')
+    || finiteScalarPriceField(meta, 'entry')
+    || finiteScalarPriceField(card, 'entryPrice')
+    || finiteScalarPriceField(card, 'entry');
+  var stop = finiteScalarPriceField(meta, 'stopPrice')
+    || finiteScalarPriceField(meta, 'stop')
+    || finiteScalarPriceField(meta, 'stopLoss')
+    || finiteScalarPriceField(card, 'stopPrice')
+    || finiteScalarPriceField(card, 'stop')
+    || finiteScalarPriceField(card, 'stopLoss');
+  return { entry: entry, stop: stop };
+}
+
+function finiteRealizedPnlUsd(item) {
+  var pnl = pickTradeNumber(metaOf(item), REALIZED_PNL_USD_KEYS);
+  if (pnl != null) return pnl;
+  return pickTradeNumber(cardOf(item), REALIZED_PNL_USD_KEYS);
+}
+
+function finiteRealizedPnlPct(item) {
+  var pnl = pickTradeNumber(metaOf(item), REALIZED_PNL_PCT_KEYS);
+  if (pnl != null) return pnl;
+  return pickTradeNumber(cardOf(item), REALIZED_PNL_PCT_KEYS);
+}
+
+function finiteInitialRiskUsd(item) {
+  var risk = pickTradeNumber(metaOf(item), INITIAL_RISK_USD_KEYS);
+  if (risk != null && risk > 0) return risk;
+  risk = pickTradeNumber(cardOf(item), INITIAL_RISK_USD_KEYS);
+  if (risk != null && risk > 0) return risk;
+  var prices = tradeEntryStopPrices(item);
+  var meta = metaOf(item);
+  var card = cardOf(item);
   var qty = parseTradeNumber(meta.qty || meta.size || meta.quantity || card.qty || card.size);
-  if (entry != null && stop != null && qty != null && qty > 0) return Math.abs(entry - stop) * qty;
+  if (prices.entry != null && prices.stop != null && qty != null && qty > 0) {
+    return Math.abs(prices.entry - prices.stop) * qty;
+  }
+  return null;
+}
+
+/** Percent risk: riskPct fields, or |entry − stop| / entry as percent points (×100). */
+function finiteInitialRiskPct(item) {
+  var risk = pickTradeNumber(metaOf(item), INITIAL_RISK_PCT_KEYS);
+  if (risk != null && risk > 0) return risk;
+  risk = pickTradeNumber(cardOf(item), INITIAL_RISK_PCT_KEYS);
+  if (risk != null && risk > 0) return risk;
+  var prices = tradeEntryStopPrices(item);
+  if (prices.entry != null && prices.stop != null) {
+    return Math.abs(prices.entry - prices.stop) / Math.abs(prices.entry) * 100;
+  }
   return null;
 }
 
 /**
  * Per-trade R multiple: payload rMultiple / r_* first; else realized PnL ÷ initial risk when both exist.
- * Initial risk uses explicit risk fields, else |entry − stop| × size.
+ * USD and percent channels are kept separate — never divide percent PnL by USD risk or vice versa.
  */
 export function tradeRMultipleValue(item) {
   var meta = metaOf(item);
@@ -1563,9 +1619,15 @@ export function tradeRMultipleValue(item) {
     var direct = parseTradeNumber(meta[key] != null ? meta[key] : card[key]);
     if (direct != null) return direct;
   }
-  var pnl = finiteRealizedPnl(item);
-  var risk = finiteInitialRisk(item);
-  if (pnl != null && risk != null && risk > 0) return pnl / risk;
+  var pnlUsd = finiteRealizedPnlUsd(item);
+  var riskUsd = finiteInitialRiskUsd(item);
+  if (pnlUsd != null) {
+    if (riskUsd != null && riskUsd > 0) return pnlUsd / riskUsd;
+    return null;
+  }
+  var pnlPct = finiteRealizedPnlPct(item);
+  var riskPct = finiteInitialRiskPct(item);
+  if (pnlPct != null && riskPct != null && riskPct > 0) return pnlPct / riskPct;
   return null;
 }
 
@@ -1625,10 +1687,10 @@ export function sourceSettledTradeStats(items, sourceId, rangeKey, now) {
 export function formatSourceStatsSuffix(stats) {
   if (!stats || stats.settled < 1) return '';
   var pct = Math.round(stats.wins * 100 / stats.settled);
-  var rPart = stats.totalR != null && isFinite(stats.totalR)
-    ? stats.totalR.toFixed(1)
-    : '0.0';
-  return '（' + pct + '%|' + rPart + 'R）';
+  if (stats.totalR != null && isFinite(stats.totalR)) {
+    return '（' + pct + '%|' + stats.totalR.toFixed(1) + 'R）';
+  }
+  return '（' + pct + '%）';
 }
 
 export function formatSourceNameWithStats(baseName, stats) {
