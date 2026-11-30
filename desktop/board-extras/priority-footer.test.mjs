@@ -64,6 +64,13 @@ import {
   rangeStartMs,
   itemInRange,
   filterItemsByRange,
+  parseTradeNumber,
+  tradeRMultipleValue,
+  isSettledEvaluatedTrade,
+  isSettledTradeWin,
+  sourceSettledTradeStats,
+  formatSourceStatsSuffix,
+  formatSourceNameWithStats,
   foldList,
   autoscriptFeedSourcesUrl,
   autoscriptFeedWebSocketUrl,
@@ -894,8 +901,10 @@ test('default item range is today from Hong Kong midnight', () => {
   assert.equal(parseRangeKey('12h'), 'today');
   assert.equal(parseRangeKey('24h'), '24h');
   assert.equal(parseRangeKey('week'), 'week');
+  assert.equal(parseRangeKey('30d'), '30d');
   assert.equal(parseRangeKey('all'), 'week');
   assert.equal(rangeOptionLabel('today'), '今天');
+  assert.equal(rangeOptionLabel('30d'), '近30天');
   const now = new Date('2026-11-24T18:30:00.000Z'); // 2026-11-25 02:30 +08
   assert.equal(startOfHongKongDay(now), Date.parse('2026-11-24T16:00:00.000Z'));
   assert.equal(rangeStartMs('today', now), Date.parse('2026-11-24T16:00:00.000Z'));
@@ -911,6 +920,126 @@ test('default item range is today from Hong Kong midnight', () => {
     { id: 'new', createdAt: '2026-11-24T16:00:01.000Z' }
   ], 'today', now);
   assert.deepEqual(rows.map((row) => row.id), ['new']);
+});
+
+test('source row stats suffix uses settled trades in range with exact label format', () => {
+  const now = new Date('2026-11-24T18:30:00.000Z');
+  const inTodayWin = {
+    id: 'win-1',
+    source: 'pangmao',
+    createdAt: '2026-11-24T17:00:00.000Z',
+    card: { symbol: 'BTC', direction: '多' },
+    meta: { settled: true, outcome: 'win', rMultiple: 8.5 },
+  };
+  const inTodayLoss = {
+    id: 'loss-1',
+    source: 'pangmao',
+    createdAt: '2026-11-24T17:30:00.000Z',
+    card: { symbol: 'ETH', direction: '空' },
+    meta: { settled: true, outcome: 'loss', rMultiple: -2.4 },
+  };
+  const pending = {
+    id: 'pend-1',
+    source: 'pangmao',
+    createdAt: '2026-11-24T17:15:00.000Z',
+    card: { symbol: 'SOL', direction: 'long', status: 'tpsl_set', exchange: 'bitget' },
+    meta: { kind: 'order', via: 'order' },
+  };
+  const openSignal = {
+    id: 'open-1',
+    source: 'pangmao',
+    createdAt: '2026-11-24T17:20:00.000Z',
+    card: { symbol: 'BTC', direction: '多' },
+    meta: { via: 'ocr', yield_pct: 1.25 },
+  };
+  const outOfToday = {
+    id: 'old-1',
+    source: 'pangmao',
+    createdAt: '2026-11-23T12:00:00.000Z',
+    card: { symbol: 'BTC' },
+    meta: { settled: true, outcome: 'win', rMultiple: 6.2 },
+  };
+  const pool = [inTodayWin, inTodayLoss, pending, openSignal, outOfToday];
+  assert.equal(isSettledEvaluatedTrade(pending), false);
+  assert.equal(isSettledEvaluatedTrade(openSignal), false);
+  assert.equal(isSettledEvaluatedTrade(inTodayWin), true);
+  assert.equal(isSettledTradeWin(inTodayWin), true);
+  assert.equal(isSettledTradeWin(inTodayLoss), false);
+
+  const todayStats = sourceSettledTradeStats(pool, 'pangmao', 'today', now);
+  assert.equal(todayStats.settled, 2);
+  assert.equal(todayStats.wins, 1);
+  assert.equal(todayStats.totalR, 6.1);
+  assert.equal(formatSourceStatsSuffix(todayStats), '（50%|6.1R）');
+  assert.equal(
+    formatSourceNameWithStats('胖猫社区', todayStats),
+    '胖猫社区（50%|6.1R）',
+  );
+
+  const weekStats = sourceSettledTradeStats(pool, 'pangmao', 'week', now);
+  assert.equal(weekStats.settled, 3);
+  assert.equal(formatSourceStatsSuffix(weekStats), '（67%|12.3R）');
+
+  const rowsToday = footerRows(DEFAULT_SOURCES, filterItemsByRange(pool, 'today', now), {}, true, null, null, 'today', now);
+  assert.equal(rowsToday[0].name, '胖猫社区（50%|6.1R）');
+  const rowsWeek = footerRows(DEFAULT_SOURCES, filterItemsByRange(pool, 'week', now), {}, true, null, null, 'week', now);
+  assert.equal(rowsWeek[0].name, '胖猫社区（67%|12.3R）');
+
+  assert.equal(formatSourceNameWithStats('胖猫社区', { settled: 0, wins: 0, totalR: null }), '胖猫社区');
+  assert.equal(tradeRMultipleValue({ meta: { realizedPnl: 120, initialRisk: 40 } }), 3);
+  assert.equal(parseTradeNumber('12.3%'), 12.3);
+
+  const noRStats = { settled: 2, wins: 1, totalR: null };
+  assert.equal(formatSourceStatsSuffix(noRStats), '（50%）');
+  assert.equal(formatSourceNameWithStats('胖猫社区', noRStats), '胖猫社区（50%）');
+
+  const outcomeOnlyPool = [
+    {
+      id: 'w-out',
+      source: 'pangmao',
+      createdAt: '2026-11-24T17:00:00.000Z',
+      card: { symbol: 'BTC' },
+      meta: { settled: true, outcome: 'win' },
+    },
+    {
+      id: 'l-out',
+      source: 'pangmao',
+      createdAt: '2026-11-24T17:05:00.000Z',
+      card: { symbol: 'ETH' },
+      meta: { settled: true, outcome: 'loss' },
+    },
+  ];
+  const outcomeStats = sourceSettledTradeStats(outcomeOnlyPool, 'pangmao', 'today', now);
+  assert.equal(outcomeStats.totalR, null);
+  assert.equal(formatSourceStatsSuffix(outcomeStats), '（50%）');
+
+  assert.equal(tradeRMultipleValue({
+    meta: { settled: true, pnlPct: 4.5, riskPct: 1.5 },
+  }), 3);
+  assert.equal(tradeRMultipleValue({
+    meta: { settled: true, yield_pct: 3 },
+    card: { entryPrice: 100, stopPrice: 97 },
+  }), 1);
+  assert.equal(tradeRMultipleValue({
+    meta: { settled: true, yield_pct: 2.5, riskPct: 5 },
+  }), 0.5);
+  assert.equal(tradeRMultipleValue({
+    meta: { settled: true, realizedPnl: 10, yield_pct: 99, riskPct: 1 },
+  }), null);
+});
+
+test('item range 30d uses rolling 30-day window from now', () => {
+  const now = new Date('2026-11-24T18:30:00.000Z');
+  const start30 = Date.parse('2026-10-25T18:30:00.000Z');
+  assert.equal(rangeStartMs('30d', now), start30);
+  assert.equal(itemInRange({ createdAt: '2026-10-25T18:29:59.000Z' }, '30d', now), false);
+  assert.equal(itemInRange({ createdAt: '2026-10-25T18:30:00.000Z' }, '30d', now), true);
+  assert.equal(itemInRange({ createdAt: '2026-11-24T18:30:00.000Z' }, '30d', now), true);
+  const rows = filterItemsByRange([
+    { id: 'outside', createdAt: '2026-10-25T18:29:59.000Z' },
+    { id: 'inside', createdAt: '2026-10-25T18:30:00.000Z' }
+  ], '30d', now);
+  assert.deepEqual(rows.map((row) => row.id), ['inside']);
 });
 
 test('long lists fold after four rows until expanded', () => {
