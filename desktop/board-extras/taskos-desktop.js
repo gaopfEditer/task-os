@@ -127,6 +127,7 @@
     if (!a || !b) return false;
     return (a.baseUrl || '') === (b.baseUrl || '')
       && (a.secret || '') === (b.secret || '')
+      && (a.autoscriptFeedBaseUrl || '') === (b.autoscriptFeedBaseUrl || '')
       && ((a.notify !== false) === (b.notify !== false));
   }
 
@@ -172,13 +173,15 @@
     relayMemory = {
       baseUrl: bundle.baseUrl || '',
       secret: bundle.secret || '',
+      autoscriptFeedBaseUrl: bundle.autoscriptFeedBaseUrl || '',
       notify: bundle.notify !== false,
       storePresent: !!bundle.storePresent
     };
     return invoke('save_priority_config', {
       baseUrl: relayMemory.baseUrl,
       secret: relayMemory.secret,
-      notify: relayMemory.notify
+      notify: relayMemory.notify,
+      autoscriptFeedBaseUrl: relayMemory.autoscriptFeedBaseUrl || ''
     }).then(function () {
       relayMemory.storePresent = true;
       writeRelayCache(relayMemory);
@@ -209,6 +212,7 @@
             relayMemory = {
               baseUrl: next.baseUrl || '',
               secret: next.secret || '',
+              autoscriptFeedBaseUrl: next.autoscriptFeedBaseUrl || '',
               notify: next.notify !== false,
               storePresent: !!next.storePresent
             };

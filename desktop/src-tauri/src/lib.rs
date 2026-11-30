@@ -118,6 +118,8 @@ struct PrioritySharedConfig {
     base_url: String,
     #[serde(default)]
     secret: String,
+    #[serde(default)]
+    autoscript_feed_base_url: String,
     #[serde(default = "default_notify_on")]
     notify: bool,
     #[serde(default)]
@@ -128,15 +130,22 @@ fn empty_priority_store() -> PrioritySharedConfig {
     PrioritySharedConfig {
         base_url: String::new(),
         secret: String::new(),
+        autoscript_feed_base_url: String::new(),
         notify: true,
         present: false,
     }
 }
 
-fn priority_store_to_save(base_url: &str, secret: &str, notify: bool) -> PrioritySharedConfig {
+fn priority_store_to_save(
+    base_url: &str,
+    secret: &str,
+    autoscript_feed_base_url: &str,
+    notify: bool,
+) -> PrioritySharedConfig {
     PrioritySharedConfig {
         base_url: base_url.trim().to_string(),
         secret: secret.trim().to_string(),
+        autoscript_feed_base_url: autoscript_feed_base_url.trim().to_string(),
         notify,
         present: true,
     }
@@ -150,6 +159,7 @@ fn parse_priority_store(raw: &str) -> Result<PrioritySharedConfig, String> {
     let mut config: PrioritySharedConfig = serde_json::from_str(raw).map_err(|e| e.to_string())?;
     config.base_url = config.base_url.trim().to_string();
     config.secret = config.secret.trim().to_string();
+    config.autoscript_feed_base_url = config.autoscript_feed_base_url.trim().to_string();
     // A readable keychain entry is authoritative, even when the secret was cleared.
     config.present = true;
     Ok(config)
@@ -246,9 +256,15 @@ fn load_priority_config() -> Result<PrioritySharedConfig, String> {
 }
 
 #[tauri::command]
-fn save_priority_config(base_url: String, secret: String, notify: bool) -> Result<(), String> {
+fn save_priority_config(
+    base_url: String,
+    secret: String,
+    notify: bool,
+    autoscript_feed_base_url: Option<String>,
+) -> Result<(), String> {
     let entry = priority_entry()?;
-    let config = priority_store_to_save(&base_url, &secret, notify);
+    let autoscript = autoscript_feed_base_url.unwrap_or_default();
+    let config = priority_store_to_save(&base_url, &secret, &autoscript, notify);
     let raw = encode_priority_store(&config)?;
     entry.set_password(&raw).map_err(|e| e.to_string())
 }
@@ -572,6 +588,33 @@ async fn oi_report_queue_get(url: String) -> Result<PriorityHttpResponse, String
         .map_err(|err| err.to_string())?
 }
 
+fn configured_autoscript_feed_origin() -> Option<(String, Option<u16>)> {
+    let entry = priority_entry().ok()?;
+    let raw = entry.get_password().ok()?;
+    let config = parse_priority_store(&raw).ok()?;
+    let base = config.autoscript_feed_base_url.trim();
+    if base.is_empty() {
+        return None;
+    }
+    let url = reqwest::Url::parse(base).ok()?;
+    Some((url.host_str()?.to_string(), url.port()))
+}
+
+fn autoscript_feed_host_allowed(host: &str, port: Option<u16>) -> bool {
+    if matches!(
+        (host, port),
+        ("127.0.0.1" | "localhost", Some(3852)) | ("45.207.196.71", Some(39137))
+    ) {
+        return true;
+    }
+    if let Some((cfg_host, cfg_port)) = configured_autoscript_feed_origin() {
+        if host == cfg_host.as_str() && port == cfg_port {
+            return true;
+        }
+    }
+    false
+}
+
 fn validate_autoscript_live_feed_url(raw: &str) -> Result<reqwest::Url, String> {
     let url = reqwest::Url::parse(raw.trim()).map_err(|_| "invalid autoscript feed url".to_string())?;
     if url.scheme() != "http" && url.scheme() != "https" {
@@ -582,11 +625,7 @@ fn validate_autoscript_live_feed_url(raw: &str) -> Result<reqwest::Url, String> 
     }
     let host = url.host_str().unwrap_or("");
     let port = url.port();
-    let allowed_host = matches!(
-        (host, port),
-        ("127.0.0.1" | "localhost", Some(3852)) | ("45.207.196.71", Some(39137))
-    );
-    if !allowed_host {
+    if !autoscript_feed_host_allowed(host, port) {
         return Err("invalid autoscript feed url".into());
     }
     let path = url.path().trim_end_matches('/');
@@ -892,7 +931,7 @@ mod tests {
     #[test]
     fn priority_store_round_trip_trims_and_keeps_notify_off() {
         let config =
-            super::priority_store_to_save(" https://example.com/relay ", " local-secret ", false);
+            super::priority_store_to_save(" https://example.com/relay ", " local-secret ", "", false);
         assert_eq!(config.base_url, "https://example.com/relay");
         assert_eq!(config.secret, "local-secret");
         assert!(!config.notify);

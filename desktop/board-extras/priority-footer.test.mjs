@@ -84,6 +84,12 @@ import {
   sourceLabelText,
   sourcesUrl,
   toWebSocketUrl,
+  AUTOSCRIPT_FEED_BASE_CANDIDATES,
+  AUTOSCRIPT_FEED_FRP_FALLBACK,
+  AUTOSCRIPT_FEED_WS_RECONNECT_MS,
+  preferRemoteAutoscriptFeed,
+  buildAutoscriptFeedBaseCandidates,
+  mergeRelayQueueWithLocalItems,
 } from './priority-footer.js';
 
 const trade = {
@@ -431,6 +437,7 @@ test('shared keychain config wins; localStorage migrates only while the store is
   assert.match(desktop, /reconcilePriorityStore/);
   assert.match(desktop, /import\('\.\/priority-footer\.js'\)/);
   assert.match(html, /id="priorityNotify"/);
+  assert.match(html, /id="priorityAutoscriptFeedBase"/);
   assert.match(desktop, /id="tcRelayNotify"/);
   assert.match(footer, /localStorage\.setItem\(STORAGE_KEYS\.baseUrl/);
   assert.match(footer, /localStorage\.setItem\(STORAGE_KEYS\.secret/);
@@ -939,10 +946,41 @@ test('bubble settings offer a fetch range and four-line text fold styles', () =>
 test('autoscript and oi feed candidates prefer localhost then the Mac FRP path', () => {
   const footer = readFileSync(new URL('./priority-footer.js', import.meta.url), 'utf8');
   assert.match(footer, /AUTOSCRIPT_FEED_BASE_CANDIDATES/);
-  assert.match(footer, /149\.88\.80\.60:39137/);
+  assert.match(footer, /45\.207\.196\.71:39137/);
   assert.match(footer, /OI_WEB_BASE_CANDIDATES/);
-  assert.match(footer, /149\.88\.80\.60:39134/);
+  assert.match(footer, /45\.207\.196\.71:39134/);
   assert.match(footer, /priorityFooterError/);
+  assert.equal(AUTOSCRIPT_FEED_FRP_FALLBACK, 'http://45.207.196.71:39137');
+  assert.equal(preferRemoteAutoscriptFeed('Mozilla/5.0 Windows NT 10.0'), true);
+  assert.equal(preferRemoteAutoscriptFeed('Mozilla/5.0 Macintosh'), false);
+  const macOrder = buildAutoscriptFeedBaseCandidates('', { preferRemote: false });
+  assert.deepEqual(macOrder.slice(0, 2), AUTOSCRIPT_FEED_BASE_CANDIDATES);
+  const winOrder = buildAutoscriptFeedBaseCandidates('', { preferRemote: true });
+  assert.equal(winOrder[0], AUTOSCRIPT_FEED_FRP_FALLBACK);
+  assert.equal(winOrder[winOrder.length - 1], 'http://127.0.0.1:3852');
+  assert.match(footer, new RegExp('AUTOSCRIPT_FEED_WS_RECONNECT_MS = ' + AUTOSCRIPT_FEED_WS_RECONNECT_MS));
+});
+
+test('mergeRelayQueueWithLocalItems keeps relay copy rows when autoscript feed is down', () => {
+  const copyFromRelay = {
+    id: 'copy:relay:1',
+    source: 'copy_lead_demo',
+    createdAt: '2026-11-30T00:00:00.000Z',
+    card: { symbol: 'BTCUSDT' },
+    meta: { via: 'copy_trading' },
+  };
+  const pangmao = { id: 'p1', source: 'pangmao', card: {}, meta: {} };
+  const localCopy = { id: 'copy:local:1', source: 'copy_lead_local', card: {}, meta: { via: 'copy_trading' } };
+  const mergedDown = mergeRelayQueueWithLocalItems(
+    [copyFromRelay, pangmao],
+    [localCopy],
+    false,
+  );
+  assert.ok(mergedDown.some((it) => it.id === 'copy:relay:1'));
+  assert.ok(mergedDown.some((it) => it.id === 'p1'));
+  const mergedUp = mergeRelayQueueWithLocalItems([copyFromRelay, pangmao], [localCopy], true);
+  assert.ok(!mergedUp.some((it) => it.id === 'copy:relay:1'));
+  assert.ok(mergedUp.some((it) => it.id === 'copy:local:1'));
 });
 
 test('expanded list panel is not crushed by the compact bubble and uses a thin scrollbar', () => {
