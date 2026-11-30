@@ -98,6 +98,7 @@ import {
   buildAutoscriptFeedBaseCandidates,
   mergeRelayQueueWithLocalItems,
   mergeAutoscriptFeedSnapshot,
+  buildAutoscriptFeedPollMergeOptions,
 } from './priority-footer.js';
 
 const trade = {
@@ -1135,6 +1136,57 @@ test('mergeAutoscriptFeedSnapshot keeps prior extended rows on transient empty p
   assert.deepEqual(mergeAutoscriptFeedSnapshot(existing, []), existing);
   const cleared = mergeAutoscriptFeedSnapshot(existing, [], { confirmedEmpty: true });
   assert.deepEqual(cleared, [pangmao]);
+});
+
+test('buildAutoscriptFeedPollMergeOptions marks confirmedEmpty only when every source polls ok-empty', () => {
+  const partialOk = buildAutoscriptFeedPollMergeOptions(
+    [{ sourceId: 'copy_lead_a', ok: true }, { sourceId: 'copy_lead_b', ok: false }],
+    [],
+    2,
+  );
+  assert.deepEqual(partialOk.replaceSourceIds, ['copy_lead_a']);
+  assert.equal(partialOk.confirmedEmpty, false);
+
+  const allOkEmpty = buildAutoscriptFeedPollMergeOptions(
+    [{ sourceId: 'copy_lead_a', ok: true }, { sourceId: 'copy_lead_b', ok: true }],
+    [],
+    2,
+  );
+  assert.deepEqual(allOkEmpty.replaceSourceIds, ['copy_lead_a', 'copy_lead_b']);
+  assert.equal(allOkEmpty.confirmedEmpty, true);
+});
+
+test('partial autoscript poll does not drop rows for sources that failed to refresh', () => {
+  const keep = {
+    id: 'copy:old',
+    source: 'copy_lead_beta',
+    card: { symbol: 'ETH' },
+    meta: { via: 'copy_trading' },
+  };
+  const fresh = {
+    id: 'copy:new',
+    source: 'copy_lead_alpha',
+    card: { symbol: 'BTC' },
+    meta: { via: 'copy_trading' },
+  };
+  const existing = [keep, fresh];
+  const opts = buildAutoscriptFeedPollMergeOptions(
+    [{ sourceId: 'copy_lead_alpha', ok: true }],
+    [fresh],
+    2,
+  );
+  const merged = mergeAutoscriptFeedSnapshot(existing, [fresh], opts);
+  assert.ok(merged.some((it) => it.id === 'copy:old'));
+  assert.ok(merged.some((it) => it.id === 'copy:new'));
+});
+
+test('pullAutoscriptFeed applies partial merge options on poll success', () => {
+  const footer = readFileSync(new URL('./priority-footer.js', import.meta.url), 'utf8');
+  assert.match(
+    footer,
+    /applyAutoscriptItems\(\s*next,\s*'snapshot',\s*buildAutoscriptFeedPollMergeOptions\(groups, next, catalog\.length\)\s*\)/,
+  );
+  assert.match(footer, /listScrollPreserve/);
 });
 
 test('mergeAutoscriptFeedSnapshot patches only sources that succeeded on partial polls', () => {
