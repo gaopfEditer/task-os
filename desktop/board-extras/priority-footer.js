@@ -9,6 +9,7 @@
 export var STORAGE_KEYS = {
   baseUrl: 'taskos.desktop.priority.baseUrl',
   secret: 'taskos.desktop.priority.secret',
+  autoscriptFeedBase: 'taskos.desktop.priority.autoscriptFeedBase',
   seen: 'taskos.desktop.priority.seen',
   notify: 'taskos.desktop.priority.notify',
   range: 'taskos.desktop.priority.range',
@@ -56,6 +57,8 @@ export var AUTOSCRIPT_FEED_BASE_CANDIDATES = Object.freeze([
   'http://45.207.196.71:39137'
 ]);
 export var AUTOSCRIPT_FEED_POLL_MS = 10000;
+export var AUTOSCRIPT_FEED_WS_RECONNECT_MS = 2500;
+export var AUTOSCRIPT_FEED_FRP_FALLBACK = 'http://45.207.196.71:39137';
 /** 同一来源系统通知最短间隔，避免活跃频道连弹 */
 export var PRIORITY_NOTIFY_SOURCE_GAP_MS = 25000;
 
@@ -176,19 +179,22 @@ export function reconcilePriorityStore(shared, local) {
   var localNotify = !local || local.notify !== false;
   var sharedOk = !!(shared && typeof shared === 'object');
   var present = !!(sharedOk && shared.present);
+  var localAutoscript = String(local && local.autoscriptFeedBaseUrl != null ? local.autoscriptFeedBaseUrl : '').trim();
   if (present) {
     return {
       baseUrl: String(shared.baseUrl == null ? '' : shared.baseUrl).trim(),
       secret: String(shared.secret == null ? '' : shared.secret).trim(),
+      autoscriptFeedBaseUrl: String(shared.autoscriptFeedBaseUrl == null ? '' : shared.autoscriptFeedBaseUrl).trim(),
       notify: shared.notify !== false,
       migrate: false,
       storePresent: true
     };
   }
-  if (localSecret || localBase) {
+  if (localSecret || localBase || localAutoscript) {
     return {
       baseUrl: localBase,
       secret: localSecret,
+      autoscriptFeedBaseUrl: localAutoscript,
       notify: localNotify,
       migrate: true,
       storePresent: false
@@ -197,6 +203,7 @@ export function reconcilePriorityStore(shared, local) {
   return {
     baseUrl: '',
     secret: '',
+    autoscriptFeedBaseUrl: '',
     notify: localNotify,
     migrate: false,
     storePresent: false
@@ -524,6 +531,58 @@ export function isExtendedAutoscriptFeedSourceId(id) {
 
 export function isLocalPrioritySourceId(id) {
   return id === OI_REPORT_SOURCE_ID || isExtendedAutoscriptFeedSourceId(id);
+}
+
+/** Windows 等无本机 :3852 的机器先连 Mac FRP，避免反复先撞 localhost。 */
+export function preferRemoteAutoscriptFeed(userAgent) {
+  var ua = String(
+    userAgent == null
+      ? (typeof navigator !== 'undefined' && navigator.userAgent ? navigator.userAgent : '')
+      : userAgent
+  );
+  return /\bWindows\b/i.test(ua);
+}
+
+/**
+ * @param {string} [savedBase] 用户在设置里保存的 auto-script 实时源根地址
+ * @param {{ preferRemote?: boolean, userAgent?: string }} [options]
+ */
+export function buildAutoscriptFeedBaseCandidates(savedBase, options) {
+  var opts = options || {};
+  var preferRemote = opts.preferRemote != null
+    ? !!opts.preferRemote
+    : preferRemoteAutoscriptFeed(opts.userAgent);
+  /** @type {string[]} */
+  var list = [];
+  function push(base) {
+    var n = normalizeBaseUrl(base);
+    if (!n || list.indexOf(n) !== -1) return;
+    list.push(n);
+  }
+  push(savedBase || '');
+  var defaults = AUTOSCRIPT_FEED_BASE_CANDIDATES.slice();
+  if (preferRemote) defaults.reverse();
+  defaults.forEach(push);
+  return list;
+}
+
+/**
+ * msg-relay 历史上跟单走本地 live-feed；autoscript 未连通时允许用中转队列作回退。
+ */
+export function mergeRelayQueueWithLocalItems(nextItems, localNow, autoscriptConfigured) {
+  var relayOnly = (nextItems || []).filter(function (item) {
+    return item && !isLocalPrioritySourceId(item.source);
+  });
+  if (autoscriptConfigured) {
+    return mergeItems(relayOnly, localNow || []);
+  }
+  var relayExtended = (nextItems || []).filter(function (item) {
+    return item && isExtendedAutoscriptFeedSourceId(item.source);
+  });
+  var localNonExtended = (localNow || []).filter(function (item) {
+    return item && !isExtendedAutoscriptFeedSourceId(item.source);
+  });
+  return mergeItems(mergeItems(relayOnly, relayExtended), localNonExtended);
 }
 
 export function parseFooterTabKey(raw) {
@@ -1595,6 +1654,10 @@ var api = {
   KOLVIP_AUTOTRADE_SOURCES: KOLVIP_AUTOTRADE_SOURCES,
   DEFAULT_AUTOSCRIPT_FEED_BASE_URL: DEFAULT_AUTOSCRIPT_FEED_BASE_URL,
   AUTOSCRIPT_FEED_BASE_CANDIDATES: AUTOSCRIPT_FEED_BASE_CANDIDATES,
+  AUTOSCRIPT_FEED_FRP_FALLBACK: AUTOSCRIPT_FEED_FRP_FALLBACK,
+  preferRemoteAutoscriptFeed: preferRemoteAutoscriptFeed,
+  buildAutoscriptFeedBaseCandidates: buildAutoscriptFeedBaseCandidates,
+  mergeRelayQueueWithLocalItems: mergeRelayQueueWithLocalItems,
   autoscriptFeedSourcesUrl: autoscriptFeedSourcesUrl,
   autoscriptFeedQueueUrl: autoscriptFeedQueueUrl,
   autoscriptFeedWebSocketUrl: autoscriptFeedWebSocketUrl,
@@ -1723,6 +1786,7 @@ function mountFooter(footer) {
     return {
       baseUrl: readStoredBase() || '',
       secret: String(secret).trim(),
+      autoscriptFeedBaseUrl: readStoredAutoscriptFeedBase(),
       notify: parseNotifyFlag(readNotifyRaw())
     };
   }
@@ -1731,6 +1795,7 @@ function mountFooter(footer) {
     if (!a || !b) return false;
     return (a.baseUrl || '') === (b.baseUrl || '')
       && (a.secret || '') === (b.secret || '')
+      && (a.autoscriptFeedBaseUrl || '') === (b.autoscriptFeedBaseUrl || '')
       && ((a.notify !== false) === (b.notify !== false));
   }
 
@@ -1740,8 +1805,26 @@ function mountFooter(footer) {
       else localStorage.removeItem(STORAGE_KEYS.baseUrl);
       if (bundle.secret) localStorage.setItem(STORAGE_KEYS.secret, bundle.secret);
       else localStorage.removeItem(STORAGE_KEYS.secret);
+      var autoscriptBase = normalizeBaseUrl(bundle.autoscriptFeedBaseUrl || '');
+      if (autoscriptBase) localStorage.setItem(STORAGE_KEYS.autoscriptFeedBase, autoscriptBase);
+      else localStorage.removeItem(STORAGE_KEYS.autoscriptFeedBase);
       localStorage.setItem(STORAGE_KEYS.notify, bundle.notify === false ? '0' : '1');
     } catch (e) {}
+  }
+
+  function readStoredAutoscriptFeedBase() {
+    try {
+      return normalizeBaseUrl(localStorage.getItem(STORAGE_KEYS.autoscriptFeedBase) || '') || '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function autoscriptFeedBaseFromMemory() {
+    if (memory && memory.autoscriptFeedBaseUrl) {
+      return normalizeBaseUrl(memory.autoscriptFeedBaseUrl) || '';
+    }
+    return readStoredAutoscriptFeedBase();
   }
 
   function readConfig() {
@@ -1759,13 +1842,15 @@ function mountFooter(footer) {
     memory = {
       baseUrl: bundle.baseUrl || '',
       secret: bundle.secret || '',
+      autoscriptFeedBaseUrl: normalizeBaseUrl(bundle.autoscriptFeedBaseUrl || '') || '',
       notify: bundle.notify !== false,
       storePresent: !!bundle.storePresent
     };
     var pending = tauriInvoke('save_priority_config', {
       baseUrl: memory.baseUrl,
       secret: memory.secret,
-      notify: memory.notify
+      notify: memory.notify,
+      autoscriptFeedBaseUrl: memory.autoscriptFeedBaseUrl || ''
     });
     // Cache after the keychain write so the other window does not hydrate a stale entry.
     if (!pending) {
@@ -1789,6 +1874,7 @@ function mountFooter(footer) {
       memory = {
         baseUrl: next.baseUrl || '',
         secret: next.secret || '',
+        autoscriptFeedBaseUrl: normalizeBaseUrl(next.autoscriptFeedBaseUrl || '') || '',
         notify: next.notify !== false,
         storePresent: !!next.storePresent
       };
@@ -1797,7 +1883,8 @@ function mountFooter(footer) {
     fillSettingsForm();
     var connectionSame = !!(prev && memory
       && (prev.baseUrl || '') === (memory.baseUrl || '')
-      && (prev.secret || '') === (memory.secret || ''));
+      && (prev.secret || '') === (memory.secret || '')
+      && (prev.autoscriptFeedBaseUrl || '') === (memory.autoscriptFeedBaseUrl || ''));
     if (connectionSame && connectedOnce) return;
     connectedOnce = true;
     restart();
@@ -2122,7 +2209,7 @@ function mountFooter(footer) {
       } else if (isExtendedAutoscriptFeedSourceId(listSource)) {
         empty.textContent = state.autoscriptConfigured
           ? '暂无记录'
-          : '未连接到本机 auto-script 实时源（127.0.0.1:3852）';
+          : '未连接到 auto-script 实时源（本机 127.0.0.1:3852 或 ' + AUTOSCRIPT_FEED_FRP_FALLBACK + '；可在连接设置填写 Mac FRP 地址）';
       } else {
         empty.textContent = displayConfigured()
           ? '暂无消息'
@@ -2539,10 +2626,15 @@ function mountFooter(footer) {
   function fillSettingsForm() {
     var cfg = readConfig();
     var baseInput = document.getElementById('priorityBaseUrl');
+    var autoscriptInput = document.getElementById('priorityAutoscriptFeedBase');
     var secretInput = document.getElementById('prioritySecret');
     var notifyInput = document.getElementById('priorityNotify');
     var baseStored = memory ? memory.baseUrl : readStoredBase();
+    var autoscriptStored = autoscriptFeedBaseFromMemory();
     if (baseInput && document.activeElement !== baseInput) baseInput.value = displayBaseUrl(baseStored);
+    if (autoscriptInput && document.activeElement !== autoscriptInput) {
+      autoscriptInput.value = autoscriptStored || AUTOSCRIPT_FEED_FRP_FALLBACK;
+    }
     if (secretInput && document.activeElement !== secretInput) secretInput.value = cfg.secret;
     if (notifyInput && document.activeElement !== notifyInput) notifyInput.checked = notificationsEnabled();
     renderSourceField();
@@ -2747,10 +2839,7 @@ function mountFooter(footer) {
       var localNow = state.items.filter(function (item) {
         return item && isLocalPrioritySourceId(item.source);
       });
-      var relayOnly = nextItems.filter(function (item) {
-        return item && !isLocalPrioritySourceId(item.source);
-      });
-      nextItems = mergeItems(relayOnly, localNow);
+      nextItems = mergeRelayQueueWithLocalItems(nextItems, localNow, !!state.autoscriptConfigured);
       state.items = nextItems.filter(function (item) { return item && knownSources[item.source]; });
       var snapshotIds = itemIdSet(snapshotItems);
       // HTTP history is not a live arrival.
@@ -3009,11 +3098,10 @@ function mountFooter(footer) {
   }
 
   function autoscriptBaseCandidates() {
-    var list = [];
-    if (selectedAutoscriptBase) list.push(selectedAutoscriptBase);
-    AUTOSCRIPT_FEED_BASE_CANDIDATES.forEach(function (base) {
-      if (list.indexOf(base) === -1) list.push(base);
-    });
+    var list = buildAutoscriptFeedBaseCandidates(autoscriptFeedBaseFromMemory());
+    if (selectedAutoscriptBase && list.indexOf(selectedAutoscriptBase) === -1) {
+      list.unshift(selectedAutoscriptBase);
+    }
     return list;
   }
 
@@ -3115,6 +3203,12 @@ function mountFooter(footer) {
     };
     ws.onclose = function () {
       if (feedSocket === ws) feedSocket = null;
+      if (token !== feedSession) return;
+      setTimeout(function () {
+        if (token !== feedSession) return;
+        if (!selectedAutoscriptBase && !autoscriptFeedBaseFromMemory()) return;
+        openAutoscriptSocket(token);
+      }, AUTOSCRIPT_FEED_WS_RECONNECT_MS);
     };
   }
 
@@ -3174,9 +3268,19 @@ function mountFooter(footer) {
   function onSave(event) {
     event.preventDefault();
     var baseInput = document.getElementById('priorityBaseUrl');
+    var autoscriptInput = document.getElementById('priorityAutoscriptFeedBase');
     var secretInput = document.getElementById('prioritySecret');
     var hint = document.getElementById('prioritySettingsHint');
     var baseRaw = baseInput ? baseInput.value.trim() : '';
+    var autoscriptRaw = autoscriptInput ? autoscriptInput.value.trim() : '';
+    var autoscriptBase = autoscriptRaw ? normalizeBaseUrl(autoscriptRaw) : '';
+    if (autoscriptRaw && !autoscriptBase) {
+      if (hint) {
+        hint.classList.add('is-error');
+        hint.textContent = 'auto-script 地址需为 http(s) 根地址';
+      }
+      return;
+    }
     var secret = secretInput ? secretInput.value.trim() : '';
     if (hint) hint.classList.remove('is-error');
     if (baseRaw && !normalizeBaseUrl(baseRaw)) {
@@ -3200,7 +3304,13 @@ function mountFooter(footer) {
       var keepCustom = baseRaw && normalizeBaseUrl(baseRaw) !== DEFAULT_BASE_URL;
       var clearedBase = keepCustom ? normalizeBaseUrl(baseRaw) : '';
       if (baseInput) baseInput.value = keepCustom ? clearedBase : DEFAULT_BASE_URL;
-      persistBundle({ baseUrl: clearedBase, secret: '', notify: notify, storePresent: !!(memory && memory.storePresent) }).then(function () {
+      persistBundle({
+        baseUrl: clearedBase,
+        secret: '',
+        autoscriptFeedBaseUrl: autoscriptBase,
+        notify: notify,
+        storePresent: !!(memory && memory.storePresent)
+      }).then(function () {
         afterPersist(true);
       }, function () {
         afterPersist(false);
@@ -3209,7 +3319,13 @@ function mountFooter(footer) {
     }
     var base = baseRaw ? normalizeBaseUrl(baseRaw) : DEFAULT_BASE_URL;
     if (baseInput) baseInput.value = base;
-    persistBundle({ baseUrl: base, secret: secret, notify: notify, storePresent: !!(memory && memory.storePresent) }).then(function () {
+    persistBundle({
+      baseUrl: base,
+      secret: secret,
+      autoscriptFeedBaseUrl: autoscriptBase,
+      notify: notify,
+      storePresent: !!(memory && memory.storePresent)
+    }).then(function () {
       afterPersist(true);
     }, function () {
       afterPersist(false);
@@ -3265,6 +3381,7 @@ function mountFooter(footer) {
       var nextNotify = {
         baseUrl: memory.baseUrl || '',
         secret: memory.secret || '',
+        autoscriptFeedBaseUrl: memory.autoscriptFeedBaseUrl || '',
         notify: !!notifyBox.checked,
         storePresent: !!memory.storePresent
       };
@@ -3282,8 +3399,14 @@ function mountFooter(footer) {
   });
   window.addEventListener('storage', function (event) {
     if (!event.key) return;
-    if (event.key === STORAGE_KEYS.baseUrl || event.key === STORAGE_KEYS.secret || event.key === STORAGE_KEYS.notify) {
+    if (
+      event.key === STORAGE_KEYS.baseUrl
+      || event.key === STORAGE_KEYS.secret
+      || event.key === STORAGE_KEYS.autoscriptFeedBase
+      || event.key === STORAGE_KEYS.notify
+    ) {
       hydrateConfig();
+      if (event.key === STORAGE_KEYS.autoscriptFeedBase) startAutoscriptFeed();
     } else if (event.key === STORAGE_KEYS.seen || event.key === STORAGE_KEYS.range) render();
   });
 

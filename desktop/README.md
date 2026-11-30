@@ -115,3 +115,5 @@ msg-relay 不返回 CORS 头，气泡页面直接 `fetch` 带密钥会被 WebVie
 - `WS /ws/priority?token=`（若配置了 `TASKOS_LIVE_FEED_TOKEN` 或 `PRIORITY_QUEUE_SECRET`，非本机必须带 token）
 
 气泡行顺序：BTC/ETH 5m 放量影线 → 信号卡片 / 自动挂单或下单 / CDP 发布 → 胖猫社区 → kolvip 自动下单白名单频道（华尔街女王、零下二度VIP禁言群、kacang-团队、FX-黄金信号、币安杀手、熬鹰）。时间显示为 Asia/Hong_Kong。桌面壳用命令 `autoscript_live_feed_get` 代发本机 3852 的上述 GET。Mac 上启动：`cd auto-script/discord-collector && pnpm run taskos:live-feed`。
+
+**跟单信号（Windows）**：跟单、`copy_lead_*`、Telegram、策略类来源只走 auto-script live-feed，不走 msg-relay。Mac 默认连本机 `http://127.0.0.1:3852`；**Windows 会先尝试连接设置中的「auto-script 实时源」**（默认 Mac FRP `http://45.207.196.71:39137`），再回退本机 3852。请保证 Mac 上 live-feed 在跑且 frp 把 3852 映射到 39137；若 FRP 地址变更，在气泡「连接设置」里改「auto-script 实时源」并保存。壳子 HTTP 仅允许白名单主机或你已保存的实时源地址；WebSocket 断线约 2.5s 自动重连。
