@@ -26,6 +26,7 @@ export var PRIORITY_FOOTER_TABS = Object.freeze([
 
 export var DEFAULT_FOOTER_TAB = 'main';
 export var BINANCE_COPY_ROOT_SOURCE_ID = 'binance_copy_trading';
+export var BINANCE_COPY_ROOT_DISPLAY_NAME = '全部';
 
 export var KOLVIP_STRATEGY_SOURCES = Object.freeze([
   Object.freeze({ id: 'strategy_dabiaoke', name: '大镖客会员策略' }),
@@ -653,7 +654,7 @@ export function footerTabLabel(tabId) {
 function knownCatalogSourceName(sourceId) {
   var id = String(sourceId || '').trim();
   if (!id) return '';
-  if (id === BINANCE_COPY_ROOT_SOURCE_ID) return '币安带单';
+  if (id === BINANCE_COPY_ROOT_SOURCE_ID) return BINANCE_COPY_ROOT_DISPLAY_NAME;
   if (id === OI_REPORT_SOURCE.id) return OI_REPORT_SOURCE.name;
   var lists = [TELEGRAM_FEED_SOURCES, KOLVIP_STRATEGY_SOURCES, KOLVIP_AUTOTRADE_SOURCES, AUTOSCRIPT_FEED_SOURCES];
   for (var li = 0; li < lists.length; li++) {
@@ -701,6 +702,7 @@ export function latestItemForSource(items, sourceId) {
 function feedSourceRowName(source, items, hintItem) {
   var id = source && source.id ? String(source.id) : '';
   if (!id) return '';
+  if (id === BINANCE_COPY_ROOT_SOURCE_ID) return BINANCE_COPY_ROOT_DISPLAY_NAME;
   var catalogName = source && source.name ? String(source.name).trim() : '';
   if (catalogName && catalogName !== id && id.indexOf('copy_lead_') !== 0) return catalogName;
   var hint = hintItem || latestItemForSource(items, id);
@@ -736,7 +738,7 @@ export function arrangeSourcesForFooterTab(tabId, sources, items) {
     add({ id: item.source, name: item.source }, item);
   });
   if (tab === 'copy' && !seen[BINANCE_COPY_ROOT_SOURCE_ID]) {
-    add({ id: BINANCE_COPY_ROOT_SOURCE_ID, name: '币安带单' });
+    add({ id: BINANCE_COPY_ROOT_SOURCE_ID, name: BINANCE_COPY_ROOT_DISPLAY_NAME });
   }
   if (tab === 'telegram') {
     TELEGRAM_FEED_SOURCES.forEach(function (src) {
@@ -749,6 +751,10 @@ export function arrangeSourcesForFooterTab(tabId, sources, items) {
     });
   }
   out.sort(function (a, b) {
+    if (tab === 'copy') {
+      if (a.id === BINANCE_COPY_ROOT_SOURCE_ID) return -1;
+      if (b.id === BINANCE_COPY_ROOT_SOURCE_ID) return 1;
+    }
     return String(a.name).localeCompare(String(b.name), 'zh-Hans-CN');
   });
   return out;
@@ -778,7 +784,7 @@ export function mergeFeedCatalogSources(listed) {
     out.push({ id: src.id, name: src.name || src.id });
   });
   if (!have[BINANCE_COPY_ROOT_SOURCE_ID]) {
-    out.push({ id: BINANCE_COPY_ROOT_SOURCE_ID, name: '币安带单' });
+    out.push({ id: BINANCE_COPY_ROOT_SOURCE_ID, name: BINANCE_COPY_ROOT_DISPLAY_NAME });
   }
   return out;
 }

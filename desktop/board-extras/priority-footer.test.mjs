@@ -203,6 +203,37 @@ test('binance copy aggregate counts copy_lead rows', () => {
   assert.equal(counts.newCards, 1);
 });
 
+test('copy tab lists binance aggregate as 全部 first with stats label', () => {
+  const item = {
+    id: 'copy:copy_lead_a:1',
+    source: 'copy_lead_a',
+    createdAt: new Date().toISOString(),
+    card: { channel: '妍持带单', symbol: 'BTCUSDT', direction: 'LONG', text: '开仓' },
+    meta: { kind: 'card', via: 'copy_trading', settled: true, win: true, rMultiple: 1.2 },
+  };
+  assert.equal(resolveFeedSourceDisplayName(BINANCE_COPY_ROOT_SOURCE_ID, null), '全部');
+  const rows = arrangeSourcesForFooterTab(
+    'copy',
+    [{ id: BINANCE_COPY_ROOT_SOURCE_ID, name: '币安带单' }],
+    [item],
+  );
+  assert.equal(rows.length >= 1, true);
+  assert.equal(rows[0].id, BINANCE_COPY_ROOT_SOURCE_ID);
+  assert.equal(rows[0].name, '全部');
+  const footerAll = footerRows(
+    rows,
+    [item],
+    {},
+    true,
+    { [BINANCE_COPY_ROOT_SOURCE_ID]: true, copy_lead_a: true },
+    undefined,
+    'today',
+    new Date(),
+  ).find((r) => r.id === BINANCE_COPY_ROOT_SOURCE_ID);
+  assert.ok(footerAll);
+  assert.match(footerAll.name, /^全部（\d+%\|/);
+});
+
 test('opening the list marks trade cards seen and the new-card count drops', () => {
   const seen = markSeen({}, 'pangmao', ['c1']);
   assert.equal(seenSet(seen, 'pangmao').c1, true);
