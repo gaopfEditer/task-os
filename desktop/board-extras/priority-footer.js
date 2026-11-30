@@ -636,6 +636,40 @@ export function mergeAutoscriptFeedSnapshot(existingItems, incomingItems, option
   return merged;
 }
 
+/**
+ * Options for periodic autoscript polls: only replace sources that returned data,
+ * and clear extended rows only when every catalog source answered empty.
+ *
+ * @param {Array<{sourceId?:string,ok?:boolean}>} groups
+ * @param {object[]} nextItems
+ * @param {number} catalogLength
+ */
+export function buildAutoscriptFeedPollMergeOptions(groups, nextItems, catalogLength) {
+  var replaceSourceIds = [];
+  var seen = Object.create(null);
+  var okCount = 0;
+  (groups || []).forEach(function (g) {
+    if (!g || !g.sourceId) return;
+    if (!g.ok) return;
+    okCount += 1;
+    if (seen[g.sourceId]) return;
+    seen[g.sourceId] = true;
+    replaceSourceIds.push(g.sourceId);
+  });
+  (nextItems || []).forEach(function (item) {
+    var sid = item && item.source;
+    if (!sid || !isExtendedAutoscriptFeedSourceId(sid) || seen[sid]) return;
+    seen[sid] = true;
+    replaceSourceIds.push(sid);
+  });
+  var len = Number(catalogLength) || 0;
+  var next = nextItems || [];
+  return {
+    replaceSourceIds: replaceSourceIds,
+    confirmedEmpty: !next.length && len > 0 && okCount === len,
+  };
+}
+
 export function parseFooterTabKey(raw) {
   var key = String(raw || '').trim();
   for (var i = 0; i < PRIORITY_FOOTER_TABS.length; i++) {
@@ -1981,6 +2015,7 @@ var api = {
   buildAutoscriptFeedBaseCandidates: buildAutoscriptFeedBaseCandidates,
   mergeRelayQueueWithLocalItems: mergeRelayQueueWithLocalItems,
   mergeAutoscriptFeedSnapshot: mergeAutoscriptFeedSnapshot,
+  buildAutoscriptFeedPollMergeOptions: buildAutoscriptFeedPollMergeOptions,
   autoscriptFeedSourcesUrl: autoscriptFeedSourcesUrl,
   autoscriptFeedQueueUrl: autoscriptFeedQueueUrl,
   autoscriptFeedWebSocketUrl: autoscriptFeedWebSocketUrl,
@@ -2077,6 +2112,7 @@ function mountFooter(footer) {
   var highlighted = Object.create(null);
   var listExpanded = Object.create(null);
   var textExpanded = Object.create(null);
+  var listScrollPreserve = 0;
 
   function displayConfigured() {
     return state.networkConfigured || state.holdSnapshot;
@@ -2534,6 +2570,7 @@ function mountFooter(footer) {
     if (!list) return;
     list.hidden = panelMode !== 'list';
     if (panelMode !== 'list') return;
+    if (list && !list.hidden) listScrollPreserve = list.scrollTop || 0;
     list.textContent = '';
     var items = itemsForList();
     if (!items.length) {
@@ -2559,6 +2596,7 @@ function mountFooter(footer) {
       list.appendChild(empty);
       return;
     }
+    var restoreScroll = listScrollPreserve;
     var foldKey = listSource || '*';
     var folded = foldList(items, LIST_FOLD_LIMIT, !!listExpanded[foldKey]);
     folded.items.forEach(function (item) {
@@ -2740,6 +2778,11 @@ function mountFooter(footer) {
       list.appendChild(more);
     }
     prepareTextFolds(list);
+    if (restoreScroll > 0 && typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(function () {
+        if (list) list.scrollTop = restoreScroll;
+      });
+    }
   }
 
   function prepareTextFolds(list) {
@@ -3484,10 +3527,8 @@ function mountFooter(footer) {
         });
       })).then(function (groups) {
         var next = [];
-        var replaceSourceIds = [];
         groups.forEach(function (g) {
           if (!g || !g.ok) return;
-          replaceSourceIds.push(g.sourceId);
           next = next.concat(g.items || []);
         });
         return fetchAutoscriptFeed(autoscriptFeedQueueUrl(base, '', QUEUE_LIMIT), secret).then(function (payload) {
@@ -3496,16 +3537,22 @@ function mountFooter(footer) {
           });
           next = mergeItems(next, bulk);
           selectedAutoscriptBase = base;
-          applyAutoscriptItems(next, 'snapshot', {
-            confirmedEmpty: !next.length && replaceSourceIds.length === catalog.length
-          });
+          applyAutoscriptItems(
+            next,
+            'snapshot',
+            buildAutoscriptFeedPollMergeOptions(groups, next, catalog.length)
+          );
         }, function () {
           selectedAutoscriptBase = base;
           if (!next.length) {
             render();
             return;
           }
-          applyAutoscriptItems(next, 'snapshot', { replaceSourceIds: replaceSourceIds });
+          applyAutoscriptItems(
+            next,
+            'snapshot',
+            buildAutoscriptFeedPollMergeOptions(groups, next, catalog.length)
+          );
         });
       });
     });
