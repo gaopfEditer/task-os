@@ -762,6 +762,64 @@ function feedSourceRowName(source, items, hintItem) {
   return resolveFeedSourceDisplayName(id, hint);
 }
 
+function truthyFavoriteFlag(value) {
+  return value === true || value === 1 || value === '1' || value === 'true';
+}
+
+function favoriteFromRecord(obj) {
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return false;
+  if (truthyFavoriteFlag(obj.favorite)) return true;
+  if (truthyFavoriteFlag(obj.isFavorite) || truthyFavoriteFlag(obj.is_favorite)) return true;
+  if (truthyFavoriteFlag(obj.pinned)) return true;
+  return false;
+}
+
+/** live-feed / catalog：带单员是否置顶收藏（缺省 false） */
+export function copyLeadFavoriteFromItem(item) {
+  if (!item || typeof item !== 'object') return false;
+  if (favoriteFromRecord(item)) return true;
+  if (favoriteFromRecord(metaOf(item))) return true;
+  if (favoriteFromRecord(cardOf(item))) return true;
+  var meta = metaOf(item);
+  var card = cardOf(item);
+  if (favoriteFromRecord(meta.lead)) return true;
+  if (favoriteFromRecord(meta.channel)) return true;
+  var channel = card.channel;
+  if (channel && typeof channel === 'object' && !Array.isArray(channel)) {
+    if (favoriteFromRecord(channel)) return true;
+    if (favoriteFromRecord(channel.lead)) return true;
+  }
+  return false;
+}
+
+export function isCopyLeadSourceId(sourceId) {
+  return String(sourceId || '').indexOf('copy_lead_') === 0;
+}
+
+/** @param {Array<{id?:string,favorite?:boolean}>|null} catalogSources
+ *  @param {Array<{source?:string}>|null} items */
+export function buildCopyLeadFavoriteIndex(catalogSources, items) {
+  var fav = Object.create(null);
+  (catalogSources || []).forEach(function (src) {
+    if (!src || !src.id || !isCopyLeadSourceId(src.id)) return;
+    if (favoriteFromRecord(src)) fav[src.id] = true;
+  });
+  (items || []).forEach(function (item) {
+    if (!item || !item.source || !isCopyLeadSourceId(item.source)) return;
+    if (copyLeadFavoriteFromItem(item)) fav[String(item.source)] = true;
+  });
+  return fav;
+}
+
+export var COPY_LEAD_FAVORITE_MARK = '🌟 ';
+
+export function withCopyLeadFavoriteStar(displayName, sourceId, favoriteIndex) {
+  var base = String(displayName == null ? '' : displayName);
+  if (!isCopyLeadSourceId(sourceId) || !favoriteIndex || !favoriteIndex[sourceId]) return base;
+  if (base.indexOf(COPY_LEAD_FAVORITE_MARK) === 0) return base;
+  return COPY_LEAD_FAVORITE_MARK + base;
+}
+
 /**
  * @param {string} tabId
  * @param {Array<{id:string,name?:string}>} sources
@@ -803,10 +861,15 @@ export function arrangeSourcesForFooterTab(tabId, sources, items) {
       if (!seen[src.id]) add(src);
     });
   }
+  var favoriteIndex = tab === 'copy' ? buildCopyLeadFavoriteIndex(list, items) : null;
   out.sort(function (a, b) {
     if (tab === 'copy') {
       if (a.id === BINANCE_COPY_ROOT_SOURCE_ID) return -1;
       if (b.id === BINANCE_COPY_ROOT_SOURCE_ID) return 1;
+      var af = favoriteIndex && favoriteIndex[a.id];
+      var bf = favoriteIndex && favoriteIndex[b.id];
+      if (af && !bf) return -1;
+      if (!af && bf) return 1;
     }
     return String(a.name).localeCompare(String(b.name), 'zh-Hans-CN');
   });
@@ -832,7 +895,7 @@ function mergeCatalogSourceFields(prev, next) {
     name: name || prev.id
   };
   if (next.stats || prev.stats) row.stats = next.stats || prev.stats;
-  var keys = ['win_rate', 'winRate', 'total_r', 'totalR', 'settled', 'wins'];
+  var keys = ['win_rate', 'winRate', 'total_r', 'totalR', 'settled', 'wins', 'favorite'];
   for (var i = 0; i < keys.length; i++) {
     var k = keys[i];
     if (next[k] != null) row[k] = next[k];
@@ -851,7 +914,7 @@ export function mergeFeedCatalogSources(listed) {
       name: src.name || src.id
     };
     if (src.stats) row.stats = src.stats;
-    var keys = ['win_rate', 'winRate', 'total_r', 'totalR', 'settled', 'wins', 'ranges', 'rangeStats'];
+    var keys = ['win_rate', 'winRate', 'total_r', 'totalR', 'settled', 'wins', 'ranges', 'rangeStats', 'favorite'];
     for (var ki = 0; ki < keys.length; ki++) {
       if (src[keys[ki]] != null) row[keys[ki]] = src[keys[ki]];
     }
@@ -2353,7 +2416,7 @@ export function parseSources(body) {
   if (source.stats && typeof source.stats === 'object') row.stats = source.stats;
     if (source.ranges && typeof source.ranges === 'object') row.ranges = source.ranges;
     if (source.rangeStats && typeof source.rangeStats === 'object') row.rangeStats = source.rangeStats;
-    var passthrough = ['win_rate', 'winRate', 'total_r', 'totalR', 'settled', 'wins'];
+    var passthrough = ['win_rate', 'winRate', 'total_r', 'totalR', 'settled', 'wins', 'favorite'];
     for (var pi = 0; pi < passthrough.length; pi++) {
       var pk = passthrough[pi];
       if (source[pk] != null) row[pk] = source[pk];
@@ -2366,6 +2429,7 @@ export function parseSources(body) {
 export function footerRows(sources, items, seenMap, configured, alwaysOn, countIndex, rangeKey, now, catalogSources) {
   var list = sources && sources.length ? sources : DEFAULT_SOURCES;
   var catalogList = catalogSources && catalogSources.length ? catalogSources : list;
+  var favoriteIndex = buildCopyLeadFavoriteIndex(catalogList, items);
   function catalogFor(id) {
     for (var i = 0; i < catalogList.length; i++) {
       if (catalogList[i] && catalogList[i].id === id) return catalogList[i];
@@ -2385,9 +2449,10 @@ export function footerRows(sources, items, seenMap, configured, alwaysOn, countI
       ? sourceCountsFromIndex(countIndex, id)
       : sourceCounts(items, id, seenMap);
     var stats = resolveSourceDisplayStats(items, id, rangeKey, now, catalog, catalogList);
+    var labeled = formatSourceNameWithStats(name, stats);
     return {
       id: id,
-      name: formatSourceNameWithStats(name, stats),
+      name: withCopyLeadFavoriteStar(labeled, id, favoriteIndex),
       messages: counts.messages,
       newCards: counts.newCards,
       unconfigured: false
@@ -2424,6 +2489,11 @@ var api = {
   footerTabLabel: footerTabLabel,
   arrangeSourcesForFooterTab: arrangeSourcesForFooterTab,
   resolveFeedSourceDisplayName: resolveFeedSourceDisplayName,
+  copyLeadFavoriteFromItem: copyLeadFavoriteFromItem,
+  buildCopyLeadFavoriteIndex: buildCopyLeadFavoriteIndex,
+  withCopyLeadFavoriteStar: withCopyLeadFavoriteStar,
+  COPY_LEAD_FAVORITE_MARK: COPY_LEAD_FAVORITE_MARK,
+  isCopyLeadSourceId: isCopyLeadSourceId,
   latestItemForSource: latestItemForSource,
   isLocalPrioritySourceId: isLocalPrioritySourceId,
   localPriorityAlwaysOn: localPriorityAlwaysOn,
@@ -2832,7 +2902,18 @@ function mountFooter(footer) {
       catalog,
       feedRegistry.length ? feedRegistry : state.sources
     );
-    return formatSourceNameWithStats(base, stats);
+    var labeled = formatSourceNameWithStats(base, stats);
+    var pool = feedRegistry.length ? feedRegistry : state.sources;
+    return withCopyLeadFavoriteStar(labeled, id, buildCopyLeadFavoriteIndex(pool, visibleItems()));
+  }
+
+  function itemListSourceLabel(item) {
+    if (!item) return '';
+    var id = String(item.source || '').trim();
+    var base = resolveFeedSourceDisplayName(id, item) || sourceName(id) || id;
+    if (!isCopyLeadSourceId(id)) return base;
+    var pool = feedRegistry.length ? feedRegistry : state.sources;
+    return withCopyLeadFavoriteStar(base, id, buildCopyLeadFavoriteIndex(pool, state.items));
   }
 
   function ensureSource(id, hintItem) {
@@ -3059,7 +3140,7 @@ function mountFooter(footer) {
     var foldKey = listSource || '*';
     var folded = foldList(items, LIST_FOLD_LIMIT, !!listExpanded[foldKey]);
     folded.items.forEach(function (item) {
-      var view = describeItem(item, sourceName(item.source));
+      var view = describeItem(item, itemListSourceLabel(item));
       var article = document.createElement('article');
       article.className = 'priority-item' + (highlighted[item.id] ? ' is-new' : '');
 

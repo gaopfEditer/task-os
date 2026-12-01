@@ -50,6 +50,10 @@ import {
   arrangePrioritySources,
   arrangeSourcesForFooterTab,
   resolveFeedSourceDisplayName,
+  copyLeadFavoriteFromItem,
+  buildCopyLeadFavoriteIndex,
+  withCopyLeadFavoriteStar,
+  COPY_LEAD_FAVORITE_MARK,
   prioritySourceTab,
   parseFooterTabKey,
   PRIORITY_FOOTER_TABS,
@@ -436,6 +440,94 @@ test('mergeNearbyCopyTradingForDisplay uses （+2） for three legs', () => {
   assert.equal(packed.items.length, 1);
   assert.equal(packed.mergeById[packed.items[0].id].extraLegs, 2);
   assert.match(formatCopyTradingAddOnMarker(packed.mergeById[packed.items[0].id]), /^（\+2）/);
+});
+
+test('copy tab pins favorite copy leads above others and shows star prefix', () => {
+  const favoriteId = 'copy_lead_5241753281755337728';
+  const normalId = 'copy_lead_other';
+  const catalog = [
+    { id: BINANCE_COPY_ROOT_SOURCE_ID, name: '全部' },
+    { id: favoriteId, name: '短线的king', favorite: true },
+    { id: normalId, name: '普通带单' },
+  ];
+  const favItem = {
+    id: 'copy:1',
+    source: favoriteId,
+    createdAt: new Date().toISOString(),
+    card: { channel: '短线的king', symbol: 'BTCUSDT' },
+    meta: { via: 'copy_trading' },
+  };
+  const normalItem = {
+    id: 'copy:2',
+    source: normalId,
+    createdAt: new Date().toISOString(),
+    card: { channel: '普通带单', symbol: 'ETHUSDT' },
+    meta: { via: 'copy_trading' },
+  };
+  const arranged = arrangeSourcesForFooterTab('copy', catalog, [favItem, normalItem]);
+  const leadIds = arranged.filter((r) => r.id !== BINANCE_COPY_ROOT_SOURCE_ID).map((r) => r.id);
+  assert.deepEqual(leadIds, [favoriteId, normalId]);
+  assert.equal(copyLeadFavoriteFromItem({ meta: { favorite: true } }), true);
+  assert.equal(copyLeadFavoriteFromItem({ card: { favorite: 1 } }), true);
+  assert.equal(copyLeadFavoriteFromItem({ meta: { lead: { favorite: true } } }), true);
+  const footerFav = footerRows(
+    arranged,
+    [favItem, normalItem],
+    {},
+    true,
+    { [BINANCE_COPY_ROOT_SOURCE_ID]: true, [favoriteId]: true, [normalId]: true },
+    undefined,
+    'today',
+    new Date(),
+    catalog,
+  ).find((r) => r.id === favoriteId);
+  assert.ok(footerFav);
+  assert.equal(footerFav.name.indexOf(COPY_LEAD_FAVORITE_MARK), 0);
+  assert.match(footerFav.name, /^🌟 短线的king/);
+  const footerNormal = footerRows(
+    arranged,
+    [favItem, normalItem],
+    {},
+    true,
+    { [BINANCE_COPY_ROOT_SOURCE_ID]: true, [favoriteId]: true, [normalId]: true },
+    undefined,
+    'today',
+    new Date(),
+    catalog,
+  ).find((r) => r.id === normalId);
+  assert.ok(footerNormal);
+  assert.equal(footerNormal.name.startsWith(COPY_LEAD_FAVORITE_MARK), false);
+  assert.equal(
+    withCopyLeadFavoriteStar('阿哲实记', 'copy_lead_x', buildCopyLeadFavoriteIndex([{ id: 'copy_lead_x', favorite: true }], [])),
+    '🌟 阿哲实记',
+  );
+});
+
+test('copy favorite can be inferred from queue item when catalog omits flag', () => {
+  const leadId = 'copy_lead_5221328836951983617';
+  const item = {
+    id: 'copy:eth',
+    source: leadId,
+    createdAt: new Date().toISOString(),
+    card: { channel: 'Eth孙满仓', symbol: 'BTCUSDT' },
+    meta: { via: 'copy_trading', favorite: true },
+  };
+  const rows = arrangeSourcesForFooterTab(
+    'copy',
+  [{ id: leadId, name: 'Eth孙满仓' }, { id: 'copy_lead_b', name: '乙带单' }],
+  [item],
+  );
+  const leads = rows.filter((r) => r.id !== BINANCE_COPY_ROOT_SOURCE_ID);
+  assert.equal(leads[0].id, leadId);
+  const idx = buildCopyLeadFavoriteIndex([], [item]);
+  assert.equal(idx[leadId], true);
+});
+
+test('parseSources keeps favorite on copy lead catalog rows', () => {
+  const parsed = parseSources({
+    sources: [{ id: 'copy_lead_demo', name: 'Demo', favorite: true }],
+  });
+  assert.equal(parsed[0].favorite, true);
 });
 
 test('copy tab lists binance aggregate as 全部 first with stats label', () => {
