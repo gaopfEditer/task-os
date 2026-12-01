@@ -1796,6 +1796,112 @@ function copyTradingItemRank(item) {
   return settled + close + ts / 1e15;
 }
 
+/** Display-only: merge same-lead copy legs within this window in the bubble list. */
+export var COPY_TRADING_DISPLAY_MERGE_WINDOW_MS = 60 * 60 * 1000;
+
+export function isCopyTradingQueueItem(item) {
+  if (!item || typeof item !== 'object') return false;
+  var meta = metaOf(item);
+  if (meta.via === 'copy_trading') return true;
+  return String(item.source || '').indexOf('copy_lead_') === 0;
+}
+
+function normalizeCopyTradingSideToken(item) {
+  var view = describeItem(item, '');
+  var dir = compactHintDirection(view.direction) || String(view.direction || '').trim();
+  var d = dir.toLowerCase();
+  if (/^(做多|多单|long|buy)$/.test(d) || d === '多') return 'long';
+  if (/^(做空|空单|short|sell)$/.test(d) || d === '空') return 'short';
+  var card = cardOf(item);
+  var raw = String(card.side != null ? card.side : card.direction || '').trim().toLowerCase();
+  if (/long|buy|做多|多/.test(raw)) return 'long';
+  if (/short|sell|做空|空/.test(raw)) return 'short';
+  return raw || 'unknown';
+}
+
+function copyTradingActionBucket(item) {
+  var meta = metaOf(item);
+  if (meta.event === 'copy_settled') return 'settled';
+  if (meta.isClose || meta.event === 'copy_close') return 'close';
+  return 'open';
+}
+
+export function copyTradingDisplayMergeKey(item) {
+  var view = describeItem(item, '');
+  var sym = compactHintSymbol(view.symbol) || String(cardOf(item).symbol || '').trim();
+  sym = sym ? sym.toUpperCase() : '';
+  return String(item.source || '').trim() + '|'
+    + sym + '|'
+    + normalizeCopyTradingSideToken(item) + '|'
+    + copyTradingActionBucket(item);
+}
+
+/**
+ * Greedy time-chain clustering for copy-trading rows (newest leg kept visible; older legs folded).
+ * Does not alter queue payloads or auto-script paths.
+ */
+export function mergeNearbyCopyTradingForDisplay(items, options) {
+  var windowMs = options && options.windowMs != null
+    ? Number(options.windowMs)
+    : COPY_TRADING_DISPLAY_MERGE_WINDOW_MS;
+  if (!isFinite(windowMs) || windowMs <= 0) windowMs = COPY_TRADING_DISPLAY_MERGE_WINDOW_MS;
+  var list = (items || []).slice();
+  var mergeById = Object.create(null);
+  if (list.length < 2) return { items: list, mergeById: mergeById };
+
+  var copyRows = [];
+  for (var i = 0; i < list.length; i++) {
+    var item = list[i];
+    if (!isCopyTradingQueueItem(item)) continue;
+    var ts = itemTimestampMs(item);
+    if (!isFinite(ts)) continue;
+    copyRows.push({ item: item, ts: ts, key: copyTradingDisplayMergeKey(item) });
+  }
+  if (copyRows.length < 2) return { items: list, mergeById: mergeById };
+
+  copyRows.sort(function (a, b) {
+    if (a.ts === b.ts) return 0;
+    return a.ts < b.ts ? -1 : 1;
+  });
+
+  var clusters = [];
+  for (var j = 0; j < copyRows.length; j++) {
+    var row = copyRows[j];
+    var cluster = clusters.length ? clusters[clusters.length - 1] : null;
+    if (cluster && cluster.key === row.key && row.ts - cluster.lastTs <= windowMs) {
+      cluster.legs.push(row);
+      cluster.lastTs = row.ts;
+    } else {
+      clusters.push({ key: row.key, lastTs: row.ts, legs: [row] });
+    }
+  }
+
+  var hideIds = Object.create(null);
+  clusters.forEach(function (cluster) {
+    if (!cluster.legs || cluster.legs.length < 2) return;
+    var legs = cluster.legs;
+    var head = legs[0].item;
+    var latest = legs[legs.length - 1];
+    mergeById[head.id] = {
+      extraLegs: legs.length - 1,
+      latestAtMs: latest.ts,
+      legIds: legs.map(function (leg) { return leg.item.id; })
+    };
+    for (var k = 1; k < legs.length; k++) hideIds[legs[k].item.id] = true;
+  });
+
+  if (!Object.keys(hideIds).length) return { items: list, mergeById: mergeById };
+  var out = list.filter(function (it) { return it && !hideIds[it.id]; });
+  return { items: out, mergeById: mergeById };
+}
+
+/** Simplified Chinese add-on marker, e.g. （+1）12-01 21:39 */
+export function formatCopyTradingAddOnMarker(mergeMeta) {
+  if (!mergeMeta || mergeMeta.extraLegs < 1 || !isFinite(mergeMeta.latestAtMs)) return '';
+  var time = formatTime(new Date(mergeMeta.latestAtMs).toISOString());
+  return '（+' + mergeMeta.extraLegs + '）' + time;
+}
+
 /** Defensive collapse when live-feed emits both open and settled rows for the same copy round. */
 export function dedupeCopyTradingItems(items) {
   var list = items || [];
@@ -2309,6 +2415,11 @@ var api = {
   parseFeedSourceCatalogStats: parseFeedSourceCatalogStats,
   resolveSourceDisplayStats: resolveSourceDisplayStats,
   dedupeCopyTradingItems: dedupeCopyTradingItems,
+  COPY_TRADING_DISPLAY_MERGE_WINDOW_MS: COPY_TRADING_DISPLAY_MERGE_WINDOW_MS,
+  isCopyTradingQueueItem: isCopyTradingQueueItem,
+  copyTradingDisplayMergeKey: copyTradingDisplayMergeKey,
+  mergeNearbyCopyTradingForDisplay: mergeNearbyCopyTradingForDisplay,
+  formatCopyTradingAddOnMarker: formatCopyTradingAddOnMarker,
   formatSourceStatsSuffix: formatSourceStatsSuffix,
   formatSourceNameWithStats: formatSourceNameWithStats,
   foldList: foldList,
@@ -2839,17 +2950,24 @@ function mountFooter(footer) {
     writeDebugState();
   }
 
+  var listMergeById = Object.create(null);
+
   function itemsForList() {
-    return dedupeCopyTradingItems(visibleItems().filter(function (item) {
+    var sorted = dedupeCopyTradingItems(visibleItems().filter(function (item) {
       if (!item) return false;
       if (isCdpFeedFragment(item)) return false;
       return !listSource || itemBelongsToFeedSource(item, listSource);
     })).slice().sort(function (a, b) {
-      var ta = a.createdAt || '';
-      var tb = b.createdAt || '';
-      if (ta === tb) return 0;
-      return ta < tb ? 1 : -1;
+      var ta = itemTimestampMs(a);
+      var tb = itemTimestampMs(b);
+      if (!isFinite(ta) && !isFinite(tb)) return 0;
+      if (!isFinite(ta)) return 1;
+      if (!isFinite(tb)) return -1;
+      return tb - ta;
     });
+    var packed = mergeNearbyCopyTradingForDisplay(sorted);
+    listMergeById = packed.mergeById;
+    return packed.items;
   }
 
   function renderList() {
@@ -2932,6 +3050,14 @@ function mountFooter(footer) {
         badge.className = 'priority-badge';
         badge.textContent = '新';
         meta.appendChild(badge);
+      }
+      var copyMerge = listMergeById[item.id];
+      if (copyMerge && copyMerge.extraLegs > 0) {
+        var addon = document.createElement('span');
+        addon.className = 'priority-copy-addon';
+        addon.title = '短时加仓 ' + copyMerge.extraLegs + ' 笔';
+        addon.textContent = formatCopyTradingAddOnMarker(copyMerge);
+        meta.appendChild(addon);
       }
       article.appendChild(meta);
 
