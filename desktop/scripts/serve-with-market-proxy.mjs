@@ -11,6 +11,7 @@ const here = join(fileURLToPath(import.meta.url), "..");
 const dist = join(here, "../dist");
 const PORT = 1420;
 const PROXY_PORTS = [7890, 7891, 7892, 7893];
+const CURL_BIN = process.platform === "win32" ? "curl.exe" : "curl";
 
 const ALLOW_HOSTS = new Set([
   "api.gateio.ws",
@@ -45,7 +46,7 @@ function curlGet(url, proxyPort) {
   if (proxyPort != null) {
     args.unshift("-x", `http://127.0.0.1:${proxyPort}`);
   }
-  return execFileAsync("curl.exe", args, { encoding: "utf8", maxBuffer: 2 * 1024 * 1024 }).then(
+  return execFileAsync(CURL_BIN, args, { encoding: "utf8", maxBuffer: 2 * 1024 * 1024 }).then(
     ({ stdout }) => {
       const idx = stdout.lastIndexOf("\n");
       const body = idx >= 0 ? stdout.slice(0, idx) : stdout;
