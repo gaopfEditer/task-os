@@ -62,6 +62,24 @@ export var AUTOSCRIPT_FEED_WS_RECONNECT_MS = 2500;
 export var AUTOSCRIPT_FEED_FRP_FALLBACK = 'http://45.207.196.71:39137';
 /** 同一来源系统通知最短间隔，避免活跃频道连弹 */
 export var PRIORITY_NOTIFY_SOURCE_GAP_MS = 25000;
+/** live-feed priority_card 合并 footer 重绘的最短间隔，避免 WebSocket 突发占满 WebContent */
+export var PRIORITY_LIVE_RENDER_COALESCE_MS = 300;
+
+/**
+ * 纯函数：决定 live 渲染是否应立即执行、等待已有定时器，或新建定时器。
+ * @returns {{ action: 'flush' | 'wait' | 'scheduled', delayMs?: number }}
+ */
+export function planPriorityLiveRender(options) {
+  var now = options && options.now != null ? Number(options.now) : 0;
+  var lastFlushAt = options && options.lastFlushAt != null ? Number(options.lastFlushAt) : 0;
+  var timerActive = !!(options && options.timerActive);
+  var intervalMs = options && options.intervalMs > 0
+    ? Number(options.intervalMs)
+    : PRIORITY_LIVE_RENDER_COALESCE_MS;
+  if (timerActive) return { action: 'wait' };
+  if (now - lastFlushAt >= intervalMs) return { action: 'flush' };
+  return { action: 'scheduled', delayMs: intervalMs - (now - lastFlushAt) };
+}
 
 export var AUTOSCRIPT_CARD_SOURCE = Object.freeze({ id: 'autoscript_cards', name: '信号卡片' });
 export var AUTOSCRIPT_ORDER_SOURCE = Object.freeze({ id: 'autoscript_orders', name: '自动挂单/下单' });
@@ -3266,7 +3284,49 @@ function mountFooter(footer) {
     el.setAttribute('aria-readonly', 'true');
   }
 
+  var liveRenderLastFlush = 0;
+  var liveRenderTimer = null;
+  var liveRenderPending = false;
+
+  function cancelCoalescedRender() {
+    if (liveRenderTimer) {
+      clearTimeout(liveRenderTimer);
+      liveRenderTimer = null;
+    }
+    liveRenderPending = false;
+  }
+
+  function scheduleCoalescedRender() {
+    liveRenderPending = true;
+    var plan = planPriorityLiveRender({
+      now: Date.now(),
+      lastFlushAt: liveRenderLastFlush,
+      timerActive: !!liveRenderTimer,
+      intervalMs: PRIORITY_LIVE_RENDER_COALESCE_MS
+    });
+    if (plan.action === 'wait') return;
+    if (plan.action === 'flush') {
+      if (liveRenderTimer) {
+        clearTimeout(liveRenderTimer);
+        liveRenderTimer = null;
+      }
+      liveRenderLastFlush = Date.now();
+      liveRenderPending = false;
+      render();
+      return;
+    }
+    liveRenderTimer = setTimeout(function () {
+      liveRenderTimer = null;
+      if (!liveRenderPending) return;
+      liveRenderLastFlush = Date.now();
+      liveRenderPending = false;
+      render();
+    }, plan.delayMs || PRIORITY_LIVE_RENDER_COALESCE_MS);
+  }
+
   function render() {
+    cancelCoalescedRender();
+    liveRenderLastFlush = Date.now();
     beginRenderPass();
     try {
       renderFooter();
@@ -3459,7 +3519,7 @@ function mountFooter(footer) {
         saveSeen(markSeen(loadSeen(), frame.source, [frame.id]));
       }
     }
-    render();
+    scheduleCoalescedRender();
   }
 
   function syncOnce(token) {
@@ -3883,7 +3943,7 @@ function mountFooter(footer) {
       if (data.source) ensureSource(data.source);
       state.autoscriptConfigured = true;
       publishNotices('live', arrived, known);
-      render();
+      scheduleCoalescedRender();
     };
     ws.onclose = function () {
       if (feedSocket === ws) feedSocket = null;

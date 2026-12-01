@@ -37,6 +37,8 @@ import {
   shouldNotifyPriorityItem,
   consolidatePriorityNotices,
   PRIORITY_NOTIFY_SOURCE_GAP_MS,
+  PRIORITY_LIVE_RENDER_COALESCE_MS,
+  planPriorityLiveRender,
   parseNotifyFlag,
   parseOiReportQueue,
   parseQueueItems,
@@ -1568,4 +1570,36 @@ test('autoscript order snapshots and live frames upsert the same venue+card inst
   };
   const both = parseQueueItems({ items: [first, weex] });
   assert.deepEqual(both.map((row) => row.id).sort(), ['order:bitget:3141', 'order:weex:3141']);
+});
+
+test('planPriorityLiveRender coalesces bursts and honors an active timer', () => {
+  const interval = PRIORITY_LIVE_RENDER_COALESCE_MS;
+  assert.equal(interval, 300);
+  assert.deepEqual(
+    planPriorityLiveRender({ now: 1000, lastFlushAt: 0, timerActive: false, intervalMs: interval }),
+    { action: 'flush' }
+  );
+  assert.deepEqual(
+    planPriorityLiveRender({ now: 1100, lastFlushAt: 1000, timerActive: false, intervalMs: interval }),
+    { action: 'scheduled', delayMs: 200 }
+  );
+  assert.deepEqual(
+    planPriorityLiveRender({ now: 1100, lastFlushAt: 0, timerActive: true, intervalMs: interval }),
+    { action: 'wait' }
+  );
+});
+
+test('live priority_card schedules coalesced footer render instead of immediate full render', () => {
+  const footer = readFileSync(new URL('./priority-footer.js', import.meta.url), 'utf8');
+  const remember = footer.slice(
+    footer.indexOf('function rememberFrame'),
+    footer.indexOf('function syncOnce')
+  );
+  assert.match(remember, /scheduleCoalescedRender\(\)/);
+  assert.doesNotMatch(remember, /\brender\(\);\s*\n\s*\}\s*\n\s*function syncOnce/);
+  const autoscriptWs = footer.slice(
+    footer.indexOf('function openAutoscriptSocket'),
+    footer.indexOf('function startAutoscriptFeed')
+  );
+  assert.match(autoscriptWs, /scheduleCoalescedRender\(\)/);
 });
