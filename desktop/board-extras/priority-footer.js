@@ -1837,8 +1837,8 @@ export function copyTradingDisplayMergeKey(item) {
 }
 
 /**
- * Greedy time-chain clustering for copy-trading rows (newest leg kept visible; older legs folded).
- * Does not alter queue payloads or auto-script paths.
+ * Greedy time-chain clustering per merge key (earliest leg stays visible; later legs folded).
+ * Mixed-lead feeds may interleave rows in time order; clustering never crosses keys.
  */
 export function mergeNearbyCopyTradingForDisplay(items, options) {
   var windowMs = options && options.windowMs != null
@@ -1859,22 +1859,32 @@ export function mergeNearbyCopyTradingForDisplay(items, options) {
   }
   if (copyRows.length < 2) return { items: list, mergeById: mergeById };
 
-  copyRows.sort(function (a, b) {
-    if (a.ts === b.ts) return 0;
-    return a.ts < b.ts ? -1 : 1;
-  });
-
-  var clusters = [];
+  var byKey = Object.create(null);
   for (var j = 0; j < copyRows.length; j++) {
     var row = copyRows[j];
-    var cluster = clusters.length ? clusters[clusters.length - 1] : null;
-    if (cluster && cluster.key === row.key && row.ts - cluster.lastTs <= windowMs) {
-      cluster.legs.push(row);
-      cluster.lastTs = row.ts;
-    } else {
-      clusters.push({ key: row.key, lastTs: row.ts, legs: [row] });
-    }
+    if (!byKey[row.key]) byKey[row.key] = [];
+    byKey[row.key].push(row);
   }
+
+  var clusters = [];
+  Object.keys(byKey).forEach(function (key) {
+    var rows = byKey[key].slice().sort(function (a, b) {
+      if (a.ts === b.ts) return 0;
+      return a.ts < b.ts ? -1 : 1;
+    });
+    var keyClusters = [];
+    for (var k = 0; k < rows.length; k++) {
+      var leg = rows[k];
+      var cluster = keyClusters.length ? keyClusters[keyClusters.length - 1] : null;
+      if (cluster && leg.ts - cluster.lastTs <= windowMs) {
+        cluster.legs.push(leg);
+        cluster.lastTs = leg.ts;
+      } else {
+        keyClusters.push({ key: key, lastTs: leg.ts, legs: [leg] });
+      }
+    }
+    clusters = clusters.concat(keyClusters);
+  });
 
   var hideIds = Object.create(null);
   clusters.forEach(function (cluster) {

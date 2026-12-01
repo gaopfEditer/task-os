@@ -344,6 +344,32 @@ test('mergeNearbyCopyTradingForDisplay clusters PEPE close legs within 1h with �
   assert.equal(copyTradingDisplayMergeKey(older), copyTradingDisplayMergeKey(newer));
 });
 
+test('mergeNearbyCopyTradingForDisplay merges same key when another lead sits between', () => {
+  const leadAoying = 'copy_lead_5075281354358777856';
+  const leadOther = 'copy_lead_other_demo';
+  const mkAoying = (tail, iso) => ({
+    id: 'copy:' + leadAoying + ':' + tail,
+    source: leadAoying,
+    createdAt: iso,
+    card: { channel: '熬鹰资本', symbol: 'PEPEUSDT', direction: '做多', entry: '0.0035915' },
+    meta: { via: 'copy_trading', isClose: true, event: 'copy_close', cardId: tail },
+  });
+  const older = mkAoying('c3038e5f9c5b0ddd1e23', '2026-12-01T13:38:00.000Z');
+  const newer = mkAoying('8dfc611e763bc8c0e841', '2026-12-01T13:39:00.000Z');
+  const sandwiched = {
+    id: 'copy:' + leadOther + ':mid',
+    source: leadOther,
+    createdAt: '2026-12-01T13:38:30.000Z',
+    card: { channel: '其他带单', symbol: 'BTCUSDT', direction: '做多' },
+    meta: { via: 'copy_trading', isClose: true, event: 'copy_close', cardId: 'mid' },
+  };
+  const packed = mergeNearbyCopyTradingForDisplay([newer, sandwiched, older]);
+  assert.equal(packed.items.length, 2);
+  assert.ok(packed.items.some((it) => it.id === older.id));
+  assert.ok(packed.items.some((it) => it.id === sandwiched.id));
+  assert.match(formatCopyTradingAddOnMarker(packed.mergeById[older.id]), /^（\+1）12-01 21:39$/);
+});
+
 test('mergeNearbyCopyTradingForDisplay splits legs beyond merge window', () => {
   const lead = 'copy_lead_demo';
   const base = {
