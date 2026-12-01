@@ -19,6 +19,8 @@ import {
   displayBaseUrl,
   footerRows,
   formatTime,
+  clearDateTimeFormatCache,
+  dateTimeFormatCacheSize,
   ingestPriorityFrame,
   isTradeCard,
   isSignalCard,
@@ -571,8 +573,22 @@ test('seen ids are capped per source without dropping the newest', () => {
 
 test('formatTime uses Asia/Hong_Kong', () => {
   assert.equal(DISPLAY_TIME_ZONE, 'Asia/Hong_Kong');
+  clearDateTimeFormatCache();
   assert.equal(formatTime('2026-11-16T23:05:00.000Z'), '11-17 07:05');
   assert.equal(formatTime('not-a-date'), 'not-a-date');
+});
+
+test('formatTime reuses cached Intl.DateTimeFormat on hot path', () => {
+  clearDateTimeFormatCache();
+  assert.equal(dateTimeFormatCacheSize(), 0);
+  assert.equal(formatTime('2026-11-16T23:05:00.000Z'), '11-17 07:05');
+  assert.equal(dateTimeFormatCacheSize(), 1);
+  for (var i = 0; i < 200; i++) {
+    assert.equal(formatTime('2026-11-16T23:05:00.000Z'), '11-17 07:05');
+  }
+  assert.equal(dateTimeFormatCacheSize(), 1);
+  formatTime('2026-11-16T23:05:00.000Z', 'UTC');
+  assert.equal(dateTimeFormatCacheSize(), 2);
 });
 
 test('source names are gray read-only labels', () => {

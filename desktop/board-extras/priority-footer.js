@@ -1338,21 +1338,57 @@ export function describeItem(item, sourceName) {
   };
 }
 
+var dateTimeFormatCache = Object.create(null);
+
+function dateTimeFormatCacheKey(locale, zone, optionTag) {
+  return locale + '\x1e' + zone + '\x1e' + optionTag;
+}
+
+function cachedDateTimeFormat(locale, zone, options, optionTag) {
+  var key = dateTimeFormatCacheKey(locale, zone, optionTag);
+  var hit = dateTimeFormatCache[key];
+  if (hit) return hit;
+  var fmt = new Intl.DateTimeFormat(locale, options);
+  dateTimeFormatCache[key] = fmt;
+  return fmt;
+}
+
+/** @param {string} iso
+ *  @param {string} [timeZone] */
 export function formatTime(iso, timeZone) {
   var d = new Date(iso);
   if (isNaN(d.getTime())) return String(iso || '');
   var zone = timeZone || DISPLAY_TIME_ZONE;
-  var parts = new Intl.DateTimeFormat('en-GB', {
+  var parts = cachedDateTimeFormat('en-GB', zone, {
     timeZone: zone,
     month: '2-digit',
     day: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23'
-  }).formatToParts(d);
-  var map = Object.create(null);
-  parts.forEach(function (part) { map[part.type] = part.value; });
-  return map.month + '-' + map.day + ' ' + map.hour + ':' + map.minute;
+  }, 'mdHm-h23').formatToParts(d);
+  var month = '';
+  var day = '';
+  var hour = '';
+  var minute = '';
+  for (var i = 0; i < parts.length; i++) {
+    var part = parts[i];
+    if (part.type === 'month') month = part.value;
+    else if (part.type === 'day') day = part.value;
+    else if (part.type === 'hour') hour = part.value;
+    else if (part.type === 'minute') minute = part.value;
+  }
+  return month + '-' + day + ' ' + hour + ':' + minute;
+}
+
+/** Test hook: count of cached Intl.DateTimeFormat instances. */
+export function dateTimeFormatCacheSize() {
+  return Object.keys(dateTimeFormatCache).length;
+}
+
+/** Test hook: drop cached formatters. */
+export function clearDateTimeFormatCache() {
+  dateTimeFormatCache = Object.create(null);
 }
 
 /** Unset or unknown values use today from 00:00 Asia/Hong_Kong. */
@@ -1375,12 +1411,12 @@ export function rangeOptionLabel(rangeKey) {
 export function startOfHongKongDay(now) {
   var d = now instanceof Date ? now : new Date(now || Date.now());
   if (isNaN(d.getTime())) d = new Date();
-  var day = new Intl.DateTimeFormat('en-CA', {
+  var day = cachedDateTimeFormat('en-CA', DISPLAY_TIME_ZONE, {
     timeZone: DISPLAY_TIME_ZONE,
     year: 'numeric',
     month: '2-digit',
     day: '2-digit'
-  }).format(d);
+  }, 'ymd').format(d);
   return new Date(day + 'T00:00:00+08:00').getTime();
 }
 
