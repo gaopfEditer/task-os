@@ -74,6 +74,10 @@ import {
   parseFeedSourceCatalogStats,
   resolveSourceDisplayStats,
   dedupeCopyTradingItems,
+  COPY_TRADING_DISPLAY_MERGE_WINDOW_MS,
+  copyTradingDisplayMergeKey,
+  mergeNearbyCopyTradingForDisplay,
+  formatCopyTradingAddOnMarker,
   mergeFeedCatalogSources,
   formatSourceStatsSuffix,
   formatSourceNameWithStats,
@@ -308,6 +312,128 @@ test('dedupeCopyTradingItems keeps settled row over parallel open card', () => {
   const merged = dedupeCopyTradingItems([open, settled]);
   assert.equal(merged.length, 1);
   assert.equal(merged[0].id, 'copy:new');
+});
+
+test('mergeNearbyCopyTradingForDisplay clusters PEPE close legs within 1h with （+1） marker', () => {
+  const lead = 'copy_lead_5075281354358777856';
+  const mk = (tail, iso, entry) => ({
+    id: 'copy:' + lead + ':' + tail,
+    source: lead,
+    createdAt: iso,
+    card: {
+      channel: '熬鹰资本',
+      symbol: 'PEPEUSDT',
+      direction: '做多',
+      entry: String(entry),
+    },
+    meta: { via: 'copy_trading', isClose: true, event: 'copy_close', cardId: tail },
+  });
+  const older = mk('c3038e5f9c5b0ddd1e23', '2026-12-01T13:38:00.000Z', '0.0035915');
+  const newer = mk('8dfc611e763bc8c0e841', '2026-12-01T13:39:00.000Z', '0.0035893');
+  const packed = mergeNearbyCopyTradingForDisplay([newer, older]);
+  assert.equal(packed.items.length, 1);
+  assert.equal(packed.items[0].id, older.id);
+  const meta = packed.mergeById[older.id];
+  assert.ok(meta);
+  assert.equal(meta.extraLegs, 1);
+  assert.equal(
+    formatCopyTradingAddOnMarker(meta),
+    formatCopyTradingAddOnMarker({ extraLegs: 1, latestAtMs: Date.parse('2026-12-01T13:39:00.000Z') }),
+  );
+  assert.match(formatCopyTradingAddOnMarker(meta), /^（\+1）12-01 21:39$/);
+  assert.equal(copyTradingDisplayMergeKey(older), copyTradingDisplayMergeKey(newer));
+});
+
+test('mergeNearbyCopyTradingForDisplay merges same key when another lead sits between', () => {
+  const leadAoying = 'copy_lead_5075281354358777856';
+  const leadOther = 'copy_lead_other_demo';
+  const mkAoying = (tail, iso) => ({
+    id: 'copy:' + leadAoying + ':' + tail,
+    source: leadAoying,
+    createdAt: iso,
+    card: { channel: '熬鹰资本', symbol: 'PEPEUSDT', direction: '做多', entry: '0.0035915' },
+    meta: { via: 'copy_trading', isClose: true, event: 'copy_close', cardId: tail },
+  });
+  const older = mkAoying('c3038e5f9c5b0ddd1e23', '2026-12-01T13:38:00.000Z');
+  const newer = mkAoying('8dfc611e763bc8c0e841', '2026-12-01T13:39:00.000Z');
+  const sandwiched = {
+    id: 'copy:' + leadOther + ':mid',
+    source: leadOther,
+    createdAt: '2026-12-01T13:38:30.000Z',
+    card: { channel: '其他带单', symbol: 'BTCUSDT', direction: '做多' },
+    meta: { via: 'copy_trading', isClose: true, event: 'copy_close', cardId: 'mid' },
+  };
+  const packed = mergeNearbyCopyTradingForDisplay([newer, sandwiched, older]);
+  assert.equal(packed.items.length, 2);
+  assert.ok(packed.items.some((it) => it.id === older.id));
+  assert.ok(packed.items.some((it) => it.id === sandwiched.id));
+  assert.match(formatCopyTradingAddOnMarker(packed.mergeById[older.id]), /^（\+1）12-01 21:39$/);
+});
+
+test('mergeNearbyCopyTradingForDisplay splits legs beyond merge window', () => {
+  const lead = 'copy_lead_demo';
+  const base = {
+    source: lead,
+    card: { symbol: 'PEPEUSDT', direction: '做多' },
+    meta: { via: 'copy_trading', isClose: true, event: 'copy_close' },
+  };
+  const a = {
+    ...base,
+    id: 'copy:a',
+    createdAt: '2026-12-01T10:00:00.000Z',
+    meta: { ...base.meta, cardId: 'a' },
+  };
+  const b = {
+    ...base,
+    id: 'copy:b',
+    createdAt: '2026-12-01T11:30:01.000Z',
+    meta: { ...base.meta, cardId: 'b' },
+  };
+  const packed = mergeNearbyCopyTradingForDisplay([a, b], { windowMs: COPY_TRADING_DISPLAY_MERGE_WINDOW_MS });
+  assert.equal(packed.items.length, 2);
+  assert.equal(Object.keys(packed.mergeById).length, 0);
+});
+
+test('mergeNearbyCopyTradingForDisplay keeps long and short separate', () => {
+  const lead = 'copy_lead_demo';
+  const t = '2026-12-01T13:39:00.000Z';
+  const longLeg = {
+    id: 'copy:long',
+    source: lead,
+    createdAt: t,
+    card: { symbol: 'PEPEUSDT', direction: '做多' },
+    meta: { via: 'copy_trading', cardId: 'long' },
+  };
+  const shortLeg = {
+    id: 'copy:short',
+    source: lead,
+    createdAt: t,
+    card: { symbol: 'PEPEUSDT', direction: '做空' },
+    meta: { via: 'copy_trading', cardId: 'short' },
+  };
+  const packed = mergeNearbyCopyTradingForDisplay([longLeg, shortLeg]);
+  assert.equal(packed.items.length, 2);
+  assert.notEqual(copyTradingDisplayMergeKey(longLeg), copyTradingDisplayMergeKey(shortLeg));
+});
+
+test('mergeNearbyCopyTradingForDisplay uses （+2） for three legs', () => {
+  const lead = 'copy_lead_demo';
+  const mk = (id, iso) => ({
+    id: 'copy:' + id,
+    source: lead,
+    createdAt: iso,
+    card: { symbol: 'BTCUSDT', direction: '做多' },
+    meta: { via: 'copy_trading', isClose: true, event: 'copy_close', cardId: id },
+  });
+  const legs = [
+    mk('l1', '2026-12-01T13:00:00.000Z'),
+    mk('l2', '2026-12-01T13:20:00.000Z'),
+    mk('l3', '2026-12-01T13:40:00.000Z'),
+  ];
+  const packed = mergeNearbyCopyTradingForDisplay(legs);
+  assert.equal(packed.items.length, 1);
+  assert.equal(packed.mergeById[packed.items[0].id].extraLegs, 2);
+  assert.match(formatCopyTradingAddOnMarker(packed.mergeById[packed.items[0].id]), /^（\+2）/);
 });
 
 test('copy tab lists binance aggregate as 全部 first with stats label', () => {
