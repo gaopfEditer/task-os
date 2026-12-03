@@ -2,7 +2,7 @@
  * Desktop footer for the msg-relay-service priority queue.
  * Protocol (do not invent another):
  *   GET {base}/queue/priority/sources
- *   GET {base}/queue/priority?source=&limit=  (default 50, max 200, oldest → newest)
+ *   GET {base}/queue/priority?source=&limit=  (default 200, max 3000; today 200, 30d 3000; newest page)
  *   WS  {base as ws}/ws/priority?token=       (no replay; live priority_card frames)
  * Auth: Authorization: Bearer / X-Relay-Secret, WS token query param.
  */
@@ -112,6 +112,14 @@ export var TELEGRAM_FEED_SOURCES = Object.freeze([
 ]);
 
 export var QUEUE_LIMIT = 200;
+export var QUEUE_LIMIT_MAX = 3000;
+export var QUEUE_LIMIT_BY_RANGE = Object.freeze({
+  today: 200,
+  '24h': 2000,
+  week: 2500,
+  '30d': 3000,
+  all: 3000
+});
 export var SEEN_CAP = 800;
 export var DEFAULT_ITEM_RANGE = 'today';
 export var ITEM_RANGE_OPTIONS = Object.freeze([
@@ -398,9 +406,17 @@ export function queueUrl(base, source, limit) {
   if (source) u.searchParams.set('source', source);
   var n = Number(limit);
   if (!isFinite(n) || n <= 0) n = QUEUE_LIMIT;
-  if (n > QUEUE_LIMIT) n = QUEUE_LIMIT;
+  if (n > QUEUE_LIMIT_MAX) n = QUEUE_LIMIT_MAX;
   u.searchParams.set('limit', String(Math.floor(n)));
   return u.toString();
+}
+
+/** Larger windows need a higher per-source fetch cap; today stays small. */
+export function queueLimitForRange(rangeKey) {
+  var key = parseRangeKey(rangeKey);
+  var n = QUEUE_LIMIT_BY_RANGE[key];
+  if (!n || n < 1) return QUEUE_LIMIT;
+  return n > QUEUE_LIMIT_MAX ? QUEUE_LIMIT_MAX : n;
 }
 
 export function oiReportQueueUrl(base) {
@@ -553,6 +569,17 @@ export function isLocalPrioritySourceId(id) {
   return id === OI_REPORT_SOURCE_ID || isExtendedAutoscriptFeedSourceId(id);
 }
 
+/**
+ * msg-relay /queue/priority/sources does not list copy_lead_* (or other live-feed)
+ * ids. Filtering a relay snapshot to that catalog must not drop already-visible
+ * local / autoscript / copy-trade rows.
+ */
+export function itemSurvivesRelayKnownSources(item, knownSources) {
+  if (!item || !item.source) return false;
+  if (knownSources && knownSources[item.source]) return true;
+  return isLocalPrioritySourceId(item.source);
+}
+
 /** Windows 等无本机 :3852 的机器先连 Mac FRP，避免反复先撞 localhost。 */
 export function preferRemoteAutoscriptFeed(userAgent) {
   var ua = String(
@@ -671,6 +698,9 @@ export function buildAutoscriptFeedPollMergeOptions(groups, nextItems, catalogLe
     if (!g.ok) return;
     okCount += 1;
     if (seen[g.sourceId]) return;
+    // ok-empty can be a transient live-feed hole (restart or in-flight copy
+    // refresh). Only replace a source when this poll actually returned rows.
+    if (!g.items || !g.items.length) return;
     seen[g.sourceId] = true;
     replaceSourceIds.push(g.sourceId);
   });
@@ -2041,6 +2071,53 @@ export function dedupeCopyTradingItems(items) {
   return out;
 }
 
+/** Newest first, so the opened list and footer counts share one order. */
+function sortFeedItemsNewestFirst(items) {
+  return (items || []).slice().sort(function (a, b) {
+    var ta = itemTimestampMs(a);
+    var tb = itemTimestampMs(b);
+    if (!isFinite(ta) && !isFinite(tb)) return 0;
+    if (!isFinite(ta)) return 1;
+    if (!isFinite(tb)) return -1;
+    return tb - ta;
+  });
+}
+
+/**
+ * Rows shown after opening a source: drop CDP fragments, defensive dedupe,
+ * then merge nearby copy legs (same lead + symbol + side + open/close, 1h).
+ * 消息 / 新卡 must count this list, not raw queue legs.
+ */
+export function displayFeedItems(items, sourceId) {
+  var filtered = (items || []).filter(function (item) {
+    if (!item) return false;
+    if (isCdpFeedFragment(item)) return false;
+    return !sourceId || itemBelongsToFeedSource(item, sourceId);
+  });
+  var sorted = sortFeedItemsNewestFirst(dedupeCopyTradingItems(filtered));
+  var packed = mergeNearbyCopyTradingForDisplay(sorted);
+  var itemById = Object.create(null);
+  sorted.forEach(function (item) {
+    if (item && item.id) itemById[item.id] = item;
+  });
+  packed.itemById = itemById;
+  return packed;
+}
+
+function displayRowIsNewCard(item, mergeById, itemById, seenMap) {
+  if (!item || !item.id) return false;
+  var ids = mergeById && mergeById[item.id] && Array.isArray(mergeById[item.id].legIds)
+    ? mergeById[item.id].legIds
+    : [item.id];
+  for (var i = 0; i < ids.length; i++) {
+    var leg = (itemById && itemById[ids[i]]) || (ids[i] === item.id ? item : null);
+    if (!leg || !leg.id || !isTradeCard(leg)) continue;
+    var seen = seenSet(seenMap, leg.source || item.source);
+    if (!seen[leg.id]) return true;
+  }
+  return false;
+}
+
 export function sourceSettledTradeStats(items, sourceId, rangeKey, now) {
   var pool = sourceId === BINANCE_COPY_ROOT_SOURCE_ID || String(sourceId).indexOf('copy_lead_') === 0
     ? dedupeCopyTradingItems(items)
@@ -2228,12 +2305,13 @@ export function footerTabUnseenCount(tabId, items, seenMap) {
 /** 单次遍历各页签未读新卡数，避免切换 tab 时重复扫描条目 */
 export function footerTabUnseenCounts(items, seenMap) {
   var out = { main: 0, copy: 0, telegram: 0, strategy: 0 };
-  (items || []).forEach(function (item) {
-    if (!item || !isTradeCard(item) || !item.id) return;
+  var packed = displayFeedItems(items, null);
+  packed.items.forEach(function (item) {
+    if (!item) return;
+    if (!displayRowIsNewCard(item, packed.mergeById, packed.itemById, seenMap)) return;
     var tab = prioritySourceTab(item.source);
     if (!out.hasOwnProperty(tab)) return;
-    var seen = seenSet(seenMap, item.source);
-    if (!seen[item.id]) out[tab] += 1;
+    out[tab] += 1;
   });
   return out;
 }
@@ -2241,22 +2319,19 @@ export function footerTabUnseenCounts(items, seenMap) {
 /** 单次遍历各来源消息/新卡计数，供 footer 多行复用 */
 export function buildSourceCountIndex(items, seenMap) {
   var index = Object.create(null);
-  function tally(sourceId, item) {
+  function tally(sourceId, isNew) {
     if (!sourceId) return;
     if (!index[sourceId]) index[sourceId] = { messages: 0, newCards: 0 };
     index[sourceId].messages += 1;
-    if (isTradeCard(item) && item.id) {
-      var seen = seenSet(seenMap, item.source);
-      if (!seen[item.id]) index[sourceId].newCards += 1;
-    }
+    if (isNew) index[sourceId].newCards += 1;
   }
-  (items || []).forEach(function (item) {
-    if (!item || isCdpFeedFragment(item)) return;
-    var sid = item.source;
-    if (!sid) return;
-    tally(sid, item);
-    if (sid === BINANCE_COPY_ROOT_SOURCE_ID || String(sid).indexOf('copy_lead_') === 0) {
-      tally(BINANCE_COPY_ROOT_SOURCE_ID, item);
+  var packed = displayFeedItems(items, null);
+  packed.items.forEach(function (item) {
+    if (!item || !item.source) return;
+    var isNew = displayRowIsNewCard(item, packed.mergeById, packed.itemById, seenMap);
+    tally(item.source, isNew);
+    if (item.source === BINANCE_COPY_ROOT_SOURCE_ID || String(item.source).indexOf('copy_lead_') === 0) {
+      tally(BINANCE_COPY_ROOT_SOURCE_ID, isNew);
     }
   });
   return index;
@@ -2269,18 +2344,7 @@ export function sourceCountsFromIndex(index, sourceId) {
 }
 
 export function sourceCounts(items, sourceId, seenMap) {
-  var messages = 0;
-  var fresh = 0;
-  (items || []).forEach(function (item) {
-    if (!item || !itemBelongsToFeedSource(item, sourceId)) return;
-    if (isCdpFeedFragment(item)) return;
-    messages += 1;
-    if (isTradeCard(item) && item.id) {
-      var seen = seenSet(seenMap, item.source);
-      if (!seen[item.id]) fresh += 1;
-    }
-  });
-  return { messages: messages, newCards: fresh };
+  return sourceCountsFromIndex(buildSourceCountIndex(items, seenMap), sourceId);
 }
 
 export function seenSet(map, sourceId) {
@@ -2496,6 +2560,7 @@ var api = {
   isCopyLeadSourceId: isCopyLeadSourceId,
   latestItemForSource: latestItemForSource,
   isLocalPrioritySourceId: isLocalPrioritySourceId,
+  itemSurvivesRelayKnownSources: itemSurvivesRelayKnownSources,
   localPriorityAlwaysOn: localPriorityAlwaysOn,
   AUTOSCRIPT_CARD_SOURCE: AUTOSCRIPT_CARD_SOURCE,
   AUTOSCRIPT_ORDER_SOURCE: AUTOSCRIPT_ORDER_SOURCE,
@@ -2542,6 +2607,10 @@ var api = {
   normalizeBaseUrl: normalizeBaseUrl,
   sourcesUrl: sourcesUrl,
   queueUrl: queueUrl,
+  queueLimitForRange: queueLimitForRange,
+  QUEUE_LIMIT: QUEUE_LIMIT,
+  QUEUE_LIMIT_MAX: QUEUE_LIMIT_MAX,
+  QUEUE_LIMIT_BY_RANGE: QUEUE_LIMIT_BY_RANGE,
   toWebSocketUrl: toWebSocketUrl,
   isTradeCard: isTradeCard,
   isSignalCard: isSignalCard,
@@ -2566,6 +2635,7 @@ var api = {
   formatTime: formatTime,
   sourceCounts: sourceCounts,
   buildSourceCountIndex: buildSourceCountIndex,
+  displayFeedItems: displayFeedItems,
   sourceCountsFromIndex: sourceCountsFromIndex,
   footerTabUnseenCounts: footerTabUnseenCounts,
   footerRows: footerRows,
@@ -3080,19 +3150,7 @@ function mountFooter(footer) {
   var listMergeById = Object.create(null);
 
   function itemsForList() {
-    var sorted = dedupeCopyTradingItems(visibleItems().filter(function (item) {
-      if (!item) return false;
-      if (isCdpFeedFragment(item)) return false;
-      return !listSource || itemBelongsToFeedSource(item, listSource);
-    })).slice().sort(function (a, b) {
-      var ta = itemTimestampMs(a);
-      var tb = itemTimestampMs(b);
-      if (!isFinite(ta) && !isFinite(tb)) return 0;
-      if (!isFinite(ta)) return 1;
-      if (!isFinite(tb)) return -1;
-      return tb - ta;
-    });
-    var packed = mergeNearbyCopyTradingForDisplay(sorted);
+    var packed = displayFeedItems(visibleItems(), listSource || null);
     listMergeById = packed.mergeById;
     return packed.items;
   }
@@ -3464,6 +3522,7 @@ function mountFooter(footer) {
         writeRangeKey(opt.id);
         if (panelMode) render();
         else renderAfterRangeChange();
+        syncAutoscriptFeed();
       });
       btn.addEventListener('dblclick', function (event) {
         event.preventDefault();
@@ -3787,7 +3846,7 @@ function mountFooter(footer) {
       var sources = parseSources(body);
       nextSources = sources.length ? sources : DEFAULT_SOURCES.slice();
       return Promise.all(nextSources.map(function (source) {
-        return fetchJson(queueUrl(cfg.base, source.id, QUEUE_LIMIT), cfg.secret).then(function (payload) {
+        return fetchJson(queueUrl(cfg.base, source.id, queueLimitForRange(currentRange())), cfg.secret).then(function (payload) {
           if (token !== session) return;
           var items = parseQueueItems(payload).filter(function (item) {
             return item.source === source.id;
@@ -3814,7 +3873,9 @@ function mountFooter(footer) {
         return item && isLocalPrioritySourceId(item.source);
       });
       nextItems = mergeRelayQueueWithLocalItems(nextItems, localNow, !!state.autoscriptConfigured);
-      state.items = nextItems.filter(function (item) { return item && knownSources[item.source]; });
+      state.items = nextItems.filter(function (item) {
+        return itemSurvivesRelayKnownSources(item, knownSources);
+      });
       var snapshotIds = itemIdSet(snapshotItems);
       // HTTP history is not a live arrival.
       publishNotices('snapshot', snapshotItems, previousIds);
@@ -4105,7 +4166,7 @@ function mountFooter(footer) {
         if (!found) state.sources = state.sources.concat([mergeCatalogSourceFields(null, source)]);
       });
       return Promise.all(catalog.map(function (source) {
-        return fetchAutoscriptFeed(autoscriptFeedQueueUrl(base, source.id, QUEUE_LIMIT), secret).then(function (payload) {
+        return fetchAutoscriptFeed(autoscriptFeedQueueUrl(base, source.id, queueLimitForRange(currentRange())), secret).then(function (payload) {
           return {
             sourceId: source.id,
             ok: true,
@@ -4122,7 +4183,7 @@ function mountFooter(footer) {
           if (!g || !g.ok) return;
           next = next.concat(g.items || []);
         });
-        return fetchAutoscriptFeed(autoscriptFeedQueueUrl(base, '', QUEUE_LIMIT), secret).then(function (payload) {
+        return fetchAutoscriptFeed(autoscriptFeedQueueUrl(base, '', queueLimitForRange(currentRange())), secret).then(function (payload) {
           var bulk = parseQueueItems(payload).filter(function (item) {
             return item && isExtendedAutoscriptFeedSourceId(item.source);
           });

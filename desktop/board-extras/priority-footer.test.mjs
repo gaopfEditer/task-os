@@ -6,6 +6,9 @@ import {
   DEFAULT_BASE_URL,
   DEFAULT_SOURCES,
   QUEUE_LIMIT,
+  QUEUE_LIMIT_MAX,
+  QUEUE_LIMIT_BY_RANGE,
+  queueLimitForRange,
   STORAGE_KEYS,
   describeItem,
   resolveFeedOrigin,
@@ -100,6 +103,7 @@ import {
   seenSet,
   sourceCounts,
   buildSourceCountIndex,
+  displayFeedItems,
   sourceCountsFromIndex,
   footerTabUnseenCounts,
   footerTabUnseenCount,
@@ -116,6 +120,7 @@ import {
   mergeRelayQueueWithLocalItems,
   mergeAutoscriptFeedSnapshot,
   buildAutoscriptFeedPollMergeOptions,
+  itemSurvivesRelayKnownSources,
 } from './priority-footer.js';
 
 const trade = {
@@ -157,7 +162,20 @@ test('queue and websocket URLs follow the priority protocol', () => {
   const page = new URL(queueUrl('https://example.com/relay/', 'pangmao', 500));
   assert.equal(page.origin + page.pathname, 'https://example.com/relay/queue/priority');
   assert.equal(page.searchParams.get('source'), 'pangmao');
-  assert.equal(page.searchParams.get('limit'), String(QUEUE_LIMIT));
+  assert.equal(page.searchParams.get('limit'), '500');
+  const clamped = new URL(queueUrl('https://example.com/relay/', 'pangmao', 99999));
+  assert.equal(clamped.searchParams.get('limit'), String(QUEUE_LIMIT_MAX));
+  assert.equal(queueLimitForRange('today'), 200);
+  assert.equal(queueLimitForRange('24h'), 2000);
+  assert.equal(queueLimitForRange('week'), 2500);
+  assert.equal(queueLimitForRange('30d'), 3000);
+  // parseRangeKey maps 'all' to 'week'
+  assert.equal(queueLimitForRange('all'), 2500);
+  assert.equal(QUEUE_LIMIT_BY_RANGE.today, QUEUE_LIMIT);
+  const todayUrl = new URL(queueUrl('https://example.com/relay/', 'copy_lead_x', queueLimitForRange('today')));
+  assert.equal(todayUrl.searchParams.get('limit'), '200');
+  const monthUrl = new URL(queueUrl('https://example.com/relay/', 'copy_lead_x', queueLimitForRange('30d')));
+  assert.equal(monthUrl.searchParams.get('limit'), '3000');
 
   const ws = new URL(toWebSocketUrl('https://op.g.ezcoin.ink', 'local-secret'));
   assert.equal(ws.protocol, 'wss:');
@@ -528,6 +546,44 @@ test('parseSources keeps favorite on copy lead catalog rows', () => {
     sources: [{ id: 'copy_lead_demo', name: 'Demo', favorite: true }],
   });
   assert.equal(parsed[0].favorite, true);
+});
+
+test('source counts match opened list after nearby copy-leg merge', () => {
+  const lead = 'copy_lead_aoying';
+  const base = Date.parse('2026-12-01T14:48:31.000Z');
+  const legs = [];
+  for (let i = 0; i < 4; i++) {
+    legs.push({
+      id: 'copy:close:' + i,
+      source: lead,
+      createdAt: new Date(base + i * 60 * 1000).toISOString(),
+      card: { symbol: 'PEPEUSDT', direction: '做多', channel: '熬鹰资本', title: '熬鹰资本', cardId: 'leg-' + i },
+      meta: { kind: 'card', via: 'copy_trading', event: 'copy_close', isClose: true, contentId: 'leg-' + i },
+    });
+  }
+  const other = {
+    id: 'copy:open:soxl',
+    source: 'copy_lead_king',
+    createdAt: '2026-12-01T15:04:40.000Z',
+    card: { symbol: 'SOXLUSDT', direction: '做多', channel: '短线的king' },
+    meta: { kind: 'card', via: 'copy_trading', event: 'copy_open' },
+  };
+  const far = {
+    id: 'copy:close:far',
+    source: lead,
+    createdAt: '2026-12-01T12:00:00.000Z',
+    card: { symbol: 'PEPEUSDT', direction: '做多', channel: '熬鹰资本', cardId: 'leg-far' },
+    meta: { kind: 'card', via: 'copy_trading', event: 'copy_close', isClose: true, contentId: 'leg-far' },
+  };
+  const pool = [...legs, other, far];
+  assert.equal(displayFeedItems(pool, lead).items.length, 2);
+  assert.deepEqual(sourceCounts(pool, lead, {}), { messages: 2, newCards: 2 });
+  assert.deepEqual(sourceCounts(pool, BINANCE_COPY_ROOT_SOURCE_ID, {}), { messages: 3, newCards: 3 });
+  assert.deepEqual(sourceCountsFromIndex(buildSourceCountIndex(pool, {}), lead), { messages: 2, newCards: 2 });
+  assert.equal(sourceCounts(legs, lead, { [lead]: [legs[0].id] }).newCards, 1);
+  assert.deepEqual(sourceCounts(legs, lead, { [lead]: legs.map((row) => row.id) }), { messages: 1, newCards: 0 });
+  const tab = footerTabUnseenCounts(pool, {});
+  assert.equal(tab.copy, 3);
 });
 
 test('copy tab lists binance aggregate as 全部 first with stats label', () => {
@@ -1480,20 +1536,76 @@ test('mergeAutoscriptFeedSnapshot keeps prior extended rows on transient empty p
 
 test('buildAutoscriptFeedPollMergeOptions marks confirmedEmpty only when every source polls ok-empty', () => {
   const partialOk = buildAutoscriptFeedPollMergeOptions(
-    [{ sourceId: 'copy_lead_a', ok: true }, { sourceId: 'copy_lead_b', ok: false }],
+    [{ sourceId: 'copy_lead_a', ok: true, items: [] }, { sourceId: 'copy_lead_b', ok: false, items: [] }],
     [],
     2,
   );
-  assert.deepEqual(partialOk.replaceSourceIds, ['copy_lead_a']);
+  // ok-empty is not authoritative; do not schedule a replace that would flash empty.
+  assert.deepEqual(partialOk.replaceSourceIds, []);
   assert.equal(partialOk.confirmedEmpty, false);
 
   const allOkEmpty = buildAutoscriptFeedPollMergeOptions(
-    [{ sourceId: 'copy_lead_a', ok: true }, { sourceId: 'copy_lead_b', ok: true }],
+    [{ sourceId: 'copy_lead_a', ok: true, items: [] }, { sourceId: 'copy_lead_b', ok: true, items: [] }],
     [],
     2,
   );
-  assert.deepEqual(allOkEmpty.replaceSourceIds, ['copy_lead_a', 'copy_lead_b']);
+  assert.deepEqual(allOkEmpty.replaceSourceIds, []);
   assert.equal(allOkEmpty.confirmedEmpty, true);
+
+  const withRows = buildAutoscriptFeedPollMergeOptions(
+    [
+      { sourceId: 'copy_lead_a', ok: true, items: [{ id: 'copy:a', source: 'copy_lead_a' }] },
+      { sourceId: 'copy_lead_b', ok: true, items: [] },
+    ],
+    [{ id: 'copy:a', source: 'copy_lead_a' }],
+    2,
+  );
+  assert.deepEqual(withRows.replaceSourceIds, ['copy_lead_a']);
+  assert.equal(withRows.confirmedEmpty, false);
+});
+
+test('ok-empty copy poll keeps last-good lead rows instead of flashing empty', () => {
+  const keep = {
+    id: 'copy:old',
+    source: 'copy_lead_alpha',
+    card: { symbol: 'ETH' },
+    meta: { via: 'copy_trading' },
+  };
+  const fresh = {
+    id: 'copy:new',
+    source: 'copy_lead_beta',
+    card: { symbol: 'BTC' },
+    meta: { via: 'copy_trading' },
+  };
+  const opts = buildAutoscriptFeedPollMergeOptions(
+    [
+      { sourceId: 'copy_lead_alpha', ok: true, items: [] },
+      { sourceId: 'copy_lead_beta', ok: true, items: [fresh] },
+    ],
+    [fresh],
+    2,
+  );
+  const merged = mergeAutoscriptFeedSnapshot([keep, fresh], [fresh], opts);
+  assert.ok(merged.some((it) => it.id === 'copy:old'));
+  assert.ok(merged.some((it) => it.id === 'copy:new'));
+});
+
+test('itemSurvivesRelayKnownSources keeps copy_lead rows missing from the relay catalog', () => {
+  const known = { pangmao: true, binance_copy_trading: true };
+  assert.equal(itemSurvivesRelayKnownSources({ id: 'p1', source: 'pangmao' }, known), true);
+  assert.equal(itemSurvivesRelayKnownSources({ id: 'x1', source: 'unknown_relay' }, known), false);
+  assert.equal(
+    itemSurvivesRelayKnownSources({ id: 'copy:1', source: 'copy_lead_demo' }, known),
+    true,
+  );
+});
+
+test('syncOnce filters relay snapshot items with itemSurvivesRelayKnownSources', () => {
+  const footer = readFileSync(new URL('./priority-footer.js', import.meta.url), 'utf8');
+  assert.match(
+    footer,
+    /state\.items = nextItems\.filter\(function \(item\) \{\s*return itemSurvivesRelayKnownSources\(item, knownSources\);/,
+  );
 });
 
 test('partial autoscript poll does not drop rows for sources that failed to refresh', () => {
