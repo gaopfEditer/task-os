@@ -1,8 +1,705 @@
 {
   "version": 1,
-  "updated_at": "2026-12-03T16:00:01+08:00",
-  "last_slot": "2026-12-03T16:00+08:00",
+  "updated_at": "2026-12-03T20:00:01+08:00",
+  "last_slot": "2026-12-03T20:00+08:00",
   "items": [
+    {
+      "id": "vpn:20:2026-12-03",
+      "category": "vpn",
+      "ts": "2026-12-03T20:00:00+08:00",
+      "title": "VPN Guard · OK · clash",
+      "body": "健康: 正常\n出口归属: clash",
+      "meta": {
+        "ok": true,
+        "owner": "clash"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:96b8626985de61b93d0a",
+      "category": "signal",
+      "ts": "2026-12-03T19:13:10+08:00",
+      "title": "币安带单 · IMPERIAL TRADE · RIVER short",
+      "body": "**开仓**\n📉 RIVERUSDT 做空\n入场：1.0334 USDT\n开单价值：499.95892 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5230099962881911809",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5230099962881911809",
+        "profile": "copy-5230099962881911809",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_square:394873706005744",
+      "category": "signal",
+      "ts": "2026-12-03T19:05:13+08:00",
+      "title": "币安广场 · @yanchibit · BTC long",
+      "body": "12.3 #BTC  日内行情分析，暴跌？这是好事！多单损一半，利润回吐一大半~ 依旧乐观！\nhttps://www.binance.com/zh-CN/square/post/394873706005744",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "yanchibit",
+        "profile": "yanchibit",
+        "source_mode": "binance_square"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:cdafd4209432f7aaba2f",
+      "category": "signal",
+      "ts": "2026-12-03T18:42:13+08:00",
+      "title": "币安带单 · Eth孙满仓 · ETH long",
+      "body": "**开仓**\n📈 ETHUSDT 做多\n入场：1526.98 USDT\n开单价值：2635.5675 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5221328836951983617",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5221328836951983617",
+        "profile": "copy-5221328836951983617",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:af5c1a328c7b4b48fa08",
+      "category": "signal",
+      "ts": "2026-12-03T17:54:24+08:00",
+      "title": "币安带单 · 爽翻天 · ETH long",
+      "body": "**开仓**\n📈 ETHUSDT 做多\n入场：1510.0 USDT\n开单价值：3196.67 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5170016259600335617",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5170016259600335617",
+        "profile": "copy-5170016259600335617",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:b4e38328a6b6a72a7a51",
+      "category": "signal",
+      "ts": "2026-12-03T17:42:05+08:00",
+      "title": "币安带单 · 金木爱交易 · ETH short",
+      "body": "**回合结算** 盈亏 +2.68%\n📉 ETHUSDT 做空\n入场：1554.21 USDT\n开单价值：31084.2 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5305355976370339073",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5305355976370339073",
+        "profile": "copy-5305355976370339073",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:83711743c5f2ab838277",
+      "category": "signal",
+      "ts": "2026-12-03T17:54:41+08:00",
+      "title": "币安带单 · 金木爱交易 · ETH short",
+      "body": "**回合结算** 盈亏 +2.68%\n📉 ETHUSDT 做空\n入场：1512.50069 USDT\n开单价值：105875.05 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5305355976370339073",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5305355976370339073",
+        "profile": "copy-5305355976370339073",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:f106c66aff8e61dd95e2",
+      "category": "signal",
+      "ts": "2026-12-03T17:56:26+08:00",
+      "title": "币安带单 · 金木爱交易 · ETH short",
+      "body": "**开仓**\n📉 ETHUSDT 做空\n入场：1529.27 USDT\n开单价值：91756.2 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5305355976370339073",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5305355976370339073",
+        "profile": "copy-5305355976370339073",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:3ca7bc8fce1ee1703382",
+      "category": "signal",
+      "ts": "2026-12-03T18:15:03+08:00",
+      "title": "币安带单 · 金木爱交易 · ETH short",
+      "body": "**开仓**\n📉 ETHUSDT 做空\n入场：1534.56 USDT\n开单价值：30691.2 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5305355976370339073",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5305355976370339073",
+        "profile": "copy-5305355976370339073",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:44bf6a350cba4e304d44",
+      "category": "signal",
+      "ts": "2026-12-03T18:32:08+08:00",
+      "title": "币安带单 · IMPERIAL TRADE · RIVER short",
+      "body": "**平仓提醒**\n📉 RIVERUSDT 做空\n入场：0.9806437 USDT\n开单价值：464.33479 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5230099962881911809",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5230099962881911809",
+        "profile": "copy-5230099962881911809",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:1e556c8979e6bc3f421b",
+      "category": "signal",
+      "ts": "2026-12-03T18:32:56+08:00",
+      "title": "币安带单 · IMPERIAL TRADE · FIGHT short",
+      "body": "**平仓提醒**\n📉 FIGHTUSDT 做空\n入场：0.0252123 USDT\n开单价值：490.12711 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5230099962881911809",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5230099962881911809",
+        "profile": "copy-5230099962881911809",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:66391488101ddab96069",
+      "category": "signal",
+      "ts": "2026-12-03T17:54:24+08:00",
+      "title": "币安带单 · 爽翻翻 · ETH long",
+      "body": "**开仓**\n📈 ETHUSDT 做多\n入场：1510.0 USDT\n开单价值：810.87 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5261429206216458753",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5261429206216458753",
+        "profile": "copy-5261429206216458753",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:c6ec63e646f96f7b1569",
+      "category": "signal",
+      "ts": "2026-12-03T17:52:07+08:00",
+      "title": "币安带单 · Sky株式会社 · BTC long",
+      "body": "**开仓**\n📈 BTCUSDT 做多\n入场：53000.0 USDT\n开单价值：3498 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/4532994172262753536",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-4532994172262753536",
+        "profile": "copy-4532994172262753536",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:baa42da09f13822e3a53",
+      "category": "signal",
+      "ts": "2026-12-03T17:59:07+08:00",
+      "title": "币安带单 · 阿哲实记 · BTC long",
+      "body": "📈 BTCUSDT 做多\n入场：52823.59361 USDT\n开单价值：4965.4178 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5256864043517141504",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5256864043517141504",
+        "profile": "copy-5256864043517141504",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:82c3c1f02a5462650728",
+      "category": "signal",
+      "ts": "2026-12-03T18:00:49+08:00",
+      "title": "币安带单 · 阿哲实记 · BTC long",
+      "body": "**开仓**\n📈 BTCUSDT 做多\n入场：53119.6 USDT\n开单价值：2284.1428 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5256864043517141504",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5256864043517141504",
+        "profile": "copy-5256864043517141504",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:7050f323e66dea0bee37",
+      "category": "signal",
+      "ts": "2026-12-03T17:52:20+08:00",
+      "title": "币安带单 · 短线的king · ETH long",
+      "body": "**回合结算** 盈亏 +0.94%\n📈 ETHUSDT 做多\n入场：1515.33 USDT\n开单价值：8013.065 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5241753281755337728",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5241753281755337728",
+        "profile": "copy-5241753281755337728",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:61e24df2cd8f2ddf1abe",
+      "category": "signal",
+      "ts": "2026-12-03T17:56:36+08:00",
+      "title": "币安带单 · 短线的king · ETH long",
+      "body": "**回合结算** 盈亏 +0.94%\n📈 ETHUSDT 做多\n入场：1529.58 USDT\n开单价值：3999.8517 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5241753281755337728",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5241753281755337728",
+        "profile": "copy-5241753281755337728",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:b3bee43e7a57186737b2",
+      "category": "signal",
+      "ts": "2026-12-03T17:58:46+08:00",
+      "title": "币安带单 · 短线的king · ETH long",
+      "body": "**平仓提醒**\n📈 ETHUSDT 做多\n入场：1530.9 USDT\n开单价值：4000.2417 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5241753281755337728",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5241753281755337728",
+        "profile": "copy-5241753281755337728",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:f2f58aca18577fc62fb2",
+      "category": "signal",
+      "ts": "2026-12-03T18:09:53+08:00",
+      "title": "币安带单 · 短线的king · ETH long",
+      "body": "**平仓提醒**\n📈 ETHUSDT 做多\n入场：1539.82 USDT\n开单价值：2000.2262 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5241753281755337728",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5241753281755337728",
+        "profile": "copy-5241753281755337728",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:ad6de5e140dcb55c83bb",
+      "category": "signal",
+      "ts": "2026-12-03T18:10:21+08:00",
+      "title": "币安带单 · 短线的king · ETH long",
+      "body": "**平仓提醒**\n📈 ETHUSDT 做多\n入场：1540.85 USDT\n开单价值：1998.4824 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5241753281755337728",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5241753281755337728",
+        "profile": "copy-5241753281755337728",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:list_realtime:2128429318011507134",
+      "category": "signal",
+      "ts": "2026-12-03T18:01:08+08:00",
+      "title": "list_realtime · @CryptoDanta · 0x68749665ff8d2d112fa859aa293f07a622782f38 long",
+      "body": "黄金也突破了\n…. \n\nethereum:0x68749665ff8d2d112fa859aa293f07a622782f38 https://t.co/Hbij8fqHSI\nhttps://x.com/CryptoDanta/status/2128429318011507134",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "cryptodanta",
+        "profile": "cryptodanta",
+        "source_mode": "list_realtime"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:87e475dcd3c6a0776b7a",
+      "category": "signal",
+      "ts": "2026-12-03T17:39:23+08:00",
+      "title": "币安带单 · 爽翻天 · ETH long",
+      "body": "**开仓**\n📈 ETHUSDT 做多\n入场：1540.0 USDT\n开单价值：968.66 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5170016259600335617",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5170016259600335617",
+        "profile": "copy-5170016259600335617",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:6ff511496a66277e5437",
+      "category": "signal",
+      "ts": "2026-12-03T17:39:32+08:00",
+      "title": "币安带单 · 爽翻天 · BTC long",
+      "body": "**开仓**\n📈 BTCUSDT 做多\n入场：54000.0 USDT\n开单价值：1188 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5170016259600335617",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5170016259600335617",
+        "profile": "copy-5170016259600335617",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:bdfda1457d629ab22f65",
+      "category": "signal",
+      "ts": "2026-12-03T17:39:23+08:00",
+      "title": "币安带单 · 爽翻翻 · ETH long",
+      "body": "**开仓**\n📈 ETHUSDT 做多\n入场：1540.0 USDT\n开单价值：246.4 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5261429206216458753",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5261429206216458753",
+        "profile": "copy-5261429206216458753",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:3d05895d13db345148fc",
+      "category": "signal",
+      "ts": "2026-12-03T17:39:32+08:00",
+      "title": "币安带单 · 爽翻翻 · BTC long",
+      "body": "**开仓**\n📈 BTCUSDT 做多\n入场：54000.0 USDT\n开单价值：270 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5261429206216458753",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5261429206216458753",
+        "profile": "copy-5261429206216458753",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:838597d91b3c3a7ebe1a",
+      "category": "signal",
+      "ts": "2026-12-03T17:36:37+08:00",
+      "title": "币安带单 · Sky株式会社 · SOL short",
+      "body": "**平仓提醒**\n📉 SOLUSDT 做空\n入场：66.0 USDT\n开单价值：714.78 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/4532994172262753536",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-4532994172262753536",
+        "profile": "copy-4532994172262753536",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:cb029e7c786c40520cb3",
+      "category": "signal",
+      "ts": "2026-12-03T17:38:10+08:00",
+      "title": "币安带单 · Sky株式会社 · SUI short",
+      "body": "**平仓提醒**\n📉 SUIUSDT 做空\n入场：0.62 USDT\n开单价值：177.754 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/4532994172262753536",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-4532994172262753536",
+        "profile": "copy-4532994172262753536",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:7b70303ab98f411a8b6d",
+      "category": "signal",
+      "ts": "2026-12-03T17:39:32+08:00",
+      "title": "币安带单 · Sky株式会社 · ETH long",
+      "body": "**开仓**\n📈 ETHUSDT 做多\n入场：1530.0 USDT\n开单价值：1955.34 USDT\n📉 HYPEUSDT 做空 入场：60.0 USDT 开单价值：165.6 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/4532994172262753536",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-4532994172262753536",
+        "profile": "copy-4532994172262753536",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:5a6ea6d340942062f77b",
+      "category": "signal",
+      "ts": "2026-12-03T17:39:33+08:00",
+      "title": "币安带单 · Sky株式会社 · BTC short",
+      "body": "**平仓提醒**\n📉 BTCUSDT 做空\n入场：53923.5 USDT\n开单价值：46967.368 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/4532994172262753536",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-4532994172262753536",
+        "profile": "copy-4532994172262753536",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:30c4e488b1b77baa2dcb",
+      "category": "signal",
+      "ts": "2026-12-03T17:39:35+08:00",
+      "title": "币安带单 · Sky株式会社 · BTC short",
+      "body": "**平仓提醒**\n📉 BTCUSDT 做空\n入场：53706.6 USDT\n开单价值：43018.987 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/4532994172262753536",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-4532994172262753536",
+        "profile": "copy-4532994172262753536",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:6cbc25ea34b633ad2114",
+      "category": "signal",
+      "ts": "2026-12-03T17:38:21+08:00",
+      "title": "币安带单 · 短线的king · ETH long",
+      "body": "**开仓**\n📈 ETHUSDT 做多\n入场：1551.0 USDT\n开单价值：4001.58 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5241753281755337728",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5241753281755337728",
+        "profile": "copy-5241753281755337728",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:2df50ca06ae57c049d1b",
+      "category": "signal",
+      "ts": "2026-12-03T17:39:38+08:00",
+      "title": "币安带单 · 短线的king · ETH long",
+      "body": "**回合结算** 盈亏 +1.06%\n📈 ETHUSDT 做多\n入场：1529.50376 USDT\n开单价值：8002.3637 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5241753281755337728",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5241753281755337728",
+        "profile": "copy-5241753281755337728",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:55d4fc5851619d17c8d0",
+      "category": "signal",
+      "ts": "2026-12-03T17:41:00+08:00",
+      "title": "币安带单 · 短线的king · ETH long",
+      "body": "**回合结算** 盈亏 +1.06%\n📈 ETHUSDT 做多\n入场：1545.78 USDT\n开单价值：7996.3199 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5241753281755337728",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5241753281755337728",
+        "profile": "copy-5241753281755337728",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:e85be8bd6d5e01efc964",
+      "category": "signal",
+      "ts": "2026-12-03T17:23:59+08:00",
+      "title": "币安带单 · 爽翻天 · BTC long",
+      "body": "**开仓**\n📈 BTCUSDT 做多\n入场：55500.0 USDT\n开单价值：777 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5170016259600335617",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5170016259600335617",
+        "profile": "copy-5170016259600335617",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:62c82d724147da2f6bd7",
+      "category": "signal",
+      "ts": "2026-12-03T17:31:43+08:00",
+      "title": "币安带单 · 金木爱交易 · ETH short",
+      "body": "**开仓**\n📉 ETHUSDT 做空\n入场：1562.44 USDT\n开单价值：78122 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5305355976370339073",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5305355976370339073",
+        "profile": "copy-5305355976370339073",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:a02e44a85837e668857b",
+      "category": "signal",
+      "ts": "2026-12-03T17:23:59+08:00",
+      "title": "币安带单 · 爽翻翻 · BTC long",
+      "body": "**开仓**\n📈 BTCUSDT 做多\n入场：55500.0 USDT\n开单价值：166.5 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5261429206216458753",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5261429206216458753",
+        "profile": "copy-5261429206216458753",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:9a15c46416b7befd7ac7",
+      "category": "signal",
+      "ts": "2026-12-03T17:21:58+08:00",
+      "title": "币安带单 · Sky株式会社 · BTC short",
+      "body": "**平仓提醒**\n📉 BTCUSDT 做空\n入场：55555.0 USDT\n开单价值：1888.87 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/4532994172262753536",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-4532994172262753536",
+        "profile": "copy-4532994172262753536",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:0d68b62348242d452c63",
+      "category": "signal",
+      "ts": "2026-12-03T17:05:07+08:00",
+      "title": "币安带单 · 阿哲实记 · MARSCOIN long",
+      "body": "📈 MARSCOINUSDT 做多\n入场：0.04291 USDT\n开单价值：99.9803 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5256864043517141504",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5256864043517141504",
+        "profile": "copy-5256864043517141504",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:d37ed4ed1c31c327e91b",
+      "category": "signal",
+      "ts": "2026-12-03T17:05:49+08:00",
+      "title": "币安带单 · 短线的king · ETH long",
+      "body": "**开仓**\n📈 ETHUSDT 做多\n入场：1562.1 USDT\n开单价值：999.744 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5241753281755337728",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5241753281755337728",
+        "profile": "copy-5241753281755337728",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:6f11b43b166ebaf02ca4",
+      "category": "signal",
+      "ts": "2026-12-03T17:04:37+08:00",
+      "title": "币安带单 · Bran Brandon · ETH long",
+      "body": "**平仓提醒**\n📈 ETHUSDT 做多\n入场：1563.65404 USDT\n开单价值：126751.36 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5126298543040831233",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5126298543040831233",
+        "profile": "copy-5126298543040831233",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:894772ad4c5badb2aca4",
+      "category": "signal",
+      "ts": "2026-12-03T17:04:35+08:00",
+      "title": "币安带单 · Sky株式会社 · BTC long",
+      "body": "**开仓**\n📈 BTCUSDT 做多\n入场：55700.0 USDT\n开单价值：1726.7 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/4532994172262753536",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-4532994172262753536",
+        "profile": "copy-4532994172262753536",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:13f8b0d44285fa948700",
+      "category": "signal",
+      "ts": "2026-12-03T17:02:41+08:00",
+      "title": "币安带单 · 阿哲实记 · MEME long",
+      "body": "📈 MEMEUSDT 做多\n入场：0.000478 USDT\n开单价值：199.87427 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5256864043517141504",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5256864043517141504",
+        "profile": "copy-5256864043517141504",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:9f9eae762710b2703e12",
+      "category": "signal",
+      "ts": "2026-12-03T17:04:15+08:00",
+      "title": "币安带单 · 阿哲实记 · ASTER long",
+      "body": "📈 ASTERUSDT 做多\n入场：0.4089 USDT\n开单价值：99.7716 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5256864043517141504",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5256864043517141504",
+        "profile": "copy-5256864043517141504",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:9c65fbc9488d712a52f8",
+      "category": "signal",
+      "ts": "2026-12-03T17:04:43+08:00",
+      "title": "币安带单 · 短线的king · ETH long",
+      "body": "**开仓**\n📈 ETHUSDT 做多\n入场：1564.77 USDT\n开单价值：999.88803 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5241753281755337728",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5241753281755337728",
+        "profile": "copy-5241753281755337728",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:a3ef5ad33f0ecd496623",
+      "category": "signal",
+      "ts": "2026-12-03T16:49:48+08:00",
+      "title": "币安带单 · 爽翻天 · ETH long",
+      "body": "**开仓**\n📈 ETHUSDT 做多\n入场：1574.04 USDT\n开单价值：310.08588 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5170016259600335617",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5170016259600335617",
+        "profile": "copy-5170016259600335617",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:37dc77133bd71c4f829c",
+      "category": "signal",
+      "ts": "2026-12-03T16:49:48+08:00",
+      "title": "币安带单 · 爽翻翻 · ETH long",
+      "body": "**开仓**\n📈 ETHUSDT 做多\n入场：1574.04 USDT\n开单价值：78.702 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5261429206216458753",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5261429206216458753",
+        "profile": "copy-5261429206216458753",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:list_realtime:2128411013460762688",
+      "category": "signal",
+      "ts": "2026-12-03T16:48:24+08:00",
+      "title": "list_realtime · @CryptoDanta · ANT short",
+      "body": "问了一圈\n都在做空 $ANT \n\n那没什么好说的了\n助力一下 https://t.co/hwkAFYK767\nhttps://x.com/CryptoDanta/status/2128411013460762688",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "cryptodanta",
+        "profile": "cryptodanta",
+        "source_mode": "list_realtime"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:c19025485a108dc07f6e",
+      "category": "signal",
+      "ts": "2026-12-03T16:30:47+08:00",
+      "title": "币安带单 · 金木爱交易 · ETH short",
+      "body": "**平仓提醒**\n📉 ETHUSDT 做空\n入场：1576.19 USDT\n开单价值：110333.3 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5305355976370339073",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5305355976370339073",
+        "profile": "copy-5305355976370339073",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:6216228ad16759973a19",
+      "category": "signal",
+      "ts": "2026-12-03T16:32:43+08:00",
+      "title": "币安带单 · Sky株式会社 · ETH short",
+      "body": "**平仓提醒**\n📉 ETHUSDT 做空\n入场：1570.0 USDT\n开单价值：1884 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/4532994172262753536",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-4532994172262753536",
+        "profile": "copy-4532994172262753536",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:22a504b45a0b1dbe552c",
+      "category": "signal",
+      "ts": "2026-12-03T16:04:22+08:00",
+      "title": "币安带单 · IMPERIAL TRADE · RIVER short",
+      "body": "**开仓**\n📉 RIVERUSDT 做空\n入场：1.0558 USDT\n开单价值：499.9213 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5230099962881911809",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5230099962881911809",
+        "profile": "copy-5230099962881911809",
+        "source_mode": "binance_copy_trading"
+      }
+    },
     {
       "id": "pub:run_end:?:body:39a18c14527f:2026-12-03T14:59:18+08:00",
       "category": "publish",
@@ -6101,706 +6798,6 @@
       "ts": "2026-12-01T23:19:40+08:00",
       "title": "币安带单 · 熬鹰资本 · PEPE long",
       "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.0035231 USDT\n开单价值：10.498838 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:dd6909abec69f27420be",
-      "category": "signal",
-      "ts": "2026-12-01T22:56:11+08:00",
-      "title": "币安带单 · 爽翻天 · SOXL short",
-      "body": "**开仓**\n📉 SOXLUSDT 做空\n入场：43.83 USDT\n开单价值：1521.7776 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5170016259600335617",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5170016259600335617",
-        "profile": "copy-5170016259600335617",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:0bbf7bc461111160ed37",
-      "category": "signal",
-      "ts": "2026-12-01T23:04:40+08:00",
-      "title": "币安带单 · 短线的king · SOXL long",
-      "body": "**开仓**\n📈 SOXLUSDT 做多\n入场：42.53 USDT\n开单价值：499.7275 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5241753281755337728",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5241753281755337728",
-        "profile": "copy-5241753281755337728",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:87b55ef4c33f2ff42072",
-      "category": "signal",
-      "ts": "2026-12-01T22:56:11+08:00",
-      "title": "币安带单 · 爽翻翻 · SOXL short",
-      "body": "**开仓**\n📉 SOXLUSDT 做空\n入场：43.83 USDT\n开单价值：386.5806 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5261429206216458753",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5261429206216458753",
-        "profile": "copy-5261429206216458753",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:97bd36784d75d1d15518",
-      "category": "signal",
-      "ts": "2026-12-01T22:55:42+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.0035883 USDT\n开单价值：273.02657 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:4342e71a6af6f8214c56",
-      "category": "signal",
-      "ts": "2026-12-01T22:56:04+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.0035933 USDT\n开单价值：17.107701 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:b7e5566cc8e29736e4c3",
-      "category": "signal",
-      "ts": "2026-12-01T22:56:11+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.0035947 USDT\n开单价值：18.415648 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:a8d35bf5128a8a7210ed",
-      "category": "signal",
-      "ts": "2026-12-01T22:56:12+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.0035959 USDT\n开单价值：13.330001 USDT\n📈 PEPEUSDT 做多 入场：0.0035962 USDT 开单价值：11.554591 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:5d6bb102485f7ee63f59",
-      "category": "signal",
-      "ts": "2026-12-01T22:56:28+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.0035972 USDT\n开单价值：10.507421 USDT\n📈 PEPEUSDT 做多 入场：0.0035962 USDT 开单价值：16.488577 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:ea1bf7d20b3859a02895",
-      "category": "signal",
-      "ts": "2026-12-01T22:56:29+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.0035975 USDT\n开单价值：9.4506325 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:a557bd76e40b59badb8e",
-      "category": "signal",
-      "ts": "2026-12-01T22:56:34+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.0035983 USDT\n开单价值：16.440633 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:7a049a2ba7923aa4332f",
-      "category": "signal",
-      "ts": "2026-12-01T22:56:41+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.0035979 USDT\n开单价值：16.723039 USDT\n📈 PEPEUSDT 做多 入场：0.003597 USDT 开单价值：16.661304 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:6636ad67283f68f8c2ad",
-      "category": "signal",
-      "ts": "2026-12-01T22:57:07+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.0035905 USDT\n开单价值：204.63337 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:ab6a18e4b50814b4cc55",
-      "category": "signal",
-      "ts": "2026-12-01T22:57:37+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.0035896 USDT\n开单价值：343.45293 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:3169d30c5d8f7621cc36",
-      "category": "signal",
-      "ts": "2026-12-01T22:58:37+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.003596 USDT\n开单价值：261.82476 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:1427958fef3e6f176e77",
-      "category": "signal",
-      "ts": "2026-12-01T22:59:22+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.0035885 USDT\n开单价值：202.14738 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:5c6500d8c45bce06b122",
-      "category": "signal",
-      "ts": "2026-12-01T23:00:02+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.003588 USDT\n开单价值：349.13752 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:a7ab9980e11327f0fec8",
-      "category": "signal",
-      "ts": "2026-12-01T23:01:02+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.0035739 USDT\n开单价值：162.01203 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:aef86985af3115e11cc3",
-      "category": "signal",
-      "ts": "2026-12-01T23:01:32+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.0035698 USDT\n开单价值：303.87209 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:94c2958e17d95d34754e",
-      "category": "signal",
-      "ts": "2026-12-01T23:02:27+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.0035682 USDT\n开单价值：458.49586 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:df601a52bef9cef6f69a",
-      "category": "signal",
-      "ts": "2026-12-01T23:02:48+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.0035675 USDT\n开单价值：14.723072 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:f282d19d685fb8e555d9",
-      "category": "signal",
-      "ts": "2026-12-01T23:02:59+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.0035678 USDT\n开单价值：17.863975 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:e910e3762a4c7b8b5120",
-      "category": "signal",
-      "ts": "2026-12-01T23:03:21+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.0035699 USDT\n开单价值：12.823081 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:98582c78c61990277880",
-      "category": "signal",
-      "ts": "2026-12-01T23:03:43+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.003572 USDT\n开单价值：10.837448 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:2d848f90f8ef1433e319",
-      "category": "signal",
-      "ts": "2026-12-01T23:03:57+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.0035667 USDT\n开单价值：255.35789 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:3c4eebeded65770cb81a",
-      "category": "signal",
-      "ts": "2026-12-01T23:04:32+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.0035687 USDT\n开单价值：14.770849 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:7d26faacf2d72795ce8a",
-      "category": "signal",
-      "ts": "2026-12-01T23:04:52+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.0035658 USDT\n开单价值：370.30476 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:be312e0f2713119f2773",
-      "category": "signal",
-      "ts": "2026-12-01T22:52:20+08:00",
-      "title": "币安带单 · 爽翻天 · SOXL short",
-      "body": "**开仓**\n📉 SOXLUSDT 做空\n入场：43.27 USDT\n开单价值：196.0131 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5170016259600335617",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5170016259600335617",
-        "profile": "copy-5170016259600335617",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:e05350e5f4cf9305f90c",
-      "category": "signal",
-      "ts": "2026-12-01T22:53:16+08:00",
-      "title": "币安带单 · 爽翻天 · SOXL short",
-      "body": "**开仓**\n📉 SOXLUSDT 做空\n入场：43.18 USDT\n开单价值：575.1576 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5170016259600335617",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5170016259600335617",
-        "profile": "copy-5170016259600335617",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:50b0ff767c3fbea98890",
-      "category": "signal",
-      "ts": "2026-12-01T22:53:23+08:00",
-      "title": "币安带单 · 爽翻天 · SOXL short",
-      "body": "**开仓**\n📉 SOXLUSDT 做空\n入场：42.98 USDT\n开单价值：1676.22 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5170016259600335617",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5170016259600335617",
-        "profile": "copy-5170016259600335617",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:379fac4f64750f3a0a28",
-      "category": "signal",
-      "ts": "2026-12-01T22:50:54+08:00",
-      "title": "币安带单 · 短线的king · SOXL long",
-      "body": "**平仓提醒**\n📈 SOXLUSDT 做多\n入场：43.52 USDT\n开单价值：1537.5616 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5241753281755337728",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5241753281755337728",
-        "profile": "copy-5241753281755337728",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:eab267d0d45a466fa565",
-      "category": "signal",
-      "ts": "2026-12-01T22:52:20+08:00",
-      "title": "币安带单 · 爽翻翻 · SOXL short",
-      "body": "**开仓**\n📉 SOXLUSDT 做空\n入场：43.27 USDT\n开单价值：49.7605 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5261429206216458753",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5261429206216458753",
-        "profile": "copy-5261429206216458753",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:3884214d5546428a0ff6",
-      "category": "signal",
-      "ts": "2026-12-01T22:53:17+08:00",
-      "title": "币安带单 · 爽翻翻 · SOXL short",
-      "body": "**开仓**\n📉 SOXLUSDT 做空\n入场：43.18 USDT\n开单价值：145.9484 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5261429206216458753",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5261429206216458753",
-        "profile": "copy-5261429206216458753",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:879dfd58db3053dc3677",
-      "category": "signal",
-      "ts": "2026-12-01T22:53:24+08:00",
-      "title": "币安带单 · 爽翻翻 · SOXL short",
-      "body": "**开仓**\n📉 SOXLUSDT 做空\n入场：42.98 USDT\n开单价值：425.9318 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5261429206216458753",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5261429206216458753",
-        "profile": "copy-5261429206216458753",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:306080b13b961905b7cd",
-      "category": "signal",
-      "ts": "2026-12-01T22:48:31+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.0035846 USDT\n开单价值：14.764967 USDT\n📈 PEPEUSDT 做多 入场：0.0035833 USDT 开单价值：17.991749 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:9bd06b7b1e81960819ae",
-      "category": "signal",
-      "ts": "2026-12-01T22:48:35+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.0035835 USDT\n开单价值：18.311685 USDT\n📈 PEPEUSDT 做多 入场：0.0035833 USDT 开单价值：10.495486 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:dc9be208f98aeacb212d",
-      "category": "signal",
-      "ts": "2026-12-01T22:48:37+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.003586 USDT\n开单价值：13.623214 USDT\n📈 PEPEUSDT 做多 入场：0.0035856 USDT 开单价值：13.252378 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:1867a69a396756824dfd",
-      "category": "signal",
-      "ts": "2026-12-01T22:48:42+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.0035889 USDT\n开单价值：9.9986754 USDT\n📈 PEPEUSDT 做多 入场：0.003588 USDT 开单价值：12.12744 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:186bf35e206bedf8177c",
-      "category": "signal",
-      "ts": "2026-12-01T22:48:49+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.0035971 USDT\n开单价值：13.701354 USDT\n📈 PEPEUSDT 做多 入场：0.0035965 USDT 开单价值：16.993462 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:4ab3ab6e4be2f1e10543",
-      "category": "signal",
-      "ts": "2026-12-01T22:48:54+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.0035981 USDT\n开单价值：10.394911 USDT\n📈 PEPEUSDT 做多 入场：0.003598 USDT 开单价值：18.630444 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:ed38838ead355fc04b41",
-      "category": "signal",
-      "ts": "2026-12-01T22:48:57+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.0035988 USDT\n开单价值：14.085703 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:98ad659b61169b424479",
-      "category": "signal",
-      "ts": "2026-12-01T22:48:58+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.0035996 USDT\n开单价值：11.209154 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:28afd73d35dad7d8cd60",
-      "category": "signal",
-      "ts": "2026-12-01T22:49:02+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.0035942 USDT\n开单价值：15.915118 USDT\n📈 PEPEUSDT 做多 入场：0.0035924 USDT 开单价值：17.311776 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:ad2d33e724c601a3dc01",
-      "category": "signal",
-      "ts": "2026-12-01T22:49:18+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.0035911 USDT\n开单价值：10.802029 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:33c1d6e01ba59878eeea",
-      "category": "signal",
-      "ts": "2026-12-01T22:49:24+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.0035944 USDT\n开单价值：14.650774 USDT\n📈 PEPEUSDT 做多 入场：0.0035943 USDT 开单价值：14.492218 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:3cf059034894d8479451",
-      "category": "signal",
-      "ts": "2026-12-01T22:49:28+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.0035961 USDT\n开单价值：15.405692 USDT\n📈 PEPEUSDT 做多 入场：0.0035948 USDT 开单价值：18.035112 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:2cc15f48c42e6750edbb",
-      "category": "signal",
-      "ts": "2026-12-01T22:49:32+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.0035976 USDT\n开单价值：6.7059264 USDT\n📈 PEPEUSDT 做多 入场：0.0035973 USDT 开单价值：16.367715 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:416f16983166895f8c31",
-      "category": "signal",
-      "ts": "2026-12-01T22:49:39+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.0035942 USDT\n开单价值：10.056572 USDT\n📈 PEPEUSDT 做多 入场：0.0035941 USDT 开单价值：16.162668 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:dc053db5a316d9edc1f8",
-      "category": "signal",
-      "ts": "2026-12-01T22:49:46+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.0035997 USDT\n开单价值：15.201533 USDT\n📈 PEPEUSDT 做多 入场：0.0035996 USDT 开单价值：10.428041 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:39b7df33170d67ccbad7",
-      "category": "signal",
-      "ts": "2026-12-01T22:49:47+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.0036002 USDT\n开单价值：8.4172676 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5075281354358777856",
-        "profile": "copy-5075281354358777856",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:68a41562a2820fb0f3fc",
-      "category": "signal",
-      "ts": "2026-12-01T22:49:51+08:00",
-      "title": "币安带单 · 熬鹰资本 · PEPE long",
-      "body": "**平仓提醒**\n📈 PEPEUSDT 做多\n入场：0.003602 USDT\n开单价值：14.753792 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5075281354358777856",
       "meta": {
         "important": false,
         "trade": true,
