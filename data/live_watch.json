@@ -1,8 +1,88 @@
 {
   "version": 1,
-  "updated_at": "2026-12-07T00:00:05+08:00",
-  "last_slot": "2026-12-07T00:00+08:00",
+  "updated_at": "2026-12-07T08:00:02+08:00",
+  "last_slot": "2026-12-07T08:00+08:00",
   "items": [
+    {
+      "id": "meta:publish:gap:1796601600",
+      "category": "publish",
+      "ts": "2026-12-07T08:00:00+08:00",
+      "title": "发布日志提示",
+      "body": "当日发布日志不存在: /Users/maotouying/frontend/code/1.operations/python-ai-operate/output/publish_logs/publish_2026-12-07.log",
+      "meta": {
+        "level": "info"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:2da21141f9b9cea2b013",
+      "category": "signal",
+      "ts": "2026-12-07T07:08:29+08:00",
+      "title": "币安带单 · 鎏渊 · CL long",
+      "body": "**开仓**\n📈 CLUSDT 做多\n入场：83.00 USDT\n开单价值：83000.00 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5108371059752839168",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5108371059752839168",
+        "profile": "copy-5108371059752839168",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:list_realtime:2129655650661937246",
+      "category": "signal",
+      "ts": "2026-12-07T03:14:08+08:00",
+      "title": "list_realtime · @CryptoDanta · 0x9dc44ae5be187eca9e2a67e33f27a4c91cea1223 long",
+      "body": "十一点就关注了\n可惜这种推土机走势没敢上车。\n\n2x杠杆5w刀都够爽吃的了。\n可惜 \n\n下次碰到这种推土机\n怕高都是苦命人。\n\nethereum:0x9dc44ae5be187eca9e2a67e33f27a4c91cea1223 http…\n十一点就关注了 可惜这种推土机走势没敢上车。  2x杠杆5w刀都够爽吃的了。 可惜   下次碰到这种推土机 怕高都是苦命人。  ethereum:0x9dc44ae5be187eca9e2a67e33f27a4c91cea1223 https://t.co/Fl2UXfQ18Y\nhttps://x.com/CryptoDanta/status/2129655650661937246",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "cryptodanta",
+        "profile": "cryptodanta",
+        "source_mode": "list_realtime"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:0921cd6cc2796689d973",
+      "category": "signal",
+      "ts": "2026-12-07T00:24:54+08:00",
+      "title": "币安带单 · 金木爱交易 · ETH short",
+      "body": "**开仓**\n📉 ETHUSDT 做空\n入场：市价\n开单价值：43715.40 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5305355976370339073",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5305355976370339073",
+        "profile": "copy-5305355976370339073",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:75a082fa70346359f278",
+      "category": "signal",
+      "ts": "2026-12-07T00:01:52+08:00",
+      "title": "币安带单 · Eth孙满仓 · SKHYNIX long",
+      "body": "**开仓**\n📈 SKHYNIXUSDT 做多\n入场：987.52 USDT\n开单价值：4740.12 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5221328836951983617",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5221328836951983617",
+        "profile": "copy-5221328836951983617",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:735eb969adc357def1a5",
+      "category": "signal",
+      "ts": "2026-12-06T23:57:40+08:00",
+      "title": "币安带单 · Eth孙满仓 · ETH long",
+      "body": "**平仓提醒**\n📈 ETHUSDT 做多\n入场：市价\n开单价值：5034.33 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5221328836951983617",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5221328836951983617",
+        "profile": "copy-5221328836951983617",
+        "source_mode": "binance_copy_trading"
+      }
+    },
     {
       "id": "bitget:card:3478:skipped",
       "category": "bitget",
@@ -6862,90 +6942,6 @@
       "body": "当日发布日志不存在: /Users/maotouying/frontend/code/1.operations/python-ai-operate/output/publish_logs/publish_2026-12-05.log；发布日志有 1 行无法解析 JSON: publish_2026-12-04.log:34",
       "meta": {
         "level": "info"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:8951cc81cb844d309aa5",
-      "category": "signal",
-      "ts": "2026-12-05T15:21:14+08:00",
-      "title": "币安带单 · IMPERIAL TRADE · CKB short",
-      "body": "**开仓**\n📉 CKBUSDT 做空\n入场：0.0010967 USDT\n开单价值：619.9996044 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5230099962881911809",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5230099962881911809",
-        "profile": "copy-5230099962881911809",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:11141ccd92373f5ce1e1",
-      "category": "signal",
-      "ts": "2026-12-05T15:35:46+08:00",
-      "title": "币安带单 · IMPERIAL TRADE · MEME short",
-      "body": "**开仓**\n📉 MEMEUSDT 做空\n入场：0.0003680 USDT\n开单价值：499.9997600 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5230099962881911809",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5230099962881911809",
-        "profile": "copy-5230099962881911809",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:37e78ce7a6f06b29291a",
-      "category": "signal",
-      "ts": "2026-12-05T15:13:14+08:00",
-      "title": "币安带单 · Eth孙满仓 · SKHYNIX long",
-      "body": "**开仓**\n📈 SKHYNIXUSDT 做多\n入场：964.40 USDT\n开单价值：3886.54 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5221328836951983617",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5221328836951983617",
-        "profile": "copy-5221328836951983617",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:217d4f75adfc89055e4f",
-      "category": "signal",
-      "ts": "2026-12-05T14:50:52+08:00",
-      "title": "币安带单 · Alpha猎手2026 · EVAA short",
-      "body": "**平仓提醒**\n📉 EVAAUSDT 做空\n入场：0.6688 USDT\n开单价值：155.5553 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5152672783936404993",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5152672783936404993",
-        "profile": "copy-5152672783936404993",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:ad1d73c95163ebbbfa46",
-      "category": "signal",
-      "ts": "2026-12-05T14:50:45+08:00",
-      "title": "币安带单 · Alpha猎手2026 · EVAA short",
-      "body": "**平仓提醒**\n📉 EVAAUSDT 做空\n入场：0.6673 USDT\n开单价值：310.3721 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5152672783936404993",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5152672783936404993",
-        "profile": "copy-5152672783936404993",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:8eb0cbead0fe362f0182",
-      "category": "signal",
-      "ts": "2026-12-05T14:50:49+08:00",
-      "title": "币安带单 · Alpha猎手2026 · EVAA short",
-      "body": "**平仓提醒**\n📉 EVAAUSDT 做空\n入场：0.6690 USDT\n开单价值：155.6137 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5152672783936404993",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5152672783936404993",
-        "profile": "copy-5152672783936404993",
-        "source_mode": "binance_copy_trading"
       }
     }
   ]
