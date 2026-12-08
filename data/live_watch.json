@@ -1,8 +1,225 @@
 {
   "version": 1,
-  "updated_at": "2026-12-08T00:00:07+08:00",
-  "last_slot": "2026-12-08T00:00+08:00",
+  "updated_at": "2026-12-08T08:00:05+08:00",
+  "last_slot": "2026-12-08T08:00+08:00",
   "items": [
+    {
+      "id": "bitget:card:3507:skipped",
+      "category": "bitget",
+      "ts": "2026-12-07T20:11:29+00:00",
+      "title": "自动下单 · PNUTUSDT · skipped",
+      "body": "{\"holdSide\": null, \"orderType\": null, \"size\": null, \"stopLossPrice\": null, \"error\": null, \"reason\": \"price_crossed_above_range\"}",
+      "meta": {
+        "card_id": 3507,
+        "source": "collector_api"
+      }
+    },
+    {
+      "id": "meta:publish:gap:1796688000",
+      "category": "publish",
+      "ts": "2026-12-08T08:00:00+08:00",
+      "title": "发布日志提示",
+      "body": "当日发布日志不存在: /Users/maotouying/frontend/code/1.operations/python-ai-operate/output/publish_logs/publish_2026-12-08.log",
+      "meta": {
+        "level": "info"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:5257674af89b316a1ae1",
+      "category": "signal",
+      "ts": "2026-12-08T03:57:41+08:00",
+      "title": "币安带单 · Sky株式会社 · CL long",
+      "body": "**开仓**\n📈 CLUSDT 做多\n入场：81.20 USDT\n开单价值：1023.12 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/4532994172262753536",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-4532994172262753536",
+        "profile": "copy-4532994172262753536",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:5734442b9896f0bef72a",
+      "category": "signal",
+      "ts": "2026-12-08T01:47:43+08:00",
+      "title": "币安带单 · 爽翻天 · HYPE long",
+      "body": "**开仓**\n📈 HYPEUSDT 做多\n入场：58.528 USDT\n开单价值：599.327 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5170016259600335617",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5170016259600335617",
+        "profile": "copy-5170016259600335617",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:1c4c338192b06a6f7e18",
+      "category": "signal",
+      "ts": "2026-12-08T01:47:43+08:00",
+      "title": "币安带单 · 爽翻翻 · HYPE long",
+      "body": "**开仓**\n📈 HYPEUSDT 做多\n入场：58.528 USDT\n开单价值：152.173 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5261429206216458753",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5261429206216458753",
+        "profile": "copy-5261429206216458753",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:dd864fbe9496e6944199",
+      "category": "signal",
+      "ts": "2026-12-08T01:39:36+08:00",
+      "title": "币安带单 · Sky株式会社 · CL long",
+      "body": "**开仓**\n📈 CLUSDT 做多\n入场：81.80 USDT\n开单价值：1393.05 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/4532994172262753536",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-4532994172262753536",
+        "profile": "copy-4532994172262753536",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:7967029aed62ad8d7887",
+      "category": "signal",
+      "ts": "2026-12-08T01:01:26+08:00",
+      "title": "币安带单 · Sky株式会社 · HYPE short",
+      "body": "**平仓提醒**\n📉 HYPEUSDT 做空\n入场：58.000 USDT\n开单价值：125.860 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/4532994172262753536",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-4532994172262753536",
+        "profile": "copy-4532994172262753536",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:list_realtime:2129986666249286073",
+      "category": "signal",
+      "ts": "2026-12-08T01:09:29+08:00",
+      "title": "list_realtime · @CryptoDanta · 0xf091867ec603a6628ed83d274e835539d82e9cc8 long",
+      "body": "15分钟 ＋10%\n山寨的魅力。\n\n找对机会放手去干\n注意保护\n\n让利润去飞着\n后续不再追踪\n持仓祝您发财\n ethereum:0xf091867ec603a6628ed83d274e835539d82e9cc8 https://t.co/…\n15分钟 ＋10% 山寨的魅力。  找对机会放手去干 注意保护  让利润去飞着 后续不再追踪 持仓祝您发财  ethereum:0xf091867ec603a6628ed83d274e835539d82e9cc8 https://t.co/X01dSXTxV3\nhttps://x.com/CryptoDanta/status/2129986666249286073",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "cryptodanta",
+        "profile": "cryptodanta",
+        "source_mode": "list_realtime"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:6122e932dbbc3b8f8fb1",
+      "category": "signal",
+      "ts": "2026-12-08T00:29:53+08:00",
+      "title": "币安带单 · 爽翻翻 · BTC long",
+      "body": "**平仓提醒**\n📈 BTCUSDT 做多\n入场：市价\n开单价值：1326.9 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5261429206216458753",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5261429206216458753",
+        "profile": "copy-5261429206216458753",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:54957bc22a4337e7b42e",
+      "category": "signal",
+      "ts": "2026-12-08T00:29:53+08:00",
+      "title": "币安带单 · 爽翻天 · BTC long",
+      "body": "**平仓提醒**\n📈 BTCUSDT 做多\n入场：市价\n开单价值：5260.2 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5170016259600335617",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5170016259600335617",
+        "profile": "copy-5170016259600335617",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:a7ae339a20738f5f27b7",
+      "category": "signal",
+      "ts": "2026-12-08T00:18:50+08:00",
+      "title": "币安带单 · Sky株式会社 · CL long",
+      "body": "**开仓**\n📈 CLUSDT 做多\n入场：82.60 USDT\n开单价值：940.81 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/4532994172262753536",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-4532994172262753536",
+        "profile": "copy-4532994172262753536",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:55b6bacbc52dd95910ba",
+      "category": "signal",
+      "ts": "2026-12-08T00:22:31+08:00",
+      "title": "币安带单 · Sky株式会社 · INTC short",
+      "body": "**平仓提醒**\n📉 INTCUSDT 做空\n入场：55.00 USDT\n开单价值：169.40 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/4532994172262753536",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-4532994172262753536",
+        "profile": "copy-4532994172262753536",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:9e382b2a42cc06ea3dee",
+      "category": "signal",
+      "ts": "2026-12-08T00:26:39+08:00",
+      "title": "币安带单 · Sky株式会社 · CL long",
+      "body": "**开仓**\n📈 CLUSDT 做多\n入场：82.40 USDT\n开单价值：865.20 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/4532994172262753536",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-4532994172262753536",
+        "profile": "copy-4532994172262753536",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:502f23939b90c50af708",
+      "category": "signal",
+      "ts": "2026-12-08T00:00:01+08:00",
+      "title": "币安带单 · Sky株式会社 · SNDK short",
+      "body": "**平仓提醒**\n📉 SNDKUSDT 做空\n入场：91.00 USDT\n开单价值：303.94 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/4532994172262753536",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-4532994172262753536",
+        "profile": "copy-4532994172262753536",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:ddf543203ad62b42db6f",
+      "category": "signal",
+      "ts": "2026-12-08T00:03:10+08:00",
+      "title": "币安带单 · Sky株式会社 · SKHYNIX short",
+      "body": "**平仓提醒**\n📉 SKHYNIXUSDT 做空\n入场：910.00 USDT\n开单价值：782.60 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/4532994172262753536",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-4532994172262753536",
+        "profile": "copy-4532994172262753536",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:list_realtime:2129971793142411516",
+      "category": "signal",
+      "ts": "2026-12-08T00:10:23+08:00",
+      "title": "list_realtime · @CryptoDanta · CKB,ZEAT,HANA short",
+      "body": "晚间行情解读\n今日交易分析\n\n行情整体如预期\n大饼二波如期上涨\n\n夜盘做空美股\n成功抓到！\n后续布局如何进行。\n\n山寨\n#CKB 拿下20%\n#zeat 吃下50%\n\n如何去抓山寨爆点\n公式化打法要牢记\noi与cvd如何进行配合？\n\n视频以…\n晚间行情解读 今日交易分析  行情整体如预期 大饼二波如期上涨  夜盘做空美股 成功抓到！ 后续布局如何进行。  山寨 #CKB 拿下20% #zeat 吃下50%  如何去抓山寨爆点 公式化打法要牢记 oi与cvd如何进行配合？  视频以述 晚间机会关注 #HANA  如有帮助记得三连支持😗😗 https://t.co/sJGWj1IWsH\nhttps://x.com/CryptoDanta/status/2129971793142411516",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "cryptodanta",
+        "profile": "cryptodanta",
+        "source_mode": "list_realtime"
+      }
+    },
     {
       "id": "bitget:card:3502:skipped",
       "category": "bitget",
@@ -6729,230 +6946,6 @@
       "ts": "2026-11-09T03:33:14+08:00",
       "title": "币安带单 · Alpha猎手2026 · JCT long",
       "body": "**回合结算** 盈亏 +31.83%\n📈 JCTUSDT 做多\n入场：0.0127713 USDT\n开单价值：187.08677 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5152672783936404993",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5152672783936404993",
-        "profile": "copy-5152672783936404993",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:5ae9978ccf45b615593f",
-      "category": "signal",
-      "ts": "2026-11-09T03:33:31+08:00",
-      "title": "币安带单 · Alpha猎手2026 · JCT long",
-      "body": "**回合结算** 盈亏 +29.24%\n📈 JCTUSDT 做多\n入场：0.0128159 USDT\n开单价值：238.70895 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5152672783936404993",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5152672783936404993",
-        "profile": "copy-5152672783936404993",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:b98d9bacb3570b3bc1b2",
-      "category": "signal",
-      "ts": "2026-11-09T03:35:00+08:00",
-      "title": "币安带单 · Alpha猎手2026 · JCT long",
-      "body": "**回合结算** 盈亏 +38.51%\n📈 JCTUSDT 做多\n入场：0.0130447 USDT\n开单价值：258.96338 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5152672783936404993",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5152672783936404993",
-        "profile": "copy-5152672783936404993",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:881adfc9c42fc9902970",
-      "category": "signal",
-      "ts": "2026-11-09T05:58:06+08:00",
-      "title": "币安带单 · Alpha猎手2026 · JCT long",
-      "body": "**回合结算** 盈亏 +57.89%\n📈 JCTUSDT 做多\n入场：0.0150989 USDT\n开单价值：224.80752 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5152672783936404993",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5152672783936404993",
-        "profile": "copy-5152672783936404993",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:ecd6f0de2346d81de059",
-      "category": "signal",
-      "ts": "2026-11-09T05:58:16+08:00",
-      "title": "币安带单 · Alpha猎手2026 · JCT long",
-      "body": "**回合结算** 盈亏 +56.15%\n📈 JCTUSDT 做多\n入场：0.015076 USDT\n开单价值：181.81656 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5152672783936404993",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5152672783936404993",
-        "profile": "copy-5152672783936404993",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:ced7b301e674f251c429",
-      "category": "signal",
-      "ts": "2026-11-09T06:00:35+08:00",
-      "title": "币安带单 · Alpha猎手2026 · JCT long",
-      "body": "**回合结算** 盈亏 -49.93%\n📈 JCTUSDT 做多\n入场：0.0150046 USDT\n开单价值：141.8835 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5152672783936404993",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5152672783936404993",
-        "profile": "copy-5152672783936404993",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:c6ea2c592ae073d54154",
-      "category": "signal",
-      "ts": "2026-11-09T06:03:54+08:00",
-      "title": "币安带单 · Alpha猎手2026 · JCT long",
-      "body": "**回合结算** 盈亏 -327.55%\n📈 JCTUSDT 做多\n入场：0.0152373 USDT\n开单价值：176.38698 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5152672783936404993",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5152672783936404993",
-        "profile": "copy-5152672783936404993",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:1eecd63958d83debd06d",
-      "category": "signal",
-      "ts": "2026-11-09T06:05:51+08:00",
-      "title": "币安带单 · Alpha猎手2026 · JCT long",
-      "body": "**回合结算** 盈亏 -320.51%\n📈 JCTUSDT 做多\n入场：0.014844 USDT\n开单价值：171.84899 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5152672783936404993",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5152672783936404993",
-        "profile": "copy-5152672783936404993",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:53d094edb86d61fd2feb",
-      "category": "signal",
-      "ts": "2026-11-09T09:42:27+08:00",
-      "title": "币安带单 · Alpha猎手2026 · JCT long",
-      "body": "**回合结算** 盈亏 -5.39%\n📈 JCTUSDT 做多\n入场：0.010943 USDT\n开单价值：499.99661 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5152672783936404993",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5152672783936404993",
-        "profile": "copy-5152672783936404993",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:aaed251a19e60c27c36c",
-      "category": "signal",
-      "ts": "2026-11-09T09:45:30+08:00",
-      "title": "币安带单 · Alpha猎手2026 · JCT long",
-      "body": "**回合结算** 盈亏 -5.39%\n📈 JCTUSDT 做多\n入场：0.0103535 USDT\n开单价值：473.06177 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5152672783936404993",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5152672783936404993",
-        "profile": "copy-5152672783936404993",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:2d5a591a0d7f526f6c27",
-      "category": "signal",
-      "ts": "2026-11-10T09:35:27+08:00",
-      "title": "币安带单 · Alpha猎手2026 · JCT short",
-      "body": "**回合结算** 盈亏 +69.77%\n📉 JCTUSDT 做空\n入场：0.009705 USDT\n开单价值：199.99094 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5152672783936404993",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5152672783936404993",
-        "profile": "copy-5152672783936404993",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:17cb1989145073471e0e",
-      "category": "signal",
-      "ts": "2026-11-10T09:40:48+08:00",
-      "title": "币安带单 · Alpha猎手2026 · JCT short",
-      "body": "**回合结算** 盈亏 +1.38%\n📉 JCTUSDT 做空\n入场：0.009332 USDT\n开单价值：199.99409 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5152672783936404993",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5152672783936404993",
-        "profile": "copy-5152672783936404993",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:4d55029bf1eb43ae928b",
-      "category": "signal",
-      "ts": "2026-11-10T10:22:57+08:00",
-      "title": "币安带单 · Alpha猎手2026 · JCT short",
-      "body": "**回合结算** 盈亏 +1.38%\n📉 JCTUSDT 做空\n入场：0.0092028 USDT\n开单价值：386.86731 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5152672783936404993",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5152672783936404993",
-        "profile": "copy-5152672783936404993",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:f6904d2141c8682cdf9a",
-      "category": "signal",
-      "ts": "2026-11-10T12:35:32+08:00",
-      "title": "币安带单 · Alpha猎手2026 · JCT short",
-      "body": "**回合结算** 盈亏 +62.62%\n📉 JCTUSDT 做空\n入场：0.0077029 USDT\n开单价值：300.06647 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5152672783936404993",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5152672783936404993",
-        "profile": "copy-5152672783936404993",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:e8abe111c45869fc37a5",
-      "category": "signal",
-      "ts": "2026-11-10T12:40:25+08:00",
-      "title": "币安带单 · Alpha猎手2026 · JCT short",
-      "body": "**回合结算** 盈亏 +59.18%\n📉 JCTUSDT 做空\n入场：0.0076785 USDT\n开单价值：500.0316 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5152672783936404993",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5152672783936404993",
-        "profile": "copy-5152672783936404993",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:87890e82e5b51783ceb4",
-      "category": "signal",
-      "ts": "2026-11-10T12:40:45+08:00",
-      "title": "币安带单 · Alpha猎手2026 · JCT short",
-      "body": "**回合结算** 盈亏 +17.51%\n📉 JCTUSDT 做空\n入场：0.007596 USDT\n开单价值：499.9991 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5152672783936404993",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5152672783936404993",
-        "profile": "copy-5152672783936404993",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:4f4ee33956c448856e9e",
-      "category": "signal",
-      "ts": "2026-11-10T12:45:39+08:00",
-      "title": "币安带单 · Alpha猎手2026 · JCT short",
-      "body": "**回合结算** 盈亏 +21.82%\n📉 JCTUSDT 做空\n入场：0.0076897 USDT\n开单价值：505.76695 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5152672783936404993",
       "meta": {
         "important": false,
         "trade": true,
