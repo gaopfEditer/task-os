@@ -597,6 +597,25 @@
     .kstar { font-size: 10px; }
     .day.kev::after { height: 2px; }
   }
+
+  /* 资产研究 */
+  .ar-callout { background: #fff8c5; border: 1px solid #d4a72c; border-radius: 8px; padding: 8px 12px; margin: 0 0 10px; color: #7d4e00; font-size: 13px; }
+  .ar-seg { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+  .ar-seg-btn { background: #fff; }
+  .ar-seg-btn.on { background: #ddf4ff; border-color: #54aeff; color: #0550ae; font-weight: 600; }
+  .ar-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 10px; }
+  .ar-bar input[type=search] { flex: 1 1 220px; max-width: 360px; }
+  .ar-table-wrap { overflow: auto; border: 1px solid var(--border); border-radius: 8px; background: #fff; margin: 0 0 14px; max-height: 70vh; }
+  .ar-table { border-collapse: collapse; width: 100%; font-size: 12px; }
+  .ar-table th, .ar-table td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; white-space: nowrap; vertical-align: top; }
+  .ar-table th { position: sticky; top: 0; background: #f6f8fa; z-index: 1; font-weight: 600; color: var(--muted); }
+  .ar-table td.num, .ar-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .ar-table .ar-sortable { cursor: pointer; }
+  .ar-table .ar-sortable:hover { color: var(--text); }
+  .ar-table .ar-warn { color: var(--orange); font-weight: 600; }
+  .ar-table .ar-empty { text-align: center; color: var(--muted); white-space: normal; }
+  .ar-h3 { font-size: 13px; margin: 12px 0 6px; }
+  .ar-ul { margin: 0 0 12px; padding-left: 18px; color: var(--muted); font-size: 13px; }
 </style>
 </head>
 <body>
@@ -617,6 +636,7 @@
   <a href="#bots" data-tab="bots">Bot</a>
   <a href="#memo" data-tab="memo">备忘清单</a>
   <a href="#livewatch" data-tab="livewatch">实时关注</a>
+  <a href="#asset-research" data-tab="asset-research">资产研究</a>
 </nav>
 <main>
   <div id="msg"></div>
@@ -759,8 +779,26 @@
     <div id="liveWatchFeed"><div class="nodata">加载中…</div></div>
   </section>
 
+
+  <section class="tab" id="tab-asset-research">
+    <div class="focus-tabs" role="tablist" aria-label="资产研究">
+      <a href="#asset-research/vol" role="tab" data-ar-pane="vol" class="on" aria-selected="true">大涨大跌</a>
+      <a href="#asset-research/oi" role="tab" data-ar-pane="oi" aria-selected="false">小币种 OI 异动</a>
+    </div>
+    <div id="arVolPane">
+      <h2 class="pagetitle">大涨大跌 · 波动与反转样本</h2>
+      <p class="hint" style="margin:0 0 8px">冻结快照 <code>2026-12-07-1032</code>，数据文件 <code>data/asset-research/vol-2026-12-07-1032.json</code>。频次不是期望、不是交易建议。</p>
+      <div id="arVolHost"><div class="nodata">加载中…</div></div>
+    </div>
+    <div id="arOiPane" hidden>
+      <h2 class="pagetitle">小币种 OI 异动</h2>
+      <p class="hint" style="margin:0 0 8px">EzRadar / realtime-oi-anomaly 研究数据：下午热榜 + 本机补拉的异动流。文件 <code>data/asset-research/oi-anomaly.json</code>。OI 单独不给方向；线上观察池 API 仍 404。</p>
+      <div id="arOiHost"><div class="nodata">加载中…</div></div>
+    </div>
+  </section>
+
   <footer>
-    数据来源：仓库 <a href="https://github.com/gaopfEditer/task-os">gaopfEditer/task-os</a> 的 <code>index.md</code>、<code>log.csv</code> 与 <code>daily/</code>、<code>weekly/</code>、<code>monthly/</code>、<code>behavior.md</code>、<code>areas.md</code>、<code>annotations.json</code>、<code>memo.md</code>、<code>insights.md</code>、<code>bots.md</code>、<code>data/command-center.json</code>（驾驶舱）、<code>data/business-function-board.json</code>、<code>data/work-skills-board.json</code>、<code>data/grow-operations-board.json</code>（Bot 子页）、只读的 <code>docs/</code>（专题文档），以及只读的 <code>info/resources.md</code>（资讯创作官维护）。日志时间按 log.csv 原样显示（UTC+8）。
+    数据来源：仓库 <a href="https://github.com/gaopfEditer/task-os">gaopfEditer/task-os</a> 的 <code>index.md</code>、<code>log.csv</code> 与 <code>daily/</code>、<code>weekly/</code>、<code>monthly/</code>、<code>behavior.md</code>、<code>areas.md</code>、<code>annotations.json</code>、<code>memo.md</code>、<code>insights.md</code>、<code>bots.md</code>、<code>data/command-center.json</code>（驾驶舱）、<code>data/business-function-board.json</code>、<code>data/work-skills-board.json</code>、<code>data/grow-operations-board.json</code>（Bot 子页）、只读的 <code>docs/</code>（专题文档），以及只读的 <code>info/resources.md</code>（资讯创作官维护）、本地研究数据 <code>data/asset-research/</code>（资产研究）。日志时间按 log.csv 原样显示（UTC+8）。
   </footer>
 </main>
 <div id="dayPop" class="daypop" role="dialog" hidden></div>
@@ -818,6 +856,7 @@
 </dialog>
 
 <script src="function-board.js"></script>
+<script src="asset-research.js"></script>
 <script>
 (function () {
   'use strict';
@@ -879,7 +918,15 @@
     detail: { show: { ops: true, orders: true, overseas: true, dayidea: true }, from: '', to: '', q: '', loading: false, loadGen: 0 },
     preview: { from: '', to: '', showPlan: false, loading: false, loadGen: 0 },
     insights: { status: '', text: '', parsed: null, error: '' },
-    liveWatch: { status: '', data: null, error: '', q: '', cat: '', range: 'today', gen: 0 }
+    liveWatch: { status: '', data: null, error: '', q: '', cat: '', range: 'today', gen: 0 },
+    assetResearch: {
+      pane: 'vol',
+      vol: { status: '', data: null, error: '', gen: 0 },
+      oi: { status: '', data: null, error: '', gen: 0 },
+      volView: 'reversal', volTf: '1h', volUni: 'crypto', volQ: '',
+      oiView: 'anomalies', oiBoard: 'afternoon_1h', oiKind: 'all', oiQ: '', oiSort: 'ts', oiSortDir: 'desc',
+      bound: false
+    }
   };
   var $ = function (id) { return document.getElementById(id); };
 
@@ -5410,6 +5457,102 @@
     });
   }
 
+
+  // ---------- 资产研究 data/asset-research/ ----------
+  function openAssetResearch(pane) {
+    var AR = window.TaskAssetResearch;
+    var p = AR ? AR.openPane(pane) : (pane === 'oi' ? 'oi' : 'vol');
+    state.assetResearch.pane = p;
+    var want = '#asset-research/' + p;
+    if (location.hash !== want) history.replaceState(null, '', want);
+    if (p === 'oi') { renderAssetOi(); loadAssetOi(); }
+    else { renderAssetVol(); loadAssetVol(); }
+    bindAssetResearch();
+  }
+  function bindAssetResearch() {
+    var S = state.assetResearch;
+    if (S.bound) return;
+    var root = $('tab-asset-research');
+    if (!root || !window.TaskAssetResearch) return;
+    S.bound = true;
+    window.TaskAssetResearch.bind(root, state, function (ev) {
+      function keepFocus(id, val) {
+        var el = $(id);
+        if (!el) return;
+        var start = el.selectionStart, end = el.selectionEnd;
+        el.focus();
+        try { el.setSelectionRange(start, end); } catch (e) {}
+      }
+      if (ev.type === 'seg') {
+        if (ev.name === 'volView') S.volView = ev.value;
+        if (ev.name === 'volTf') S.volTf = ev.value;
+        if (ev.name === 'volUni') S.volUni = ev.value;
+        if (ev.name === 'oiView') S.oiView = ev.value;
+        if (ev.name === 'oiBoard') S.oiBoard = ev.value;
+        if (ev.name === 'oiKind') S.oiKind = ev.value;
+        if (S.pane === 'oi') renderAssetOi(); else renderAssetVol();
+        return;
+      }
+      if (ev.type === 'volQ') { S.volQ = ev.value; renderAssetVol(); keepFocus('arVolQ'); return; }
+      if (ev.type === 'oiQ') { S.oiQ = ev.value; renderAssetOi(); keepFocus('arOiQ'); return; }
+      if (ev.type === 'sort') {
+        if (S.oiSort === ev.key) S.oiSortDir = S.oiSortDir === 'asc' ? 'desc' : 'asc';
+        else { S.oiSort = ev.key; S.oiSortDir = 'desc'; }
+        renderAssetOi();
+      }
+    });
+  }
+  function renderAssetVol() {
+    if (window.TaskAssetResearch) window.TaskAssetResearch.renderVol(state);
+  }
+  function renderAssetOi() {
+    if (window.TaskAssetResearch) window.TaskAssetResearch.renderOi(state);
+  }
+  function loadAssetVol(force) {
+    var V = state.assetResearch.vol;
+    if (!force && (V.status === 'ok' || V.status === 'missing' || V.status === 'loading')) { renderAssetVol(); return Promise.resolve(); }
+    V.status = 'loading'; V.gen++;
+    var gen = V.gen;
+    renderAssetVol();
+    var path = (window.TaskAssetResearch && window.TaskAssetResearch.VOL_PATH) || 'data/asset-research/vol-2026-12-07-1032.json';
+    return loadFile(path).then(function (res) {
+      if (gen !== V.gen) return;
+      try { V.data = parseRepoJson(res.text, '波动快照'); V.status = 'ok'; V.error = ''; }
+      catch (e) {
+        if (e && e.status === 404) { V.status = 'missing'; V.data = null; V.error = ''; }
+        else { V.status = 'error'; V.error = (e && e.message) || 'JSON 解析失败'; V.data = null; }
+      }
+      renderAssetVol();
+    }, function (e) {
+      if (gen !== V.gen) return;
+      if (e.status === 404) { V.status = 'missing'; V.data = null; V.error = ''; }
+      else { V.status = 'error'; V.error = e.message; }
+      renderAssetVol();
+    });
+  }
+  function loadAssetOi(force) {
+    var O = state.assetResearch.oi;
+    if (!force && (O.status === 'ok' || O.status === 'missing' || O.status === 'loading')) { renderAssetOi(); return Promise.resolve(); }
+    O.status = 'loading'; O.gen++;
+    var gen = O.gen;
+    renderAssetOi();
+    var path = (window.TaskAssetResearch && window.TaskAssetResearch.OI_PATH) || 'data/asset-research/oi-anomaly.json';
+    return loadFile(path).then(function (res) {
+      if (gen !== O.gen) return;
+      try { O.data = parseRepoJson(res.text, 'OI异动'); O.status = 'ok'; O.error = ''; }
+      catch (e) {
+        if (e && e.status === 404) { O.status = 'missing'; O.data = null; O.error = ''; }
+        else { O.status = 'error'; O.error = (e && e.message) || 'JSON 解析失败'; O.data = null; }
+      }
+      renderAssetOi();
+    }, function (e) {
+      if (gen !== O.gen) return;
+      if (e.status === 404) { O.status = 'missing'; O.data = null; O.error = ''; }
+      else { O.status = 'error'; O.error = e.message; }
+      renderAssetOi();
+    });
+  }
+
   // ---------- routing ----------
   function setTab(tab) {
     state.tab = tab;
@@ -5442,7 +5585,7 @@
       history.replaceState(null, '', '#detail');
     }
     var focusView = FOCUS_VIEWS[parts[0]];
-    var tab = focusView ? 'focus' : (['cockpit', 'board', 'calendar', 'detail', 'memo', 'docs', 'resources', 'bots', 'livewatch'].indexOf(parts[0]) >= 0 ? parts[0] : 'cockpit');
+    var tab = focusView ? 'focus' : (['cockpit', 'board', 'calendar', 'detail', 'memo', 'docs', 'resources', 'bots', 'livewatch', 'asset-research'].indexOf(parts[0]) >= 0 ? parts[0] : 'cockpit');
     setTab(tab);
     if (tab === 'cockpit') { renderCockpit(); loadCommandCenter(); }
     if (tab === 'board') renderBoardTab();
@@ -5473,6 +5616,10 @@
       if (parts[1] === 'creative' && location.hash !== '#bots/creative') history.replaceState(null, '', '#bots/creative');
     }
     if (tab === 'livewatch') { renderLiveWatch(); loadLiveWatch(); }
+    if (tab === 'asset-research') {
+      state.assetResearch.pane = parts[1] === 'oi' ? 'oi' : 'vol';
+      openAssetResearch(state.assetResearch.pane);
+    }
   }
   function shiftMonth(n) {
     state.month = new Date(state.month.getFullYear(), state.month.getMonth() + n, 1);
@@ -5736,6 +5883,10 @@
     touchCmdDirty();
     renderCockpit();
   });
+  $('tab-asset-research').addEventListener('click', function (ev) {
+    var arPane = ev.target.closest('[data-ar-pane]');
+    if (arPane) { ev.preventDefault(); openAssetResearch(arPane.getAttribute('data-ar-pane')); return; }
+  });
   $('tab-bots').addEventListener('click', function (ev) {
     var pane = ev.target.closest('[data-botpane]');
     if (pane) { ev.preventDefault(); openBotsPane(pane.getAttribute('data-botpane')); return; }
@@ -5933,7 +6084,7 @@
     getToken: getToken, setToken: setToken, probeTokenStorage: probeTokenStorage, TOKEN_KEY: TOKEN_KEY,
     renderMd: renderMd, gitBlobSha: gitBlobSha, sectionEmpty: sectionEmpty, dueInfo: dueInfo, dayTasks: dayTasks, dayMentions: dayMentions, isoWeek: isoWeek, weekMonday: weekMonday, periodTitle: periodTitle, parseNote: parseNote, serializeNote: serializeNote, noteMatches: noteMatches, parseAreas: parseAreas, areasHtml: areasHtml, parseBots: parseBots, botsSplit: botsSplit, botEdges: botEdges, botMatch: botMatch, BOTS_STARTER: BOTS_STARTER, parseInsights: parseInsights, parseResources: parseResources, renderDetailFeed: renderDetailFeed, datesInRange: datesInRange, splitTags: splitTags, resUrl: resUrl, keyEvents: keyEvents, truncLines: truncLines, dayPopHtml: dayPopHtml, relDayWord: relDayWord, firstLine: firstLine,
     ann: { path: ANN_PATH, parse: annParse, serialize: annSerialize, findQuote: annFindQuote, paint: annPaintDoc, frame: annFrame, mutate: annMutate, items: function () { return (state.ann.data && state.ann.data.items) || []; } },
-    excerpt: excerpt, addDays: addDays, metaText: metaText, API: API, state: state, dayNeedsLoad: dayNeedsLoad, dayInfo: dayInfo, loadDay: loadDay,
+    excerpt: excerpt, addDays: addDays, metaText: metaText, API: API, state: state, dayNeedsLoad: dayNeedsLoad, dayInfo: dayInfo, loadDay: loadDay, openAssetResearch: openAssetResearch, loadAssetVol: loadAssetVol, loadAssetOi: loadAssetOi,
     shortDotDate: shortDotDate, defaultPreviewRange: defaultPreviewRange, previewDayBody: previewDayBody, renderSimplePreview: renderSimplePreview };
   function hydrateTokenFromKeychain() {
     if (!IS_TAURI) return Promise.resolve();
