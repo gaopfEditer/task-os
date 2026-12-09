@@ -8,7 +8,7 @@ const dist = join(here, "../dist");
 const extrasDir = join(here, "../board-extras");
 
 mkdirSync(dist, { recursive: true });
-for (const name of ["index.html", "favicon.svg", "function-board.css", "function-board.js"]) {
+for (const name of ["index.html", "favicon.svg", "function-board.css", "function-board.js", "asset-research.js"]) {
   const src = join(repoRoot, name);
   if (!existsSync(src)) {
     console.error("Missing source:", src);
@@ -64,6 +64,15 @@ for (const name of ["index.md", "log.csv", "annotations.json"]) {
   const src = join(repoRoot, name);
   if (existsSync(src)) copyFileSync(src, join(dist, name));
 }
+const arDir = join(repoRoot, "data", "asset-research");
+if (existsSync(arDir)) {
+  mkdirSync(join(dist, "data", "asset-research"), { recursive: true });
+  for (const name of ["vol-2026-12-07-1032.json", "oi-anomaly.json"]) {
+    const src = join(arDir, name);
+    if (existsSync(src)) copyFileSync(src, join(dist, "data", "asset-research", name));
+  }
+}
+
 
 const required = [
   "index.html",
