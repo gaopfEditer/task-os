@@ -2430,10 +2430,10 @@ function clonePlain(value, fallback) {
   }
 }
 
-export function ingestPriorityFrame(items, frame) {
-  if (!frame || frame.type !== 'priority_card') return items || [];
-  if (typeof frame.id !== 'string' || !frame.id) return items || [];
-  if (typeof frame.source !== 'string' || !frame.source) return items || [];
+function priorityFrameRow(frame) {
+  if (!frame || frame.type !== 'priority_card') return null;
+  if (typeof frame.id !== 'string' || !frame.id) return null;
+  if (typeof frame.source !== 'string' || !frame.source) return null;
   var card = frame.card && typeof frame.card === 'object' && !Array.isArray(frame.card) ? clonePlain(frame.card, {}) : {};
   var meta = frame.meta && typeof frame.meta === 'object' && !Array.isArray(frame.meta) ? clonePlain(frame.meta, {}) : {};
   var row = {
@@ -2447,14 +2447,26 @@ export function ingestPriorityFrame(items, frame) {
   };
   var stableId = autoscriptOrderIdentityId(row);
   if (stableId) row.id = stableId;
+  return row;
+}
+
+export function ingestPriorityFrame(items, frame) {
+  var row = priorityFrameRow(frame);
+  if (!row) return items || [];
   return mergeItems(items, [row]);
 }
 
 export function parseQueueItems(body) {
   var raw = body && Array.isArray(body.items) ? body.items : [];
-  var out = [];
+  /**
+   * 单趟合并：旧实现对每条记录调用 ingestPriorityFrame → mergeItems，每次都重建整张 id 表，
+   * 整体是 O(n²)；8 千多条的 bulk 响应要解析 5 秒以上，页面卡死。这里按 mergeItems 同样的
+   * 规则（同 id 后到覆盖；auto-script 挂单按时间取新）在一张表里完成，结果与逐条合并一致。
+   */
+  var map = Object.create(null);
+  var order = [];
   raw.forEach(function (frame) {
-    out = ingestPriorityFrame(out, {
+    var row = priorityFrameRow({
       type: 'priority_card',
       id: frame && frame.id,
       source: frame && frame.source,
@@ -2462,7 +2474,24 @@ export function parseQueueItems(body) {
       meta: frame && frame.meta,
       createdAt: frame && frame.createdAt
     });
+    if (!row) return;
+    if (!Object.prototype.hasOwnProperty.call(map, row.id)) {
+      order.push(row.id);
+      map[row.id] = row;
+      return;
+    }
+    var prev = map[row.id];
+    if (row.source === AUTOSCRIPT_ORDER_SOURCE.id && prev && prev.source === AUTOSCRIPT_ORDER_SOURCE.id) {
+      var ta = itemTimestampMs(row);
+      var tb = itemTimestampMs(prev);
+      if (!isFinite(ta)) ta = 0;
+      if (!isFinite(tb)) tb = 0;
+      map[row.id] = ta >= tb ? row : prev;
+    } else {
+      map[row.id] = row;
+    }
   });
+  var out = order.map(function (id) { return map[id]; });
   return dedupeCopyTradingItems(out);
 }
 
@@ -3522,7 +3551,7 @@ function mountFooter(footer) {
         writeRangeKey(opt.id);
         if (panelMode) render();
         else renderAfterRangeChange();
-        syncAutoscriptFeed();
+        syncAutoscriptFeedForRangeChange();
       });
       btn.addEventListener('dblclick', function (event) {
         event.preventDefault();
@@ -4113,7 +4142,7 @@ function mountFooter(footer) {
     });
     if (!incoming.length && !opts.confirmedEmpty && !partial && hadExtended) {
       render();
-      return;
+      return false;
     }
     var merged = mergeAutoscriptFeedSnapshot(state.items, incoming, opts);
     incoming.forEach(function (item) {
@@ -4131,6 +4160,7 @@ function mountFooter(footer) {
       feedReady = true;
     }
     render();
+    return true;
   }
 
   function autoscriptBaseCandidates() {
@@ -4165,8 +4195,20 @@ function mountFooter(footer) {
         }
         if (!found) state.sources = state.sources.concat([mergeCatalogSourceFields(null, source)]);
       });
+      var pullLimit = queueLimitForRange(currentRange());
+      function noteApplied(applied, allGroupsOk) {
+        if (!applied) return;
+        if (!allGroupsOk) {
+          // 部分来源失败：被替换的来源可能只剩较小 limit 的记录，不能再假定覆盖更大范围
+          if (pullLimit < autoscriptLoadedLimit) autoscriptLoadedLimit = pullLimit;
+          return;
+        }
+        // 轮询按「当前范围」的 limit 拉取并替换各来源，切回小范围后旧记录会被丢掉，
+        // 所以记录的是最近一次完整快照的 limit，而不是历史最大值。
+        autoscriptLoadedLimit = pullLimit;
+      }
       return Promise.all(catalog.map(function (source) {
-        return fetchAutoscriptFeed(autoscriptFeedQueueUrl(base, source.id, queueLimitForRange(currentRange())), secret).then(function (payload) {
+        return fetchAutoscriptFeed(autoscriptFeedQueueUrl(base, source.id, pullLimit), secret).then(function (payload) {
           return {
             sourceId: source.id,
             ok: true,
@@ -4183,34 +4225,51 @@ function mountFooter(footer) {
           if (!g || !g.ok) return;
           next = next.concat(g.items || []);
         });
-        return fetchAutoscriptFeed(autoscriptFeedQueueUrl(base, '', queueLimitForRange(currentRange())), secret).then(function (payload) {
+        var allGroupsOk = groups.length > 0 && groups.every(function (g) { return g && g.ok; });
+        if (allGroupsOk) {
+          // 实测 bulk（不带 source）返回的条目与逐来源结果完全相同（bulk 独有 0 条）。
+          // bulk 有 3–9MB，桌面端 Tauri 代理对 >1MB 的响应直接报错后再用 fetch 重下一次，
+          // 所以逐来源都成功时不再请求 bulk；有来源失败时仍用 bulk 兜底补齐。
+          selectedAutoscriptBase = base;
+          noteApplied(applyAutoscriptItems(
+            next,
+            'snapshot',
+            buildAutoscriptFeedPollMergeOptions(groups, next, catalog.length)
+          ), true);
+          return;
+        }
+        return fetchAutoscriptFeed(autoscriptFeedQueueUrl(base, '', pullLimit), secret).then(function (payload) {
           var bulk = parseQueueItems(payload).filter(function (item) {
             return item && isExtendedAutoscriptFeedSourceId(item.source);
           });
           next = mergeItems(next, bulk);
           selectedAutoscriptBase = base;
-          applyAutoscriptItems(
+          noteApplied(applyAutoscriptItems(
             next,
             'snapshot',
             buildAutoscriptFeedPollMergeOptions(groups, next, catalog.length)
-          );
+          ), false);
         }, function () {
           selectedAutoscriptBase = base;
           if (!next.length) {
             render();
             return;
           }
-          applyAutoscriptItems(
+          noteApplied(applyAutoscriptItems(
             next,
             'snapshot',
             buildAutoscriptFeedPollMergeOptions(groups, next, catalog.length)
-          );
+          ), false);
         });
       });
     });
   }
 
-  function syncAutoscriptFeed() {
+  /** 最近一次完整（所有来源都成功）应用的 auto-script 快照所用的每来源 limit */
+  var autoscriptLoadedLimit = 0;
+  var autoscriptSyncInFlight = null;
+
+  function runAutoscriptFeedSync() {
     var cfg = readConfig();
     var secret = cfg && cfg.secret ? cfg.secret : '';
     var bases = autoscriptBaseCandidates();
@@ -4229,6 +4288,29 @@ function mountFooter(footer) {
       });
     }
     return tryAt(0);
+  }
+
+  /** 同一时间只跑一轮同步；进行中再触发时只记一次，结束后补跑，避免多轮叠加卡住页面 */
+  function syncAutoscriptFeed() {
+    if (autoscriptSyncInFlight) {
+      autoscriptSyncInFlight.rerun = true;
+      return autoscriptSyncInFlight.promise;
+    }
+    var slot = { rerun: false, promise: null };
+    autoscriptSyncInFlight = slot;
+    slot.promise = runAutoscriptFeedSync().catch(function (err) {
+      quietLog(err);
+    }).then(function () {
+      if (autoscriptSyncInFlight === slot) autoscriptSyncInFlight = null;
+      if (slot.rerun) return syncAutoscriptFeed();
+    });
+    return slot.promise;
+  }
+
+  /** 范围切换：已加载的数据覆盖新范围所需的 limit 时只做本地筛选，不再整轮重新拉取 */
+  function syncAutoscriptFeedForRangeChange() {
+    if (autoscriptLoadedLimit >= queueLimitForRange(currentRange())) return Promise.resolve();
+    return syncAutoscriptFeed();
   }
 
   function stopAutoscriptSocket() {
