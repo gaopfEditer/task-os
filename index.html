@@ -745,6 +745,7 @@
       <a href="#bots/collab" role="tab" data-botpane="collab" aria-selected="false">Bot 个人聚焦</a>
       <a href="#bots/work" role="tab" data-botpane="work" aria-selected="false">Bot 工作技能</a>
       <a href="#bots/creative" role="tab" data-botpane="creative" aria-selected="false">Bot 内容创意</a>
+      <a href="#bots/highvalue" role="tab" data-botpane="highvalue" aria-selected="false">高价值</a>
     </div>
     <div id="botsRolesPane">
       <div id="bots"><div class="nodata">加载中…</div></div>
@@ -760,6 +761,10 @@
     <div id="botsCreativePane" hidden>
       <p class="hint" style="margin:0 0 8px"><strong>grow·</strong> 运营七角色 · <code>data/grow-operations-board.json</code>：通用方法 + 业务配置（币圈/游戏/软件）、机会池、执行状态。</p>
       <div id="botCreative"><div id="botCreativeBar"></div><div id="botCreativeHost"><div class="nodata">加载中…</div></div></div>
+    </div>
+    <div id="botsHighValuePane" hidden>
+      <p class="hint" style="margin:0 0 8px"><strong>高价值</strong> · 整理高价值内容 · <code>high-value.md</code>：每条内容一个 <code>## </code> 标题，点「编辑」整篇编辑后保存到仓库。</p>
+      <div id="botHighValue"><div class="nodata">加载中…</div></div>
     </div>
   </section>
 
@@ -1059,6 +1064,7 @@
     if (state.behavior && state.behavior.edit) { state.behavior.edit.status = { kind: 'error', text: esc(text) }; renderBehavior(); }
     if (state.bots.edit) { state.bots.edit.status = { kind: 'error', text: esc(text) }; renderBots(); }
     if (state.memo.edit) { state.memo.edit.status = { kind: 'error', text: esc(text) }; renderMemo(); }
+    if (state.hv && state.hv.edit) { state.hv.edit.status = { kind: 'error', text: esc(text) }; renderHv(); }
   }
   function renderTokenBanner() {
     var el = $('msg');
@@ -1081,6 +1087,7 @@
     else if (resume === 'workboard') saveBotWork();
     else if (resume === 'growboard') saveBotCreative();
     else if (resume === 'memo') saveMemo();
+    else if (resume === 'highvalue') saveHv();
     else if (resume === 'ann') saveAnn();
     else if (resume) saveEdit();
     else refreshTokenHints();
@@ -3845,20 +3852,22 @@
     return r ? r.name : roleId;
   }
   function openBotsPane(pane) {
-    state.botsPane = (pane === 'collab' || pane === 'work' || pane === 'creative') ? pane : 'roles';
+    state.botsPane = (pane === 'collab' || pane === 'work' || pane === 'creative' || pane === 'highvalue') ? pane : 'roles';
     document.querySelectorAll('[data-botpane]').forEach(function (a) {
       var on = a.getAttribute('data-botpane') === state.botsPane;
       a.classList.toggle('on', on);
       a.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    var rp = $('botsRolesPane'), cp = $('botsCollabPane'), wp = $('botsWorkPane'), gp = $('botsCreativePane');
+    var rp = $('botsRolesPane'), cp = $('botsCollabPane'), wp = $('botsWorkPane'), gp = $('botsCreativePane'), hp = $('botsHighValuePane');
     if (rp) rp.hidden = state.botsPane !== 'roles';
     if (cp) cp.hidden = state.botsPane !== 'collab';
     if (wp) wp.hidden = state.botsPane !== 'work';
     if (gp) gp.hidden = state.botsPane !== 'creative';
+    if (hp) hp.hidden = state.botsPane !== 'highvalue';
     if (state.botsPane === 'collab') { renderBotCollab(); loadBotCollab(); }
     else if (state.botsPane === 'work') { renderBotWork(); loadBotWork(); }
     else if (state.botsPane === 'creative') { renderBotCreative(); loadBotCreative(); }
+    else if (state.botsPane === 'highvalue') { if (!hvEditorActive()) renderHv(); loadHv(); }
     else { if (!botsEditorActive()) renderBots(); loadBots(); if (state.areas.status === '') loadAreas().then(function () { if (state.tab === 'bots' && state.botsPane === 'roles' && !botsEditorActive()) renderBots(); }); }
   }
   function loadBotCollab(force) {
@@ -4280,6 +4289,120 @@
       e.saving = false;
       e.status = { kind: 'error', text: err && err.conflict ? '保存前发现 memo.md 已在别处更新（见下方远端最新内容），你的输入仍保留，请对照合并后再点「保存」。' : '保存失败：' + esc(err && err.message || String(err)) };
       renderMemo();
+    });
+  }
+
+  // ---------- Bot → 高价值: high-value.md (one "## " per item), whole-file editor (same pattern as 备忘清单 memo.md) ----------
+  var HV_PATH = 'high-value.md';
+  var HV_STARTER = '# 高价值\n\n用来整理高价值内容。看板「Bot → 高价值」子页签（`#bots/highvalue`）读取并编辑此文件。每条内容一个 `## ` 标题，下面写正文（可附来源链接、日期、标签、为什么有价值）。\n';
+  state.hv = { status: '', text: '', sha: null, error: '', edit: null, flash: null, closed: {} };
+  function hvShown() { return state.tab === 'bots' && state.botsPane === 'highvalue'; }
+  function loadHv(force) {
+    var H = state.hv;
+    if (!force && (H.status === 'ok' || H.status === 'missing' || H.status === 'loading')) return Promise.resolve();
+    H.status = 'loading';
+    return loadFile(HV_PATH).then(function (res) { H.text = res.text; H.status = 'ok'; H.error = ''; }, function (e) {
+      if (e.status === 404) { H.text = ''; H.status = 'missing'; H.error = ''; } else { H.status = 'error'; H.error = e.message; }
+    }).then(function () { if (hvShown() && !hvEditorActive()) renderHv(); });
+  }
+  function hvEditorActive() { return !!(state.hv.edit && !state.hv.edit.loading && $('hvText')); }
+  function hasHvDraft() { try { return localStorage.getItem(DRAFT_KEY + 'highvalue') != null; } catch (x) { return false; } }
+  function renderHv() {
+    var H = state.hv, el = $('botHighValue'), e = H.edit, h = '';
+    if (!el) return;
+    if (H.status === 'loading' || H.status === '') { el.innerHTML = '<div class="nodata">正在读取 high-value.md…</div>'; return; }
+    var p = parseMemo(H.text);
+    h += '<div class="area-bar">';
+    if (!e) p.items.forEach(function (a, i) { h += '<button type="button" class="area-chip" data-hv="' + i + '">' + esc(a.title) + '</button>'; });
+    h += '<span class="spacer"></span>';
+    if (!e) h += '<button type="button" class="primary" data-hvact="edit">编辑</button>' + tokenHint();
+    if (H.status === 'ok' || H.edit) h += '<a href="' + esc(fileUrl(HV_PATH)) + '" target="_blank" rel="noopener" style="font-size:12px">GitHub 上的 high-value.md</a>';
+    h += '</div>';
+    if (H.flash) h += '<div class="msg ' + H.flash.kind + '">' + H.flash.text + '</div>';
+    if (H.status === 'error') h += '<div class="msg error">读取 high-value.md 失败：' + esc(H.error) + '</div>';
+    if (e) {
+      if (e.loading) h += '<div class="nodata">正在读取最新版本…</div>';
+      else {
+        h += '<div class="panel area-editor"><div class="hint">整个 high-value.md 一起编辑：说明写在开头；每条高价值内容一个 <code>## </code> 标题，下面写正文。内容原样保存。</div>' +
+          '<textarea id="hvText" spellcheck="false">' + esc(e.value) + '</textarea>';
+        if (e.status) h += '<div class="msg ' + e.status.kind + '">' + e.status.text + '</div>';
+        if (e.remote != null) h += '<details class="remote" open><summary>远端最新内容（' + (e.remote ? '已存在' : '文件不存在') + '）</summary><pre>' + esc(e.remote || '（空）') + '</pre></details>';
+        h += '<div class="actions"><button type="button" class="primary" data-hvact="save"' + (e.saving ? ' disabled' : '') + '>' + (e.saving ? '保存中…' : '保存') + '</button>' +
+          '<button type="button" data-hvact="cancel"' + (e.saving ? ' disabled' : '') + '>取消</button>' + tokenHint() + '</div></div>';
+      }
+    } else if (H.status === 'missing') {
+      h += '<div class="nodata">仓库里还没有 high-value.md。点「编辑」按模板新建，再逐条追加 <code>## </code> 标题。</div>';
+    } else if (H.status === 'ok') {
+      if (hasHvDraft()) h += '<div class="msg info">有未保存的草稿，点「编辑」继续。</div>';
+      if (p.intro) h += '<div class="areas-intro md">' + renderMd(p.intro) + '</div>';
+      if (!p.items.length) h += '<div class="nodata">还没有高价值条目。点「编辑」在文件中追加 <code>## </code> 标题。</div>';
+      p.items.forEach(function (a, i) {
+        h += '<details class="area" id="hv-' + i + '"' + (H.closed[a.title] ? '' : ' open') + ' data-name="' + esc(a.title) + '"><summary><b>' + esc(a.title) + '</b></summary>' +
+          '<div class="abody md">' + (a.body ? renderMd(a.body) : '<div class="none">（空）</div>') + '</div></details>';
+      });
+    }
+    el.innerHTML = h;
+    if (e && !e.loading && $('hvText')) {
+      $('hvText').addEventListener('input', function (ev) { e.value = ev.target.value; try { if (e.value !== e.baseText) localStorage.setItem(DRAFT_KEY + 'highvalue', e.value); else localStorage.removeItem(DRAFT_KEY + 'highvalue'); } catch (x) {} });
+      if (e.focus) { e.focus = false; $('hvText').focus(); }
+    }
+  }
+  function fetchHvLatest() {
+    return api('GET', repoPath + '/contents/' + HV_PATH + '?ref=' + BRANCH).then(function (res) {
+      if (res.status === 404) return { sha: null, text: '' };
+      if (!res.ok || !res.json) throw new Error(apiErrText(res));
+      return { sha: res.json.sha, text: b64ToUtf8(res.json.content) };
+    });
+  }
+  function startHvEdit() {
+    var H = state.hv; H.flash = null; H.edit = { loading: true }; renderHv();
+    fetchHvLatest().then(function (latest) { return latest; }, function (err) {
+      return { sha: undefined, text: H.text, warn: err.message };
+    }).then(function (latest) {
+      if (!H.edit || !H.edit.loading) return;
+      if (latest.sha !== undefined && latest.text !== H.text) { H.text = latest.text; H.status = latest.sha ? 'ok' : 'missing'; }
+      var base = latest.sha === null ? '' : latest.text, value = base || HV_STARTER, status = null, dr = null;
+      try { dr = localStorage.getItem(DRAFT_KEY + 'highvalue'); } catch (x) {}
+      if (dr != null && dr !== base) { value = dr; status = { kind: 'info', text: '已恢复未保存的草稿（还没提交到仓库）。' }; }
+      if (latest.warn) status = { kind: 'info', text: '暂时取不到 GitHub 上的最新版本（' + esc(latest.warn) + '），先按页面上的内容编辑。' };
+      H.edit = { value: value, baseText: base, sha: latest.sha === undefined ? null : latest.sha, unknownSha: latest.sha === undefined, status: status, remote: null, saving: false, focus: true };
+      renderHv();
+    });
+  }
+  function saveHv() {
+    var H = state.hv, e = H.edit; if (!e || e.loading || e.saving) return;
+    var ta = $('hvText'); if (ta) e.value = ta.value;
+    if (!requestTokenForSave('highvalue', '保存 high-value.md 需要 GitHub 令牌，填好后会自动继续保存。')) return;
+    if (e.value === e.baseText) { e.status = { kind: 'info', text: '没有改动。' }; return renderHv(); }
+    var go = e.unknownSha ? fetchHvLatest().then(function (l) { e.unknownSha = false; e.sha = l.sha; if (l.text !== e.baseText) { e.baseText = l.text; e.remote = l.text; throw { conflict: true }; } }) : Promise.resolve();
+    e.saving = true; e.status = null; renderHv();
+    go.then(function () {
+      var body = { message: '高价值：' + (e.sha ? '更新' : '新建') + ' high-value.md', content: utf8ToB64(e.value), branch: BRANCH };
+      if (e.sha) body.sha = e.sha;
+      return api('PUT', repoPath + '/contents/' + HV_PATH, body).then(function (res) {
+        e.saving = false;
+        if (res.ok && res.json && res.json.content) {
+          var commit = res.json.commit && res.json.commit.sha ? res.json.commit.sha : '';
+          H.text = e.value; H.sha = res.json.content.sha; H.status = 'ok'; H.edit = null;
+          try { localStorage.removeItem(DRAFT_KEY + 'highvalue'); } catch (x) {}
+          H.flash = { kind: 'ok', text: '已保存' + (commit ? '（提交 <a target="_blank" rel="noopener" href="' + esc(REPO + '/commit/' + commit) + '">' + esc(commit.slice(0, 7)) + '</a>）' : '') + '。GitHub Pages 上的文件可能要 1–2 分钟才更新，这里已显示保存后的内容。' };
+          return renderHv();
+        }
+        if (res.status === 409 || res.status === 422) {
+          return fetchHvLatest().then(function (l) {
+            if (l.sha === e.sha) { e.status = { kind: 'error', text: '保存失败：' + esc(apiErrText(res)) }; return renderHv(); }
+            e.sha = l.sha; e.baseText = l.text; e.remote = l.text; H.text = l.text;
+            e.status = { kind: 'error', text: '保存失败：high-value.md 在别处被修改过（版本冲突）。已获取远端最新内容（见下方），你的输入仍保留在输入框里，请对照合并后再点「保存」。' };
+            renderHv();
+          });
+        }
+        e.status = { kind: 'error', text: '保存失败：' + esc(apiErrText(res)) + (res.status === 401 ? ' <button type="button" class="link" data-act="settings">打开设置</button>' : '') };
+        renderHv();
+      });
+    }).catch(function (err) {
+      e.saving = false;
+      e.status = { kind: 'error', text: err && err.conflict ? '保存前发现 high-value.md 已在别处更新（见下方远端最新内容），你的输入仍保留，请对照合并后再点「保存」。' : '保存失败：' + esc(err && err.message || String(err)) };
+      renderHv();
     });
   }
 
@@ -5074,6 +5197,7 @@
   function refreshTokenHints() {
     if (state.tab === 'bots') { var be = state.bots.edit, bt = $('botText'); if (be && bt) be.value = bt.value; renderBots(); }
     if (state.tab === 'memo') { var me = state.memo.edit, mt = $('memoText'); if (me && mt) me.value = mt.value; renderMemo(); }
+    if (hvShown()) { var he = state.hv.edit, ht = $('hvText'); if (he && ht) he.value = ht.value; renderHv(); }
     if (state.tab === 'focus' && SHEETS[state.focusView]) {
       var fsh = SHEETS[state.focusView], fS = sheetState(fsh), fta = $(fsh.textId);
       if (fS.edit && fta) fS.edit.value = fta.value;
@@ -5611,7 +5735,7 @@
     }
     if (tab === 'resources') { renderResources(); loadResources(); }
     if (tab === 'bots') {
-      state.botsPane = parts[1] === 'collab' ? 'collab' : parts[1] === 'work' ? 'work' : parts[1] === 'creative' ? 'creative' : 'roles';
+      state.botsPane = parts[1] === 'collab' ? 'collab' : parts[1] === 'work' ? 'work' : parts[1] === 'creative' ? 'creative' : parts[1] === 'highvalue' ? 'highvalue' : 'roles';
       openBotsPane(state.botsPane);
       if (parts[1] === 'creative' && location.hash !== '#bots/creative') history.replaceState(null, '', '#bots/creative');
     }
@@ -5641,6 +5765,7 @@
     if (!state.growBoard.saving) { state.growBoard.status = ''; state.growBoard.data = null; state.growBoard.gen++; state.growBoard.flash = null; }
     if (!state.commandCenter.saving) { state.commandCenter.status = ''; state.commandCenter.data = null; state.commandCenter.gen++; state.commandCenter.flash = null; }
     if (!(state.memo.edit && state.memo.edit.saving)) { state.memo.edit = null; state.memo.flash = null; state.memo.status = ''; }
+    if (!(state.hv.edit && state.hv.edit.saving)) { state.hv.edit = null; state.hv.flash = null; state.hv.status = ''; }
     if (state.ann && !state.ann.saving) { state.ann.status = ''; state.ann.ops = []; state.ann.flash = null; state.ann.error = ''; state.ann.activeId = ''; state.ann.armDelete = ''; }
     state.insights.status = ''; state.insights.parsed = null;
     state.liveWatch.status = ''; state.liveWatch.data = null; state.liveWatch.gen++;
@@ -5832,6 +5957,16 @@
     else if (act === 'cancel') { try { localStorage.removeItem(DRAFT_KEY + 'memo'); } catch (x) {} M.edit = null; renderMemo(); }
   });
   $('memo').addEventListener('toggle', function (ev) { var d = ev.target; if (d.classList && d.classList.contains('area')) state.memo.closed[d.getAttribute('data-name')] = !d.open; }, true);
+  $('botHighValue').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-hvact],[data-hv],[data-act="settings"]'); if (!b) return;
+    if (b.hasAttribute('data-hv')) { var d = $('hv-' + b.getAttribute('data-hv')); if (d) { d.open = true; d.scrollIntoView({ block: 'start', behavior: 'smooth' }); } return; }
+    if (b.getAttribute('data-act') === 'settings') { state.pendingSave = false; openSettings(); return; }
+    var act = b.getAttribute('data-hvact'), H = state.hv;
+    if (act === 'edit') startHvEdit();
+    else if (act === 'save') saveHv();
+    else if (act === 'cancel') { try { localStorage.removeItem(DRAFT_KEY + 'highvalue'); } catch (x) {} H.edit = null; renderHv(); }
+  });
+  $('botHighValue').addEventListener('toggle', function (ev) { var d = ev.target; if (d.classList && d.classList.contains('area')) state.hv.closed[d.getAttribute('data-name')] = !d.open; }, true);
   $('bots').addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-bact],[data-bot],[data-goarea],[data-act="settings"]'); if (!b) return;
     if (b.hasAttribute('data-bot')) { var d = $('bot-' + b.getAttribute('data-bot')); if (d) { d.open = true; d.scrollIntoView({ block: 'start', behavior: 'smooth' }); } return; }
