@@ -1,0 +1,208 @@
+{
+  "schema_version": 2,
+  "title": "信息研究中心",
+  "pipeline": [
+    "信息收集和后处理",
+    "其他 agent 解析并生成概要",
+    "通过 API 存入 python-ai-operate，线上经 frp 通信，参考 auto-script 线上网站后台",
+    "task-os 读取这些概要，并在前端打标记状态",
+    "概要分散到各主题池，之后从池子里实际研究"
+  ],
+  "statuses": [
+    {
+      "id": "pending_extract",
+      "name": "待提取"
+    },
+    {
+      "id": "pending_review",
+      "name": "待复核"
+    },
+    {
+      "id": "pending_research",
+      "name": "待研究"
+    },
+    {
+      "id": "practiced",
+      "name": "已实践"
+    }
+  ],
+  "topics": [
+    {
+      "topic_id": "crypto_trading",
+      "code": "01",
+      "name": "币圈运营与交易",
+      "aliases": [
+        "币圈操作与交易"
+      ],
+      "badge": "高价值",
+      "subtopics": [
+        {
+          "subtopic_id": "kol-cross-check",
+          "name": "KOL 信号收集与交叉验证"
+        },
+        {
+          "subtopic_id": "crypto-news-sentiment",
+          "name": "币圈重要消息、市场情绪"
+        },
+        {
+          "subtopic_id": "auto-trade-strategy",
+          "name": "自动化交易与策略研究"
+        },
+        {
+          "subtopic_id": "trade-agent-tools",
+          "name": "交易 Agent、数据分析工具"
+        },
+        {
+          "subtopic_id": "crypto-content-monetize",
+          "name": "币圈内容运营与变现"
+        }
+      ]
+    },
+    {
+      "topic_id": "automated_trading",
+      "code": "02",
+      "name": "自动化交易与 Agent",
+      "aliases": [
+        "自动化交易"
+      ],
+      "subtopics": [
+        {
+          "subtopic_id": "auto-trade-framework",
+          "name": "自动化交易框架"
+        },
+        {
+          "subtopic_id": "open-agent-projects",
+          "name": "开源 Agent 项目"
+        },
+        {
+          "subtopic_id": "multi-agent",
+          "name": "多 Agent 协作"
+        },
+        {
+          "subtopic_id": "backtest-optimize",
+          "name": "策略回测与优化"
+        },
+        {
+          "subtopic_id": "data-workflow",
+          "name": "数据获取与自动化工作流"
+        }
+      ]
+    },
+    {
+      "topic_id": "online_monetization",
+      "code": "03",
+      "name": "网络赚钱与商业模式",
+      "subtopics": [
+        {
+          "subtopic_id": "overseas-cases",
+          "name": "海外赚钱案例"
+        },
+        {
+          "subtopic_id": "micro-saas",
+          "name": "微 SaaS 商业模式"
+        },
+        {
+          "subtopic_id": "indie-income",
+          "name": "独立开发者收入案例"
+        },
+        {
+          "subtopic_id": "seo-traffic",
+          "name": "SEO 与流量变现"
+        },
+        {
+          "subtopic_id": "affiliate-sub-digital",
+          "name": "联盟营销、订阅、数字产品"
+        }
+      ]
+    },
+    {
+      "topic_id": "website_demand_dev",
+      "code": "04",
+      "name": "网站需求发现与软件开发",
+      "subtopics": [
+        {
+          "subtopic_id": "google-trends-seo",
+          "name": "Google Trends、SEO 需求"
+        },
+        {
+          "subtopic_id": "reddit-twitter-pain",
+          "name": "Reddit、Twitter 用户痛点"
+        },
+        {
+          "subtopic_id": "github-oss",
+          "name": "GitHub 开源项目"
+        },
+        {
+          "subtopic_id": "overseas-tool-sites",
+          "name": "海外工具站机会"
+        },
+        {
+          "subtopic_id": "site-dev-templates",
+          "name": "网站开发技术与模板"
+        }
+      ]
+    }
+  ],
+  "tasks": [],
+  "items": [],
+  "ingest": {
+    "request": {
+      "agent_id": "crypto_researcher",
+      "items": [
+        {
+          "source_url": "https://x.com/example/status/123",
+          "platform": "twitter",
+          "title": "BTC 大周期反转策略",
+          "author": "example",
+          "raw_content": "原始抓取内容……",
+          "topic_id": "crypto_trading",
+          "tags": [
+            "BTC",
+            "反转策略"
+          ],
+          "summary": "研究 BTC 大周期超跌后的反转机会。",
+          "key_points": [
+            "日线判断趋势",
+            "4小时寻找入场形态"
+          ],
+          "value_score": 85,
+          "related_task_ids": [
+            "task_001"
+          ]
+        }
+      ]
+    },
+    "response": {
+      "success": true,
+      "results": [
+        {
+          "item_id": "item_001",
+          "status": "created"
+        }
+      ]
+    },
+    "catalog": {
+      "topics": [
+        {
+          "topic_id": "crypto_trading",
+          "name": "币圈操作与交易"
+        },
+        {
+          "topic_id": "automated_trading",
+          "name": "自动化交易"
+        }
+      ],
+      "tasks": [
+        {
+          "task_id": "task_001",
+          "title": "研究大周期反转策略"
+        }
+      ]
+    },
+    "note": "以上 ingest 三段是接口数据结构示例，不是已入库的信息。items 与 tasks 仍为空，页面计数为 0。写入成功后返回的 item_id 作为条目标识；处理状态用 statuses（待提取、待复核、待研究、已实践），与返回里的 created 不是同一套状态。"
+  },
+  "remote": {
+    "enabled": false,
+    "note": "概要计划由其他 agent 经 API 写入 python-ai-operate，线上通过 frp 读取，接口形态参考 auto-script 的 taskos-live-feed（GET /queue/priority）。目前还没有独立的高价值概要接口，所以本页先读仓库里的这份快照。items 为空时，各项计数为 0，不使用界面示意数字。"
+  }
+}

@@ -1,10 +1,5 @@
-# 资产研究本地快照
+# 资产研究本地快照（已下线 Web 页）
 
-供 task-os「资产研究」页离线读取，默认不推 GitHub Pages。
+此前供 task-os「资产研究」顶栏 tab 离线读取；该 tab 已移除（高价值内容见顶栏 `#highvalue` / `high-value.md`）。
 
-| 文件 | 内容 |
-|---|---|
-| `vol-2026-12-07-1032.json` | 主要资产/一二梯队波动 + 反转样本（冻结 2026-12-07 10:32:26 香港时间） |
-| `oi-anomaly.json` | 小币种 OI/热榜：下午 smart_boards + 当晚 live anomalies |
-
-打开：`index.html#asset-research/vol` 或 `#asset-research/oi`。
+JSON 仍保留在仓库供本机脚本或查阅，不再随 GitHub Pages 展示。

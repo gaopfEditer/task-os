@@ -598,24 +598,48 @@
     .day.kev::after { height: 2px; }
   }
 
-  /* 资产研究 */
-  .ar-callout { background: #fff8c5; border: 1px solid #d4a72c; border-radius: 8px; padding: 8px 12px; margin: 0 0 10px; color: #7d4e00; font-size: 13px; }
-  .ar-seg { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
-  .ar-seg-btn { background: #fff; }
-  .ar-seg-btn.on { background: #ddf4ff; border-color: #54aeff; color: #0550ae; font-weight: 600; }
-  .ar-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 10px; }
-  .ar-bar input[type=search] { flex: 1 1 220px; max-width: 360px; }
-  .ar-table-wrap { overflow: auto; border: 1px solid var(--border); border-radius: 8px; background: #fff; margin: 0 0 14px; max-height: 70vh; }
-  .ar-table { border-collapse: collapse; width: 100%; font-size: 12px; }
-  .ar-table th, .ar-table td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; white-space: nowrap; vertical-align: top; }
-  .ar-table th { position: sticky; top: 0; background: #f6f8fa; z-index: 1; font-weight: 600; color: var(--muted); }
-  .ar-table td.num, .ar-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
-  .ar-table .ar-sortable { cursor: pointer; }
-  .ar-table .ar-sortable:hover { color: var(--text); }
-  .ar-table .ar-warn { color: var(--orange); font-weight: 600; }
-  .ar-table .ar-empty { text-align: center; color: var(--muted); white-space: normal; }
-  .ar-h3 { font-size: 13px; margin: 12px 0 6px; }
-  .ar-ul { margin: 0 0 12px; padding-left: 18px; color: var(--muted); font-size: 13px; }
+
+  /* ---------- 高价值 · 信息研究中心 ---------- */
+  .hvc-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+  .hvc-head h2 { margin: 0; }
+  .hvc-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .hvc-stat { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .hvc-stat .n { font-size: 26px; font-weight: 700; line-height: 1.15; }
+  .hvc-stat .l { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .hvc-stat.zero .n { color: var(--faint); }
+  .hvc-grid { display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr) minmax(180px, 220px); gap: 10px; align-items: start; }
+  .hvc-side, .hvc-main { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .hvc-side h3, .hvc-main h3 { font-size: 13px; margin: 0 0 8px; color: var(--muted); font-weight: 700; }
+  .hvc-theme { width: 100%; text-align: left; background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 7px 8px; margin-bottom: 4px; display: block; color: inherit; }
+  .hvc-theme:hover { border-color: var(--border); background: #f6f8fa; }
+  .hvc-theme.on { border-color: var(--accent); background: #f0f7ff; }
+  .hvc-theme .row { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .hvc-theme .name { font-weight: 600; font-size: 13px; }
+  .hvc-theme .cnt { background: #eef1f4; }
+  .hvc-topics { list-style: none; margin: 4px 0 6px; padding: 0 0 0 8px; }
+  .hvc-topics li { margin: 0; }
+  .hvc-topic { width: 100%; text-align: left; border: 0; background: transparent; color: var(--muted); font-size: 12px; padding: 3px 6px; border-radius: 4px; }
+  .hvc-topic:hover, .hvc-topic.on { color: var(--accent); background: #f0f7ff; }
+  .hvc-queue button { width: 100%; display: flex; justify-content: space-between; align-items: center; background: #f6f8fa; border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; margin-bottom: 6px; color: inherit; }
+  .hvc-queue button.on { border-color: var(--accent); background: #f0f7ff; }
+  .hvc-item { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; }
+  .hvc-item .ttl { font-weight: 600; margin-bottom: 4px; }
+  .hvc-item .sum { font-size: 13px; color: var(--text); white-space: pre-wrap; }
+  .hvc-item .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; align-items: center; }
+  .hvc-marks { display: flex; flex-wrap: wrap; gap: 4px; }
+  .hvc-marks button { font-size: 12px; padding: 2px 8px; border-radius: 12px; }
+  .hvc-marks button.on { background: #24292f; color: #fff; border-color: #24292f; }
+  .hvc-note { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+  .hvc-pipeline { margin: 0 0 12px; padding-left: 18px; color: var(--muted); font-size: 12px; }
+  .hvc-points { margin: 4px 0 0 18px; padding: 0; font-size: 13px; }
+  details.hvc-contract { margin: 0 0 12px; font-size: 12px; color: var(--muted); }
+  details.hvc-contract pre { white-space: pre-wrap; background: #f6f8fa; border: 1px solid var(--line); border-radius: 6px; padding: 8px; overflow: auto; }
+  details.hvc-notes { margin-top: 14px; }
+  @media (max-width: 900px) {
+    .hvc-grid { grid-template-columns: 1fr; }
+    .hvc-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
 </style>
 </head>
 <body>
@@ -636,7 +660,7 @@
   <a href="#bots" data-tab="bots">Bot</a>
   <a href="#memo" data-tab="memo">备忘清单</a>
   <a href="#livewatch" data-tab="livewatch">实时关注</a>
-  <a href="#asset-research" data-tab="asset-research">资产研究</a>
+  <a href="#highvalue" data-tab="highvalue">高价值</a>
 </nav>
 <main>
   <div id="msg"></div>
@@ -745,7 +769,6 @@
       <a href="#bots/collab" role="tab" data-botpane="collab" aria-selected="false">Bot 个人聚焦</a>
       <a href="#bots/work" role="tab" data-botpane="work" aria-selected="false">Bot 工作技能</a>
       <a href="#bots/creative" role="tab" data-botpane="creative" aria-selected="false">Bot 内容创意</a>
-      <a href="#bots/highvalue" role="tab" data-botpane="highvalue" aria-selected="false">高价值</a>
     </div>
     <div id="botsRolesPane">
       <div id="bots"><div class="nodata">加载中…</div></div>
@@ -761,10 +784,6 @@
     <div id="botsCreativePane" hidden>
       <p class="hint" style="margin:0 0 8px"><strong>grow·</strong> 运营七角色 · <code>data/grow-operations-board.json</code>：通用方法 + 业务配置（币圈/游戏/软件）、机会池、执行状态。</p>
       <div id="botCreative"><div id="botCreativeBar"></div><div id="botCreativeHost"><div class="nodata">加载中…</div></div></div>
-    </div>
-    <div id="botsHighValuePane" hidden>
-      <p class="hint" style="margin:0 0 8px"><strong>高价值</strong> · 整理高价值内容 · <code>high-value.md</code>：每条内容一个 <code>## </code> 标题，点「编辑」整篇编辑后保存到仓库。</p>
-      <div id="botHighValue"><div class="nodata">加载中…</div></div>
     </div>
   </section>
 
@@ -785,25 +804,17 @@
   </section>
 
 
-  <section class="tab" id="tab-asset-research">
-    <div class="focus-tabs" role="tablist" aria-label="资产研究">
-      <a href="#asset-research/vol" role="tab" data-ar-pane="vol" class="on" aria-selected="true">大涨大跌</a>
-      <a href="#asset-research/oi" role="tab" data-ar-pane="oi" aria-selected="false">小币种 OI 异动</a>
-    </div>
-    <div id="arVolPane">
-      <h2 class="pagetitle">大涨大跌 · 波动与反转样本</h2>
-      <p class="hint" style="margin:0 0 8px">冻结快照 <code>2026-12-07-1032</code>，数据文件 <code>data/asset-research/vol-2026-12-07-1032.json</code>。频次不是期望、不是交易建议。</p>
-      <div id="arVolHost"><div class="nodata">加载中…</div></div>
-    </div>
-    <div id="arOiPane" hidden>
-      <h2 class="pagetitle">小币种 OI 异动</h2>
-      <p class="hint" style="margin:0 0 8px">EzRadar / realtime-oi-anomaly 研究数据：下午热榜 + 本机补拉的异动流。文件 <code>data/asset-research/oi-anomaly.json</code>。OI 单独不给方向；线上观察池 API 仍 404。</p>
-      <div id="arOiHost"><div class="nodata">加载中…</div></div>
-    </div>
+  <section class="tab" id="tab-highvalue">
+    <div id="hvCenter"><div class="nodata">加载中…</div></div>
+    <details class="hvc-notes">
+      <summary>高价值笔记 · <code>high-value.md</code></summary>
+      <p class="hint" style="margin:8px 0">每条内容一个 <code>## </code> 标题，点「编辑」整篇编辑后保存到仓库。</p>
+      <div id="hvHost"><div class="nodata">加载中…</div></div>
+    </details>
   </section>
 
   <footer>
-    数据来源：仓库 <a href="https://github.com/gaopfEditer/task-os">gaopfEditer/task-os</a> 的 <code>index.md</code>、<code>log.csv</code> 与 <code>daily/</code>、<code>weekly/</code>、<code>monthly/</code>、<code>behavior.md</code>、<code>areas.md</code>、<code>annotations.json</code>、<code>memo.md</code>、<code>insights.md</code>、<code>bots.md</code>、<code>data/command-center.json</code>（驾驶舱）、<code>data/business-function-board.json</code>、<code>data/work-skills-board.json</code>、<code>data/grow-operations-board.json</code>（Bot 子页）、只读的 <code>docs/</code>（专题文档），以及只读的 <code>info/resources.md</code>（资讯创作官维护）、本地研究数据 <code>data/asset-research/</code>（资产研究）。日志时间按 log.csv 原样显示（UTC+8）。
+    数据来源：仓库 <a href="https://github.com/gaopfEditer/task-os">gaopfEditer/task-os</a> 的 <code>index.md</code>、<code>log.csv</code> 与 <code>daily/</code>、<code>weekly/</code>、<code>monthly/</code>、<code>behavior.md</code>、<code>areas.md</code>、<code>annotations.json</code>、<code>memo.md</code>、<code>high-value.md</code>（高价值笔记）、<code>data/high-value/research-center.json</code>（信息研究中心）、<code>insights.md</code>、<code>bots.md</code>、<code>data/command-center.json</code>（驾驶舱）、<code>data/business-function-board.json</code>、<code>data/work-skills-board.json</code>、<code>data/grow-operations-board.json</code>（Bot 子页）、只读的 <code>docs/</code>（专题文档），以及只读的 <code>info/resources.md</code>（资讯创作官维护）。日志时间按 log.csv 原样显示（UTC+8）。
   </footer>
 </main>
 <div id="dayPop" class="daypop" role="dialog" hidden></div>
@@ -861,7 +872,6 @@
 </dialog>
 
 <script src="function-board.js"></script>
-<script src="asset-research.js"></script>
 <script>
 (function () {
   'use strict';
@@ -923,15 +933,7 @@
     detail: { show: { ops: true, orders: true, overseas: true, dayidea: true }, from: '', to: '', q: '', loading: false, loadGen: 0 },
     preview: { from: '', to: '', showPlan: false, loading: false, loadGen: 0 },
     insights: { status: '', text: '', parsed: null, error: '' },
-    liveWatch: { status: '', data: null, error: '', q: '', cat: '', range: 'today', gen: 0 },
-    assetResearch: {
-      pane: 'vol',
-      vol: { status: '', data: null, error: '', gen: 0 },
-      oi: { status: '', data: null, error: '', gen: 0 },
-      volView: 'reversal', volTf: '1h', volUni: 'crypto', volQ: '',
-      oiView: 'anomalies', oiBoard: 'afternoon_1h', oiKind: 'all', oiQ: '', oiSort: 'ts', oiSortDir: 'desc',
-      bound: false
-    }
+    liveWatch: { status: '', data: null, error: '', q: '', cat: '', range: 'today', gen: 0 }
   };
   var $ = function (id) { return document.getElementById(id); };
 
@@ -1088,6 +1090,7 @@
     else if (resume === 'growboard') saveBotCreative();
     else if (resume === 'memo') saveMemo();
     else if (resume === 'highvalue') saveHv();
+    else if (resume === 'highvalue-marks') saveHvcMarks();
     else if (resume === 'ann') saveAnn();
     else if (resume) saveEdit();
     else refreshTokenHints();
@@ -3852,22 +3855,20 @@
     return r ? r.name : roleId;
   }
   function openBotsPane(pane) {
-    state.botsPane = (pane === 'collab' || pane === 'work' || pane === 'creative' || pane === 'highvalue') ? pane : 'roles';
+    state.botsPane = (pane === 'collab' || pane === 'work' || pane === 'creative') ? pane : 'roles';
     document.querySelectorAll('[data-botpane]').forEach(function (a) {
       var on = a.getAttribute('data-botpane') === state.botsPane;
       a.classList.toggle('on', on);
       a.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    var rp = $('botsRolesPane'), cp = $('botsCollabPane'), wp = $('botsWorkPane'), gp = $('botsCreativePane'), hp = $('botsHighValuePane');
+    var rp = $('botsRolesPane'), cp = $('botsCollabPane'), wp = $('botsWorkPane'), gp = $('botsCreativePane');
     if (rp) rp.hidden = state.botsPane !== 'roles';
     if (cp) cp.hidden = state.botsPane !== 'collab';
     if (wp) wp.hidden = state.botsPane !== 'work';
     if (gp) gp.hidden = state.botsPane !== 'creative';
-    if (hp) hp.hidden = state.botsPane !== 'highvalue';
     if (state.botsPane === 'collab') { renderBotCollab(); loadBotCollab(); }
     else if (state.botsPane === 'work') { renderBotWork(); loadBotWork(); }
     else if (state.botsPane === 'creative') { renderBotCreative(); loadBotCreative(); }
-    else if (state.botsPane === 'highvalue') { if (!hvEditorActive()) renderHv(); loadHv(); }
     else { if (!botsEditorActive()) renderBots(); loadBots(); if (state.areas.status === '') loadAreas().then(function () { if (state.tab === 'bots' && state.botsPane === 'roles' && !botsEditorActive()) renderBots(); }); }
   }
   function loadBotCollab(force) {
@@ -4292,11 +4293,284 @@
     });
   }
 
+  // ---------- 高价值 · 信息研究中心 data/high-value/research-center.json ----------
+  var HVC_PATH = 'data/high-value/research-center.json';
+  var HVC_MARK_KEY = 'taskos.highvalue.researchMarks';
+  state.hvc = { status: '', data: null, error: '', themeId: '', topicId: '', statusId: '', marks: {}, sha: null, saving: false, flash: null, dirty: false };
+  function hvcShown() { return state.tab === 'highvalue'; }
+  function hvcLoadMarks() {
+    try {
+      var raw = localStorage.getItem(HVC_MARK_KEY);
+      var obj = raw ? JSON.parse(raw) : {};
+      state.hvc.marks = obj && typeof obj === 'object' && !Array.isArray(obj) ? obj : {};
+    } catch (x) { state.hvc.marks = {}; }
+  }
+  function hvcSaveMarks() {
+    try { localStorage.setItem(HVC_MARK_KEY, JSON.stringify(state.hvc.marks || {})); } catch (x) {}
+  }
+  function hvcStatuses(data) {
+    var list = data && Array.isArray(data.statuses) ? data.statuses : [];
+    if (list.length) return list;
+    return [
+      { id: 'pending_extract', name: '待提取' },
+      { id: 'pending_review', name: '待复核' },
+      { id: 'pending_research', name: '待研究' },
+      { id: 'practiced', name: '已实践' }
+    ];
+  }
+  function hvcPools(data) {
+    if (data && Array.isArray(data.topics) && data.topics.length) return data.topics;
+    if (data && Array.isArray(data.themes)) return data.themes;
+    return [];
+  }
+  function hvcPoolId(th) { return String((th && (th.topic_id || th.id)) || ''); }
+  function hvcSubtopics(th) {
+    if (!th) return [];
+    if (Array.isArray(th.subtopics)) return th.subtopics;
+    if (Array.isArray(th.topics)) return th.topics;
+    return [];
+  }
+  function hvcSubId(tp) { return String((tp && (tp.subtopic_id || tp.id)) || ''); }
+  function hvcItemId(it) { return String((it && (it.item_id || it.id)) || ''); }
+  function hvcItemPoolId(it) {
+    if (!it) return '';
+    if (it.topic_id) return String(it.topic_id);
+    return String(it.theme_id || '');
+  }
+  function hvcItemSubId(it) { return String((it && (it.subtopic_id || '')) || ''); }
+  function hvcItems(data) {
+    var items = data && Array.isArray(data.items) ? data.items : [];
+    var marks = state.hvc.marks || {};
+    return items.map(function (it) {
+      if (!it || typeof it !== 'object') return null;
+      var id = hvcItemId(it);
+      var copy = {};
+      Object.keys(it).forEach(function (k) { copy[k] = it[k]; });
+      if (!copy.status) copy.status = 'pending_extract';
+      if (id && Object.prototype.hasOwnProperty.call(marks, id)) copy.status = marks[id];
+      return copy;
+    }).filter(Boolean);
+  }
+  function hvcCount(items, pred) {
+    var n = 0;
+    items.forEach(function (it) { if (pred(it)) n++; });
+    return n;
+  }
+  function hvcThemeName(data, id) {
+    var themes = hvcPools(data);
+    for (var i = 0; i < themes.length; i++) if (themes[i] && hvcPoolId(themes[i]) === id) return themes[i].name || id;
+    return id || '';
+  }
+  function hvcTopicName(data, themeId, topicId) {
+    var themes = hvcPools(data);
+    for (var i = 0; i < themes.length; i++) {
+      var th = themes[i];
+      if (!th) continue;
+      if (themeId && hvcPoolId(th) !== themeId) continue;
+      var topics = hvcSubtopics(th);
+      for (var j = 0; j < topics.length; j++) if (topics[j] && hvcSubId(topics[j]) === topicId) return topics[j].name || topicId;
+    }
+    return topicId || '';
+  }
+  function hvcTaskTitle(data, taskId) {
+    var tasks = data && Array.isArray(data.tasks) ? data.tasks : [];
+    for (var i = 0; i < tasks.length; i++) if (tasks[i] && String(tasks[i].task_id || '') === String(taskId)) return tasks[i].title || taskId;
+    return taskId;
+  }
+  function hvcStatusName(data, id) {
+    var list = hvcStatuses(data);
+    for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === id) return list[i].name || id;
+    return id || '未标记';
+  }
+  function renderHvc() {
+    var el = $('hvCenter');
+    if (!el) return;
+    var C = state.hvc;
+    if (C.status === 'loading' || C.status === '') { el.innerHTML = '<div class="nodata">正在读取信息研究中心…</div>'; return; }
+    if (C.status === 'error') { el.innerHTML = '<div class="msg error">读取信息研究中心失败：' + esc(C.error) + '</div>'; return; }
+    var data = C.data || { themes: [], items: [], statuses: [] };
+    var themes = hvcPools(data);
+    var items = hvcItems(data);
+    var statuses = hvcStatuses(data);
+    var total = items.length;
+    var review = hvcCount(items, function (it) { return it.status === 'pending_review'; });
+    var research = hvcCount(items, function (it) { return it.status === 'pending_research'; });
+    var h = '';
+    h += '<div class="hvc-head"><h2 class="pagetitle">信息研究中心</h2>';
+    h += '<span class="hint">顶栏「高价值」· 数据 <code>data/high-value/research-center.json</code></span></div>';
+    if (Array.isArray(data.pipeline) && data.pipeline.length) {
+      h += '<ol class="hvc-pipeline">';
+      data.pipeline.forEach(function (step) { h += '<li>' + esc(step) + '</li>'; });
+      h += '</ol>';
+    }
+    if (data.ingest) {
+      h += '<details class="hvc-contract"><summary>接口数据结构（示例，不是已入库信息）</summary>';
+      h += '<p>写入：<code>agent_id</code> 和 <code>items</code>（<code>source_url</code>、<code>platform</code>、<code>title</code>、<code>author</code>、<code>raw_content</code>、<code>topic_id</code>、<code>tags</code>、<code>summary</code>、<code>key_points</code>、<code>value_score</code>、<code>related_task_ids</code>）。返回：<code>success</code>、<code>results[].item_id</code>、<code>results[].status=created</code>。目录：<code>topics[].topic_id</code> / <code>name</code>，<code>tasks[].task_id</code> / <code>title</code>。</p>';
+      h += '<pre>' + esc(JSON.stringify({ request: data.ingest.request, response: data.ingest.response, catalog: data.ingest.catalog }, null, 2)) + '</pre>';
+      h += '</details>';
+    }
+    if (C.flash) h += '<div class="msg ' + C.flash.kind + '">' + C.flash.text + '</div>';
+    h += '<div class="hvc-stats">';
+    h += '<div class="hvc-stat' + (total ? '' : ' zero') + '"><div class="n">' + total + '</div><div class="l">累计信息</div></div>';
+    h += '<div class="hvc-stat' + (review ? '' : ' zero') + '"><div class="n">' + review + '</div><div class="l">待复核</div></div>';
+    h += '<div class="hvc-stat' + (research ? '' : ' zero') + '"><div class="n">' + research + '</div><div class="l">待研究</div></div>';
+    h += '<div class="hvc-stat"><div class="n">' + themes.length + '</div><div class="l">研究主题</div></div>';
+    h += '</div>';
+    h += '<div class="hvc-grid">';
+    h += '<aside class="hvc-side"><h3>主题导航</h3>';
+    h += '<button type="button" class="hvc-theme' + (!C.themeId ? ' on' : '') + '" data-hvc="theme" data-theme=""><span class="row"><span class="name">全部主题</span><span class="cnt">' + total + ' 条</span></span></button>';
+    themes.forEach(function (th) {
+      if (!th) return;
+      var pid = hvcPoolId(th);
+      var n = hvcCount(items, function (it) { return hvcItemPoolId(it) === pid; });
+      var on = C.themeId === pid && !C.topicId;
+      h += '<button type="button" class="hvc-theme' + (on ? ' on' : '') + '" data-hvc="theme" data-theme="' + esc(pid) + '"><span class="row"><span class="name">' + esc((th.code ? th.code + '. ' : '') + (th.name || th.id)) + (th.badge ? ' <span class="badge">' + esc(th.badge) + '</span>' : '') + '</span><span class="cnt">' + n + ' 条</span></span></button>';
+      var topics = hvcSubtopics(th);
+      if (topics.length) {
+        h += '<ul class="hvc-topics">';
+        topics.forEach(function (tp) {
+          if (!tp) return;
+          var sid = hvcSubId(tp);
+          var tn = hvcCount(items, function (it) { return hvcItemPoolId(it) === pid && hvcItemSubId(it) === sid; });
+          var ton = C.themeId === pid && C.topicId === sid;
+          h += '<li><button type="button" class="hvc-topic' + (ton ? ' on' : '') + '" data-hvc="topic" data-theme="' + esc(pid) + '" data-topic="' + esc(sid) + '">' + esc(tp.name || sid) + ' · ' + tn + '</button></li>';
+        });
+        h += '</ul>';
+      }
+    });
+    h += '</aside>';
+    var filtered = items.filter(function (it) {
+      if (C.themeId && hvcItemPoolId(it) !== C.themeId) return false;
+      if (C.topicId && hvcItemSubId(it) !== C.topicId) return false;
+      if (C.statusId && it.status !== C.statusId) return false;
+      return true;
+    });
+    h += '<div class="hvc-main"><h3>池内概要' + (C.themeId ? ' · ' + esc(hvcThemeName(data, C.themeId)) : '') + (C.topicId ? ' · ' + esc(hvcTopicName(data, C.themeId, C.topicId)) : '') + (C.statusId ? ' · ' + esc(hvcStatusName(data, C.statusId)) : '') + '</h3>';
+    if (!filtered.length) {
+      h += '<div class="nodata">这个池子还没有概要。概要写入后会出现在这里，可以按状态打标记。</div>';
+    } else {
+      filtered.forEach(function (it) {
+        var id = hvcItemId(it);
+        var poolId = hvcItemPoolId(it);
+        var subId = hvcItemSubId(it);
+        h += '<article class="hvc-item">';
+        h += '<div class="ttl">' + esc(it.title || '未命名概要') + '</div>';
+        if (it.summary) h += '<div class="sum">' + esc(it.summary) + '</div>';
+        if (Array.isArray(it.key_points) && it.key_points.length) {
+          h += '<ul class="hvc-points">';
+          it.key_points.forEach(function (kp) { h += '<li>' + esc(kp) + '</li>'; });
+          h += '</ul>';
+        }
+        h += '<div class="meta"><span class="tag">' + esc(hvcThemeName(data, poolId)) + '</span>';
+        if (subId) h += '<span class="tag">' + esc(hvcTopicName(data, poolId, subId)) + '</span>';
+        h += '<span class="spill">' + esc(hvcStatusName(data, it.status)) + '</span>';
+        if (it.value_score != null && it.value_score !== '') h += '<span class="tag">价值分 ' + esc(it.value_score) + '</span>';
+        if (it.platform) h += '<span class="tag">' + esc(it.platform) + '</span>';
+        if (it.author) h += '<span class="tag">' + esc(it.author) + '</span>';
+        if (it.agent_id) h += '<span class="tag">' + esc(it.agent_id) + '</span>';
+        if (Array.isArray(it.tags)) it.tags.forEach(function (tg) { h += '<span class="tag">' + esc(tg) + '</span>'; });
+        if (Array.isArray(it.related_task_ids)) it.related_task_ids.forEach(function (tid) { h += '<span class="tag">' + esc(hvcTaskTitle(data, tid)) + '</span>'; });
+        if (it.source_url) h += '<a href="' + esc(it.source_url) + '" target="_blank" rel="noopener">来源</a>';
+        h += '</div>';
+        h += '<div class="hvc-marks" style="margin-top:6px">';
+        statuses.forEach(function (st) {
+          if (!st) return;
+          h += '<button type="button" data-hvc="mark" data-id="' + esc(id) + '" data-status="' + esc(st.id) + '"' + (it.status === st.id ? ' class="on"' : '') + '>' + esc(st.name) + '</button>';
+        });
+        h += '</div></article>';
+      });
+    }
+    h += '<div class="actions" style="margin-top:8px">';
+    h += '<button type="button" data-hvc="save"' + (C.saving || !C.dirty ? ' disabled' : '') + '>' + (C.saving ? '保存中…' : '保存标记到仓库') + '</button>';
+    h += tokenHint();
+    h += '</div></div>';
+    h += '<aside class="hvc-side hvc-queue"><h3>信息处理队列</h3>';
+    statuses.forEach(function (st) {
+      if (!st) return;
+      var n = hvcCount(items, function (it) { return it.status === st.id; });
+      h += '<button type="button" data-hvc="status" data-status="' + esc(st.id) + '"' + (C.statusId === st.id ? ' class="on"' : '') + '><span>' + esc(st.name) + '</span><span class="cnt">' + n + '</span></button>';
+    });
+    h += '</aside></div>';
+    el.innerHTML = h;
+  }
+  function loadHvc(force) {
+    var C = state.hvc;
+    if (!force && (C.status === 'ok' || C.status === 'loading')) return Promise.resolve();
+    C.status = 'loading';
+    hvcLoadMarks();
+    return loadFile(HVC_PATH).then(function (res) {
+      C.data = parseRepoJson(res.text, HVC_PATH);
+      C.status = 'ok';
+      C.error = '';
+    }, function (e) {
+      C.status = 'error';
+      C.error = e && e.message ? e.message : String(e);
+    }).then(function () { if (hvcShown()) renderHvc(); });
+  }
+  function hvcApplyMark(id, status) {
+    if (!id || !status) return;
+    state.hvc.marks[id] = status;
+    state.hvc.dirty = true;
+    hvcSaveMarks();
+    renderHvc();
+  }
+  function hvcMergedData() {
+    var data = state.hvc.data ? JSON.parse(JSON.stringify(state.hvc.data)) : { items: [] };
+    var marks = state.hvc.marks || {};
+    if (Array.isArray(data.items)) {
+      data.items.forEach(function (it) {
+        if (it && it.id && Object.prototype.hasOwnProperty.call(marks, it.id)) it.status = marks[it.id];
+      });
+    }
+    return data;
+  }
+  function saveHvcMarks() {
+    var C = state.hvc;
+    if (C.saving || !C.dirty) return;
+    if (!requestTokenForSave('highvalue-marks', '保存状态标记需要 GitHub 令牌，填好后会自动继续保存。')) return;
+    C.saving = true; C.flash = null; renderHvc();
+    api('GET', repoPath + '/contents/' + HVC_PATH + '?ref=' + BRANCH).then(function (res) {
+      var sha = null, remoteText = '';
+      if (res.status === 404) { sha = null; }
+      else if (!res.ok || !res.json) throw new Error(apiErrText(res));
+      else { sha = res.json.sha; remoteText = b64ToUtf8(res.json.content || ''); }
+      var base = remoteText ? parseRepoJson(remoteText, HVC_PATH) : (C.data || {});
+      var marks = C.marks || {};
+      if (Array.isArray(base.items)) {
+        base.items.forEach(function (it) {
+          var id = hvcItemId(it);
+          if (it && id && Object.prototype.hasOwnProperty.call(marks, id)) it.status = marks[id];
+        });
+      }
+      var body = { message: '高价值：更新信息研究中心状态标记', content: utf8ToB64(JSON.stringify(base, null, 2) + '\n'), branch: BRANCH };
+      if (sha) body.sha = sha;
+      return api('PUT', repoPath + '/contents/' + HVC_PATH, body).then(function (put) {
+        C.saving = false;
+        if (put.ok && put.json && put.json.content) {
+          C.data = base;
+          C.sha = put.json.content.sha;
+          C.dirty = false;
+          C.marks = {};
+          hvcSaveMarks();
+          var commit = put.json.commit && put.json.commit.sha ? put.json.commit.sha : '';
+          C.flash = { kind: 'ok', text: '状态标记已保存到仓库' + (commit ? '（' + esc(commit.slice(0, 7)) + '）' : '') + '。' };
+          return renderHvc();
+        }
+        C.flash = { kind: 'error', text: '保存失败：' + esc(apiErrText(put)) };
+        renderHvc();
+      });
+    }).catch(function (err) {
+      C.saving = false;
+      C.flash = { kind: 'error', text: '保存失败：' + esc(err && err.message || String(err)) };
+      renderHvc();
+    });
+  }
+
   // ---------- Bot → 高价值: high-value.md (one "## " per item), whole-file editor (same pattern as 备忘清单 memo.md) ----------
   var HV_PATH = 'high-value.md';
-  var HV_STARTER = '# 高价值\n\n用来整理高价值内容。看板「Bot → 高价值」子页签（`#bots/highvalue`）读取并编辑此文件。每条内容一个 `## ` 标题，下面写正文（可附来源链接、日期、标签、为什么有价值）。\n';
+  var HV_STARTER = '# 高价值\n\n用来整理高价值内容。顶栏「高价值」页（`#highvalue`）读取并编辑此文件。每条内容一个 `## ` 标题，下面写正文（可附来源链接、日期、标签、为什么有价值）。\n';
   state.hv = { status: '', text: '', sha: null, error: '', edit: null, flash: null, closed: {} };
-  function hvShown() { return state.tab === 'bots' && state.botsPane === 'highvalue'; }
+  function hvShown() { return state.tab === 'highvalue'; }
   function loadHv(force) {
     var H = state.hv;
     if (!force && (H.status === 'ok' || H.status === 'missing' || H.status === 'loading')) return Promise.resolve();
@@ -4308,7 +4582,7 @@
   function hvEditorActive() { return !!(state.hv.edit && !state.hv.edit.loading && $('hvText')); }
   function hasHvDraft() { try { return localStorage.getItem(DRAFT_KEY + 'highvalue') != null; } catch (x) { return false; } }
   function renderHv() {
-    var H = state.hv, el = $('botHighValue'), e = H.edit, h = '';
+    var H = state.hv, el = $('hvHost'), e = H.edit, h = '';
     if (!el) return;
     if (H.status === 'loading' || H.status === '') { el.innerHTML = '<div class="nodata">正在读取 high-value.md…</div>'; return; }
     var p = parseMemo(H.text);
@@ -5582,101 +5856,6 @@
   }
 
 
-  // ---------- 资产研究 data/asset-research/ ----------
-  function openAssetResearch(pane) {
-    var AR = window.TaskAssetResearch;
-    var p = AR ? AR.openPane(pane) : (pane === 'oi' ? 'oi' : 'vol');
-    state.assetResearch.pane = p;
-    var want = '#asset-research/' + p;
-    if (location.hash !== want) history.replaceState(null, '', want);
-    if (p === 'oi') { renderAssetOi(); loadAssetOi(); }
-    else { renderAssetVol(); loadAssetVol(); }
-    bindAssetResearch();
-  }
-  function bindAssetResearch() {
-    var S = state.assetResearch;
-    if (S.bound) return;
-    var root = $('tab-asset-research');
-    if (!root || !window.TaskAssetResearch) return;
-    S.bound = true;
-    window.TaskAssetResearch.bind(root, state, function (ev) {
-      function keepFocus(id, val) {
-        var el = $(id);
-        if (!el) return;
-        var start = el.selectionStart, end = el.selectionEnd;
-        el.focus();
-        try { el.setSelectionRange(start, end); } catch (e) {}
-      }
-      if (ev.type === 'seg') {
-        if (ev.name === 'volView') S.volView = ev.value;
-        if (ev.name === 'volTf') S.volTf = ev.value;
-        if (ev.name === 'volUni') S.volUni = ev.value;
-        if (ev.name === 'oiView') S.oiView = ev.value;
-        if (ev.name === 'oiBoard') S.oiBoard = ev.value;
-        if (ev.name === 'oiKind') S.oiKind = ev.value;
-        if (S.pane === 'oi') renderAssetOi(); else renderAssetVol();
-        return;
-      }
-      if (ev.type === 'volQ') { S.volQ = ev.value; renderAssetVol(); keepFocus('arVolQ'); return; }
-      if (ev.type === 'oiQ') { S.oiQ = ev.value; renderAssetOi(); keepFocus('arOiQ'); return; }
-      if (ev.type === 'sort') {
-        if (S.oiSort === ev.key) S.oiSortDir = S.oiSortDir === 'asc' ? 'desc' : 'asc';
-        else { S.oiSort = ev.key; S.oiSortDir = 'desc'; }
-        renderAssetOi();
-      }
-    });
-  }
-  function renderAssetVol() {
-    if (window.TaskAssetResearch) window.TaskAssetResearch.renderVol(state);
-  }
-  function renderAssetOi() {
-    if (window.TaskAssetResearch) window.TaskAssetResearch.renderOi(state);
-  }
-  function loadAssetVol(force) {
-    var V = state.assetResearch.vol;
-    if (!force && (V.status === 'ok' || V.status === 'missing' || V.status === 'loading')) { renderAssetVol(); return Promise.resolve(); }
-    V.status = 'loading'; V.gen++;
-    var gen = V.gen;
-    renderAssetVol();
-    var path = (window.TaskAssetResearch && window.TaskAssetResearch.VOL_PATH) || 'data/asset-research/vol-2026-12-07-1032.json';
-    return loadFile(path).then(function (res) {
-      if (gen !== V.gen) return;
-      try { V.data = parseRepoJson(res.text, '波动快照'); V.status = 'ok'; V.error = ''; }
-      catch (e) {
-        if (e && e.status === 404) { V.status = 'missing'; V.data = null; V.error = ''; }
-        else { V.status = 'error'; V.error = (e && e.message) || 'JSON 解析失败'; V.data = null; }
-      }
-      renderAssetVol();
-    }, function (e) {
-      if (gen !== V.gen) return;
-      if (e.status === 404) { V.status = 'missing'; V.data = null; V.error = ''; }
-      else { V.status = 'error'; V.error = e.message; }
-      renderAssetVol();
-    });
-  }
-  function loadAssetOi(force) {
-    var O = state.assetResearch.oi;
-    if (!force && (O.status === 'ok' || O.status === 'missing' || O.status === 'loading')) { renderAssetOi(); return Promise.resolve(); }
-    O.status = 'loading'; O.gen++;
-    var gen = O.gen;
-    renderAssetOi();
-    var path = (window.TaskAssetResearch && window.TaskAssetResearch.OI_PATH) || 'data/asset-research/oi-anomaly.json';
-    return loadFile(path).then(function (res) {
-      if (gen !== O.gen) return;
-      try { O.data = parseRepoJson(res.text, 'OI异动'); O.status = 'ok'; O.error = ''; }
-      catch (e) {
-        if (e && e.status === 404) { O.status = 'missing'; O.data = null; O.error = ''; }
-        else { O.status = 'error'; O.error = (e && e.message) || 'JSON 解析失败'; O.data = null; }
-      }
-      renderAssetOi();
-    }, function (e) {
-      if (gen !== O.gen) return;
-      if (e.status === 404) { O.status = 'missing'; O.data = null; O.error = ''; }
-      else { O.status = 'error'; O.error = e.message; }
-      renderAssetOi();
-    });
-  }
-
   // ---------- routing ----------
   function setTab(tab) {
     state.tab = tab;
@@ -5708,8 +5887,12 @@
       parts[0] = 'detail';
       history.replaceState(null, '', '#detail');
     }
+    if (parts[0] === 'asset-research' || (parts[0] === 'bots' && parts[1] === 'highvalue')) {
+      parts[0] = 'highvalue';
+      history.replaceState(null, '', '#highvalue');
+    }
     var focusView = FOCUS_VIEWS[parts[0]];
-    var tab = focusView ? 'focus' : (['cockpit', 'board', 'calendar', 'detail', 'memo', 'docs', 'resources', 'bots', 'livewatch', 'asset-research'].indexOf(parts[0]) >= 0 ? parts[0] : 'cockpit');
+    var tab = focusView ? 'focus' : (['cockpit', 'board', 'calendar', 'detail', 'memo', 'docs', 'resources', 'bots', 'livewatch', 'highvalue'].indexOf(parts[0]) >= 0 ? parts[0] : 'cockpit');
     setTab(tab);
     if (tab === 'cockpit') { renderCockpit(); loadCommandCenter(); }
     if (tab === 'board') renderBoardTab();
@@ -5735,15 +5918,12 @@
     }
     if (tab === 'resources') { renderResources(); loadResources(); }
     if (tab === 'bots') {
-      state.botsPane = parts[1] === 'collab' ? 'collab' : parts[1] === 'work' ? 'work' : parts[1] === 'creative' ? 'creative' : parts[1] === 'highvalue' ? 'highvalue' : 'roles';
+      state.botsPane = parts[1] === 'collab' ? 'collab' : parts[1] === 'work' ? 'work' : parts[1] === 'creative' ? 'creative' : 'roles';
       openBotsPane(state.botsPane);
       if (parts[1] === 'creative' && location.hash !== '#bots/creative') history.replaceState(null, '', '#bots/creative');
     }
     if (tab === 'livewatch') { renderLiveWatch(); loadLiveWatch(); }
-    if (tab === 'asset-research') {
-      state.assetResearch.pane = parts[1] === 'oi' ? 'oi' : 'vol';
-      openAssetResearch(state.assetResearch.pane);
-    }
+    if (tab === 'highvalue') { if (!hvEditorActive()) renderHv(); loadHv(); renderHvc(); loadHvc(); }
   }
   function shiftMonth(n) {
     state.month = new Date(state.month.getFullYear(), state.month.getMonth() + n, 1);
@@ -5957,7 +6137,7 @@
     else if (act === 'cancel') { try { localStorage.removeItem(DRAFT_KEY + 'memo'); } catch (x) {} M.edit = null; renderMemo(); }
   });
   $('memo').addEventListener('toggle', function (ev) { var d = ev.target; if (d.classList && d.classList.contains('area')) state.memo.closed[d.getAttribute('data-name')] = !d.open; }, true);
-  $('botHighValue').addEventListener('click', function (ev) {
+  $('hvHost').addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-hvact],[data-hv],[data-act="settings"]'); if (!b) return;
     if (b.hasAttribute('data-hv')) { var d = $('hv-' + b.getAttribute('data-hv')); if (d) { d.open = true; d.scrollIntoView({ block: 'start', behavior: 'smooth' }); } return; }
     if (b.getAttribute('data-act') === 'settings') { state.pendingSave = false; openSettings(); return; }
@@ -5966,7 +6146,23 @@
     else if (act === 'save') saveHv();
     else if (act === 'cancel') { try { localStorage.removeItem(DRAFT_KEY + 'highvalue'); } catch (x) {} H.edit = null; renderHv(); }
   });
-  $('botHighValue').addEventListener('toggle', function (ev) { var d = ev.target; if (d.classList && d.classList.contains('area')) state.hv.closed[d.getAttribute('data-name')] = !d.open; }, true);
+  $('hvHost').addEventListener('toggle', function (ev) { var d = ev.target; if (d.classList && d.classList.contains('area')) state.hv.closed[d.getAttribute('data-name')] = !d.open; }, true);
+  $('tab-highvalue').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-hvc]');
+    if (!b) return;
+    var act = b.getAttribute('data-hvc');
+    var C = state.hvc;
+    if (act === 'theme') { C.themeId = b.getAttribute('data-theme') || ''; C.topicId = ''; renderHvc(); return; }
+    if (act === 'topic') { C.themeId = b.getAttribute('data-theme') || ''; C.topicId = b.getAttribute('data-topic') || ''; renderHvc(); return; }
+    if (act === 'status') {
+      var st = b.getAttribute('data-status') || '';
+      C.statusId = C.statusId === st ? '' : st;
+      renderHvc();
+      return;
+    }
+    if (act === 'mark') { hvcApplyMark(b.getAttribute('data-id') || '', b.getAttribute('data-status') || ''); return; }
+    if (act === 'save') saveHvcMarks();
+  });
   $('bots').addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-bact],[data-bot],[data-goarea],[data-act="settings"]'); if (!b) return;
     if (b.hasAttribute('data-bot')) { var d = $('bot-' + b.getAttribute('data-bot')); if (d) { d.open = true; d.scrollIntoView({ block: 'start', behavior: 'smooth' }); } return; }
@@ -6017,10 +6213,6 @@
     C.data.meta.user_directive = ($('cockpitDirective') && $('cockpitDirective').value || '').trim();
     touchCmdDirty();
     renderCockpit();
-  });
-  $('tab-asset-research').addEventListener('click', function (ev) {
-    var arPane = ev.target.closest('[data-ar-pane]');
-    if (arPane) { ev.preventDefault(); openAssetResearch(arPane.getAttribute('data-ar-pane')); return; }
   });
   $('tab-bots').addEventListener('click', function (ev) {
     var pane = ev.target.closest('[data-botpane]');
@@ -6219,7 +6411,7 @@
     getToken: getToken, setToken: setToken, probeTokenStorage: probeTokenStorage, TOKEN_KEY: TOKEN_KEY,
     renderMd: renderMd, gitBlobSha: gitBlobSha, sectionEmpty: sectionEmpty, dueInfo: dueInfo, dayTasks: dayTasks, dayMentions: dayMentions, isoWeek: isoWeek, weekMonday: weekMonday, periodTitle: periodTitle, parseNote: parseNote, serializeNote: serializeNote, noteMatches: noteMatches, parseAreas: parseAreas, areasHtml: areasHtml, parseBots: parseBots, botsSplit: botsSplit, botEdges: botEdges, botMatch: botMatch, BOTS_STARTER: BOTS_STARTER, parseInsights: parseInsights, parseResources: parseResources, renderDetailFeed: renderDetailFeed, datesInRange: datesInRange, splitTags: splitTags, resUrl: resUrl, keyEvents: keyEvents, truncLines: truncLines, dayPopHtml: dayPopHtml, relDayWord: relDayWord, firstLine: firstLine,
     ann: { path: ANN_PATH, parse: annParse, serialize: annSerialize, findQuote: annFindQuote, paint: annPaintDoc, frame: annFrame, mutate: annMutate, items: function () { return (state.ann.data && state.ann.data.items) || []; } },
-    excerpt: excerpt, addDays: addDays, metaText: metaText, API: API, state: state, dayNeedsLoad: dayNeedsLoad, dayInfo: dayInfo, loadDay: loadDay, openAssetResearch: openAssetResearch, loadAssetVol: loadAssetVol, loadAssetOi: loadAssetOi,
+    excerpt: excerpt, addDays: addDays, metaText: metaText, API: API, state: state, dayNeedsLoad: dayNeedsLoad, dayInfo: dayInfo, loadDay: loadDay,
     shortDotDate: shortDotDate, defaultPreviewRange: defaultPreviewRange, previewDayBody: previewDayBody, renderSimplePreview: renderSimplePreview };
   function hydrateTokenFromKeychain() {
     if (!IS_TAURI) return Promise.resolve();
