@@ -11,6 +11,7 @@ import {
   queueLimitForRange,
   STORAGE_KEYS,
   describeItem,
+  splitCopyOpenNotionalMultipleLine,
   resolveFeedOrigin,
   isCdpRunSummary,
   isCdpFeedFragment,
@@ -87,6 +88,15 @@ import {
   copyTradingDisplayMergeKey,
   mergeNearbyCopyTradingForDisplay,
   formatCopyTradingAddOnMarker,
+  COPY_POSITION_REMAINING_FULL_THRESHOLD,
+  computeCopyTradingPositionStateByItemId,
+  computeCopyTradingLegDepthByItemId,
+  formatCopyOpenMultipleLabel,
+  copyTradingLegDepthForDisplayItem,
+  copyDirectionPnlPct,
+  formatCopyPnlPctDisplay,
+  formatCopyContentRefForDisplay,
+  resolveCopyCloseDisplayMetrics,
   mergeFeedCatalogSources,
   formatSourceStatsSuffix,
   formatSourceNameWithStats,
@@ -366,6 +376,116 @@ test('mergeNearbyCopyTradingForDisplay clusters PEPE close legs within 1h with �
   );
   assert.match(formatCopyTradingAddOnMarker(meta), /^（\+1）12-01 21:39$/);
   assert.equal(copyTradingDisplayMergeKey(older), copyTradingDisplayMergeKey(newer));
+});
+
+test('copy trading leg depth labels open adds and close reduces stack', () => {
+  const lead = 'copy_lead_alpha';
+  const mkOpen = (id, iso) => ({
+    id,
+    source: lead,
+    createdAt: iso,
+    card: { symbol: 'TRUSTUSDT', direction: '做多', text: '倍数：0.45（本笔开仓价值 100 / 平均 220）' },
+    meta: { via: 'copy_trading' },
+  });
+  const mkClose = (id, iso) => ({
+    id,
+    source: lead,
+    createdAt: iso,
+    card: { symbol: 'TRUSTUSDT', direction: '做多', text: '倍数：0.13（本笔开仓价值 30 / 平均 220）' },
+    meta: { via: 'copy_trading', isClose: true, event: 'copy_close' },
+  });
+  const o1 = mkOpen('o1', '2026-12-11T09:00:00.000Z');
+  const o2 = mkOpen('o2', '2026-12-11T09:10:00.000Z');
+  const c1 = mkClose('c1', '2026-12-11T09:15:00.000Z');
+  const depths = computeCopyTradingLegDepthByItemId([o1, o2, c1]);
+  assert.equal(depths.o1, 1);
+  assert.equal(depths.o2, 2);
+  assert.equal(depths.c1, 1);
+  assert.equal(formatCopyOpenMultipleLabel('0.45', depths.o2, false), '0.45 (2)');
+  assert.equal(formatCopyOpenMultipleLabel('0.13', depths.c1, true), '0.13 (1)');
+  const packed = mergeNearbyCopyTradingForDisplay([o2, o1]);
+  packed.itemById = { o1, o2 };
+  const shown = packed.items[0];
+  const legN = copyTradingLegDepthForDisplayItem(shown, depths, packed.mergeById, packed.itemById);
+  assert.equal(legN, 2);
+});
+
+test('copy trading position state tracks weighted avg and partial vs full close', () => {
+  const lead = 'copy_lead_trust';
+  const mkOpen = (id, iso, entry, mult) => ({
+    id,
+    source: lead,
+    createdAt: iso,
+    card: {
+      symbol: 'TRUSTUSDT',
+      direction: '做多',
+      entry: String(entry),
+      text: `倍数：${mult}（本笔开仓价值 100 / 平均 220）`,
+    },
+    meta: { via: 'copy_trading' },
+  });
+  const mkClose = (id, iso, exit, mult, extraMeta = {}) => ({
+    id,
+    source: lead,
+    createdAt: iso,
+    card: {
+      symbol: 'TRUSTUSDT',
+      direction: '做多',
+      entry: String(exit),
+      text: `倍数：${mult}（本笔开仓价值 30 / 平均 220）`,
+    },
+    meta: { via: 'copy_trading', isClose: true, event: 'copy_close', closePx: exit, ...extraMeta },
+  });
+  const o1 = mkOpen('o1', '2026-12-11T09:00:00.000Z', 0.08, 0.45);
+  const o2 = mkOpen('o2', '2026-12-11T09:10:00.000Z', 0.082, 0.45);
+  const c1 = mkClose('c1', '2026-12-11T09:15:00.000Z', 0.08059, 0.13);
+  const states = computeCopyTradingPositionStateByItemId([o1, o2, c1]);
+  assert.ok(states.o2.avgEntryPx > 0.08 && states.o2.avgEntryPx < 0.082);
+  assert.equal(states.o2.legCount, 2);
+  assert.equal(states.c1.closeKind, 'partial');
+  assert.equal(states.c1.exitPx, 0.08059);
+  assert.ok(states.c1.avgEntryPx > 0);
+  const pnl = copyDirectionPnlPct('做多', states.c1.avgEntryPx, states.c1.exitPx);
+  assert.ok(pnl != null);
+  assert.equal(formatCopyPnlPctDisplay(pnl).includes('%'), true);
+  const viewClose = describeItem(c1, '');
+  assert.equal(viewClose.entry, '');
+  const oOnly = mkOpen('o', '2026-12-11T09:00:00.000Z', 0.08, 0.45);
+  const cBig = mkClose('c', '2026-12-11T09:15:00.000Z', 0.081, 0.4);
+  const stFull = computeCopyTradingPositionStateByItemId([oOnly, cBig]);
+  assert.equal(stFull.c.closeKind, 'full');
+  assert.equal(stFull.c.legCount, 0);
+  assert.equal(COPY_POSITION_REMAINING_FULL_THRESHOLD, 0.2);
+});
+
+test('copy close without open legs in queue still shows entry exit and pnl from feed meta', () => {
+  const closeOnly = {
+    id: 'c-trust',
+    source: 'copy_lead_alpha',
+    createdAt: '2026-12-11T09:15:00.000Z',
+    card: {
+      symbol: 'TRUSTUSDT',
+      direction: '做多',
+      entry: '0.08059',
+      title: 'Alpha猎手2026 【平仓】TRUSTUSDT 做多 → 平 0.08059',
+      text: '📈 TRUSTUSDT 做多\n出场：0.08059 USDT',
+      cardId: 'dfe1afdcdf9919f9ebba',
+    },
+    meta: {
+      via: 'copy_trading',
+      isClose: true,
+      event: 'copy_close',
+      avgEntryPx: 0.0812,
+      closePx: 0.08059,
+      yield_pct: -0.75,
+      cardId: 'dfe1afdcdf9919f9ebba',
+    },
+  };
+  const m = resolveCopyCloseDisplayMetrics(closeOnly, null);
+  assert.equal(m.exitPx, 0.08059);
+  assert.equal(m.avgEntryPx, 0.0812);
+  assert.equal(m.pnlPct, -0.75);
+  assert.equal(formatCopyContentRefForDisplay('dfe1afdcdf9919f9ebba'), '…9f9ebba');
 });
 
 test('mergeNearbyCopyTradingForDisplay merges same key when another lead sits between', () => {
@@ -1948,4 +2068,47 @@ test('live priority_card schedules coalesced footer render instead of immediate 
     footer.indexOf('function startAutoscriptFeed')
   );
   assert.match(autoscriptWs, /scheduleCoalescedRender\(\)/);
+});
+
+test('跟单气泡：倍数行从正文移除，数值放到 priority-item-meta 末尾', () => {
+  const body = [
+    '📈 SNDKUSDT 做多',
+    '入场：90.5 USDT',
+    '开单价值：543000.00 USDT',
+    '倍数：3.27（本笔开仓价值 543000 / 平均开仓价值 165803.8 USDT，上月日历月）',
+  ].join('\n');
+  const item = {
+    id: 'copy:close:copy_lead_liuyuan:1',
+    source: 'copy_lead_liuyuan',
+    createdAt: '2026-12-10T06:00:00.000Z',
+    card: { title: '鎏渊 【平仓】SNDKUSDT 做多 → 平 90.5', text: body },
+    meta: { kind: 'card', via: 'copy_trading', event: 'copy_close', isClose: true },
+  };
+  const view = describeItem(item, '鎏渊');
+  // 标题与正文之间沿用原有的空格拼接（shortText 一直是 title + ' ' + body）
+  assert.equal(view.text, [
+    '鎏渊 【平仓】SNDKUSDT 做多 → 平 90.5' + ' ' + '📈 SNDKUSDT 做多',
+    '出场：90.5 USDT',
+    '开单价值：543000.00 USDT',
+  ].join('\n'));
+  assert.equal(view.openNotionalMultiple, '3.27');
+
+  const noMultiple = describeItem({ ...item, card: { title: item.card.title, text: '📈 SNDKUSDT 做多' } }, '鎏渊');
+  assert.equal(noMultiple.openNotionalMultiple, '');
+
+  // 其它以「倍数：」开头、但不是 auto-script 倍数行的内容不删
+  const other = splitCopyOpenNotionalMultipleLine('倍数：2 倍杠杆');
+  assert.deepEqual(other, { text: '倍数：2 倍杠杆', multiple: '' });
+
+  // 超过 160 字的正文：先去掉倍数行再截断，倍数仍能取到
+  const long = 'x'.repeat(170) + '\n倍数：0.08（本笔开仓价值 305.2 / 平均开仓价值 3598.8 USDT，上月日历月）';
+  const longSplit = splitCopyOpenNotionalMultipleLine(long);
+  assert.equal(longSplit.multiple, '0.08');
+  assert.equal(longSplit.text, 'x'.repeat(170));
+
+  const footer = readFileSync(new URL('./priority-footer.js', import.meta.url), 'utf8');
+  const render = footer.slice(footer.indexOf('function renderList()'), footer.indexOf('function prepareTextFolds('));
+  const multipleAt = render.indexOf("openMultiple.className = 'priority-copy-multiple'");
+  const metaAppendAt = render.indexOf('article.appendChild(meta);');
+  assert.ok(multipleAt > 0 && metaAppendAt > multipleAt, '倍数数值应在 meta 追加到 article 之前加入 meta');
 });

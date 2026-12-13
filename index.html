@@ -31,9 +31,96 @@
   header button:hover { background: #444c56; }
   header button.ghost { background: none; border-color: transparent; color: #c9d1d9; padding: 5px 6px; font-size: 13px; }
   header button.ghost:hover { color: #fff; background: none; text-decoration: underline; }
-  nav.tabs { display: flex; gap: 4px; padding: 0 16px; background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 5; }
-  nav.tabs a { padding: 10px 14px; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; font-weight: 600; }
+  nav.tabs { display: flex; align-items: stretch; justify-content: space-between; gap: 8px; padding: 0 16px; background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 5; }
+  nav.tabs .tabs-left, nav.tabs .tabs-right { display: flex; gap: 4px; flex-wrap: wrap; align-items: stretch; }
+  nav.tabs .tabs-right { margin-left: auto; }
+  nav.tabs a { padding: 10px 14px; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; font-weight: 600; white-space: nowrap; }
   nav.tabs a.active { color: var(--text); border-bottom-color: #fd8c73; }
+  /* ---------- 币圈操作 ---------- */
+  .co-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .co-card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .co-card h3 { margin: 0 0 8px; font-size: 14px; }
+  .co-card label { display: block; font-size: 12px; color: var(--muted); margin: 6px 0 2px; }
+  .co-card input, .co-card select, .co-card textarea { width: 100%; box-sizing: border-box; }
+  .co-card .co-usdt { font-size: 22px; font-weight: 700; }
+  .co-card .co-usdt.empty { color: var(--faint); font-size: 14px; font-weight: 600; }
+  .co-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+  .co-toolbar .hint { margin: 0; }
+  .co-section { margin: 0 0 18px; }
+  .co-section > h2 { font-size: 16px; margin: 0 0 8px; }
+  .co-table { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--card); }
+  .co-table th, .co-table td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .co-table th { background: #f6f8fa; font-size: 12px; color: var(--muted); }
+  .co-table input, .co-table select { width: 100%; box-sizing: border-box; min-width: 72px; }
+  .co-chat { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 280px); gap: 10px; }
+  .co-chat-log { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px; min-height: 220px; max-height: 420px; overflow: auto; }
+  .co-msg { margin: 0 0 8px; padding: 8px 10px; border-radius: 6px; font-size: 13px; white-space: pre-wrap; }
+  .co-msg.user { background: #f0f7ff; border: 1px solid #d0e3ff; }
+  .co-msg.assistant { background: #f6f8fa; border: 1px solid var(--border); }
+  .co-msg.system { background: #fff8e6; border: 1px solid #f0d78c; color: #6b5a1e; }
+  .co-chat-cfg { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .co-chat-cfg label { display: block; font-size: 12px; color: var(--muted); margin: 6px 0 2px; }
+  .co-chat-cfg input { width: 100%; box-sizing: border-box; }
+  .co-compose { display: flex; gap: 8px; margin-top: 8px; }
+  .co-compose textarea { flex: 1; min-height: 64px; }
+  .co-status { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .co-status.ok { color: #1a7f37; }
+  .co-status.err { color: #cf222e; }
+  @media (max-width: 900px) {
+    .co-chat { grid-template-columns: 1fr; }
+    nav.tabs { flex-direction: column; gap: 0; }
+    nav.tabs .tabs-right { margin-left: 0; border-top: 1px solid var(--border); }
+  }
+  /* ---------- 币圈操作 · 控件样式（覆盖浏览器原生外观） ---------- */
+  #tab-cryptoops input:not([type=file]), #tab-cryptoops select, #tab-cryptoops textarea {
+    -webkit-appearance: none; -moz-appearance: none; appearance: none;
+    font: inherit; font-size: 13px; line-height: 1.4; color: var(--text);
+    padding: 6px 10px; min-height: 32px; background-color: #fff;
+    border: 1px solid var(--border); border-radius: 7px; box-shadow: inset 0 1px 1px rgba(31,35,40,.04);
+    outline: none; transition: border-color .12s ease, box-shadow .12s ease;
+  }
+  #tab-cryptoops input::placeholder, #tab-cryptoops textarea::placeholder { color: var(--faint); opacity: 1; }
+  #tab-cryptoops input:not([type=file]):hover, #tab-cryptoops select:hover, #tab-cryptoops textarea:hover { border-color: #afb8c1; }
+  #tab-cryptoops input:not([type=file]):focus, #tab-cryptoops select:focus, #tab-cryptoops textarea:focus {
+    border-color: var(--accent); box-shadow: 0 0 0 3px rgba(9,105,218,.18);
+  }
+  #tab-cryptoops input[type=number] { -moz-appearance: textfield; font-variant-numeric: tabular-nums; }
+  #tab-cryptoops input[type=number]::-webkit-outer-spin-button, #tab-cryptoops input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  #tab-cryptoops select {
+    padding-right: 28px; cursor: pointer;
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%23656d76' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 9px center; background-size: 12px;
+  }
+  #tab-cryptoops input[type=date] {
+    position: relative; padding-right: 30px; min-width: 150px;
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16'%3E%3Crect x='1.5' y='3' width='13' height='11.5' rx='2' fill='none' stroke='%23656d76' stroke-width='1.3'/%3E%3Cpath d='M1.5 6.5h13M5 1.5v3M11 1.5v3' fill='none' stroke='%23656d76' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 9px center; background-size: 14px;
+  }
+  #tab-cryptoops input[type=date]::-webkit-calendar-picker-indicator {
+    position: absolute; right: 0; top: 0; width: 30px; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer;
+  }
+  #tab-cryptoops input[type=date]::-webkit-datetime-edit { padding: 0; }
+  #tab-cryptoops input[type=date]::-webkit-datetime-edit-fields-wrapper { padding: 0; }
+  #tab-cryptoops textarea { resize: vertical; min-height: 72px; padding: 8px 10px; }
+  #tab-cryptoops .co-card input, #tab-cryptoops .co-card select { width: 100%; }
+  #tab-cryptoops .co-table { border: 1px solid var(--border); border-radius: 8px; border-collapse: separate; border-spacing: 0; overflow: hidden; }
+  #tab-cryptoops .co-table th, #tab-cryptoops .co-table td { border: 0; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); vertical-align: middle; }
+  #tab-cryptoops .co-table th:last-child, #tab-cryptoops .co-table td:last-child { border-right: 0; }
+  #tab-cryptoops .co-table tbody tr:last-child td { border-bottom: 0; }
+  #tab-cryptoops .co-table th { background: #f6f8fa; padding: 7px 8px; white-space: nowrap; }
+  #tab-cryptoops .co-table input, #tab-cryptoops .co-table select { padding: 4px 8px; min-height: 28px; background-color: #fbfcfd; }
+  #tab-cryptoops .co-table select { padding-right: 24px; background-position: right 7px center; }
+  #tab-cryptoops .co-table input:focus, #tab-cryptoops .co-table select:focus { background-color: #fff; }
+  #tab-cryptoops button { -webkit-appearance: none; appearance: none; font-size: 13px; border-radius: 7px; padding: 5px 12px; transition: background-color .12s ease, border-color .12s ease; }
+  #tab-cryptoops button:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(9,105,218,.22); }
+  #tab-cryptoops .co-table button { padding: 2px 9px; font-size: 12px; color: var(--red); background: #fff; border-color: var(--border); }
+  #tab-cryptoops .co-table button:hover { background: #ffebe9; border-color: #ff8182; }
+  #tab-cryptoops .co-filebtn { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; font-size: 13px; padding: 5px 12px; border: 1px solid var(--border); border-radius: 7px; background: #f6f8fa; color: var(--text); }
+  #tab-cryptoops .co-filebtn:hover { background: #eaeef2; }
+  #tab-cryptoops .co-toolbar label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+  #tab-cryptoops .co-section { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  #tab-cryptoops .co-card { background: #fbfcfd; }
+  #tab-cryptoops .co-subtabs { margin-top: 4px; }
   main { padding: 12px 16px 32px; max-width: 1600px; margin: 0 auto; }
   .tab { display: none; } .tab.active { display: block; }
   .msg { padding: 8px 12px; border-radius: 6px; margin: 8px 0; font-size: 13px; }
@@ -650,17 +737,22 @@
   <button id="openSettings" type="button" class="ghost" title="设置 GitHub 令牌">⚙ 设置</button>
 </header>
 <nav class="tabs">
-  <a href="#cockpit" data-tab="cockpit">驾驶舱</a>
-  <a href="#board" data-tab="board">看板</a>
-  <a href="#calendar" data-tab="calendar">日历</a>
-  <a href="#focus" data-tab="focus">关注领域</a>
-  <a href="#detail" data-tab="detail">明细扩展</a>
-  <a href="#docs" data-tab="docs">文档资源</a>
-  <a href="#resources" data-tab="resources">资源</a>
-  <a href="#bots" data-tab="bots">Bot</a>
-  <a href="#memo" data-tab="memo">备忘清单</a>
-  <a href="#livewatch" data-tab="livewatch">实时关注</a>
-  <a href="#highvalue" data-tab="highvalue">高价值</a>
+  <div class="tabs-left">
+    <a href="#cockpit" data-tab="cockpit">驾驶舱</a>
+    <a href="#board" data-tab="board">看板</a>
+    <a href="#calendar" data-tab="calendar">日历</a>
+    <a href="#focus" data-tab="focus">关注领域</a>
+    <a href="#detail" data-tab="detail">明细扩展</a>
+    <a href="#docs" data-tab="docs">文档资源</a>
+    <a href="#resources" data-tab="resources">资源</a>
+    <a href="#memo" data-tab="memo">备忘清单</a>
+    <a href="#livewatch" data-tab="livewatch">实时关注</a>
+  </div>
+  <div class="tabs-right">
+    <a href="#bots" data-tab="bots">Bot</a>
+    <a href="#highvalue" data-tab="highvalue">高价值</a>
+    <a href="#cryptoops" data-tab="cryptoops">币圈操作</a>
+  </div>
 </nav>
 <main>
   <div id="msg"></div>
@@ -813,8 +905,88 @@
     </details>
   </section>
 
+  <section class="tab" id="tab-cryptoops">
+    <div class="co-toolbar">
+      <h2 class="pagetitle" style="margin:0">币圈操作</h2>
+      <button type="button" class="primary" id="coSave">保存到本机</button>
+      <button type="button" id="coReload">重新加载</button>
+      <button type="button" id="coExport">导出 JSON</button>
+      <label class="co-filebtn">
+        导入 JSON<input type="file" id="coImport" accept="application/json,.json" hidden>
+      </label>
+      <span class="hint" id="coSaveHint">账户 / 规划 / 日记录可直接改；保存优先写入本机 data/crypto_ops.json（需可写本地服务），并备份到浏览器 localStorage。不写 GitHub。</span>
+    </div>
+    <p class="co-status" id="coStatus"></p>
+
+    <div class="focus-tabs co-subtabs" role="tablist" aria-label="币圈操作">
+      <a href="#cryptoops" role="tab" data-copane="accounts" class="on" aria-selected="true">账户与规划</a>
+      <a href="#cryptoops/daily" role="tab" data-copane="daily" aria-selected="false">日操作记录</a>
+      <a href="#cryptoops/chat" role="tab" data-copane="chat" aria-selected="false">聊天维护</a>
+    </div>
+
+    <div id="coPaneAccounts" class="co-pane">
+      <div class="co-section">
+        <h2>账户情况（USDT）</h2>
+        <p class="hint" style="margin:0 0 8px">交易所：Bitget / Binance / OKX / WEEX / Gate。余额留空表示未填写，不要编造数字。风格用于区分短线 / 长线 / 混合账户。</p>
+        <div class="co-grid" id="coAccounts"></div>
+      </div>
+
+      <div class="co-section">
+        <h2>规划</h2>
+        <p class="hint" style="margin:0 0 8px">每笔多少 U、预期最大亏损、盈利目标；以及符合 / 不符合预期的笔数。可维护多条短线、长线、混合规划。</p>
+        <div style="overflow:auto">
+          <table class="co-table" id="coPlans"><thead></thead><tbody></tbody></table>
+        </div>
+        <div style="margin-top:8px"><button type="button" id="coAddPlan">+ 加一条规划</button></div>
+      </div>
+    </div>
+
+    <div id="coPaneDaily" class="co-pane" hidden>
+      <div class="co-section">
+        <h2>日操作记录</h2>
+        <div class="co-toolbar" style="margin-bottom:8px">
+          <label>日期 <input type="date" id="coDayDate" aria-label="日操作日期"></label>
+          <button type="button" id="coAddDayRow">+ 加一条当日记录</button>
+        </div>
+        <div style="overflow:auto">
+          <table class="co-table" id="coDaily"><thead></thead><tbody></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <div id="coPaneChat" class="co-pane" hidden>
+    <div class="co-section">
+      <h2>聊天维护（可配置模型）</h2>
+      <p class="hint" style="margin:0 0 8px">用自然语言描述要改的数据，由已配置的 OpenAI 兼容接口（含本机 Ollama）生成更新。接口地址与模型名、密钥只存在本机浏览器 localStorage，不会写进仓库。未配置前不会假装接通。</p>
+      <div class="co-chat">
+        <div>
+          <div class="co-chat-log" id="coChatLog"></div>
+          <div class="co-compose">
+            <textarea id="coChatInput" placeholder="例如：把 Bitget 的 USDT 改成 1200，短线规划每笔 50U、最大亏损 20U…"></textarea>
+            <button type="button" class="primary" id="coChatSend">发送</button>
+          </div>
+        </div>
+        <div class="co-chat-cfg">
+          <strong style="font-size:13px">模型配置</strong>
+          <label for="coBaseUrl">接口 Base URL</label>
+          <input id="coBaseUrl" type="url" placeholder="http://127.0.0.1:11434/v1" autocomplete="off">
+          <label for="coModel">模型名</label>
+          <input id="coModel" type="text" placeholder="llama3.2" autocomplete="off">
+          <label for="coApiKey">API Key（可选；本机 Ollama 可留空）</label>
+          <input id="coApiKey" type="password" placeholder="不会写入仓库" autocomplete="off">
+          <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" id="coCfgSave">保存配置</button>
+            <button type="button" id="coCfgTest">探测接口</button>
+          </div>
+          <p class="co-status" id="coCfgStatus"></p>
+        </div>
+      </div>
+    </div>
+    </div>
+  </section>
+
   <footer>
-    数据来源：仓库 <a href="https://github.com/gaopfEditer/task-os">gaopfEditer/task-os</a> 的 <code>index.md</code>、<code>log.csv</code> 与 <code>daily/</code>、<code>weekly/</code>、<code>monthly/</code>、<code>behavior.md</code>、<code>areas.md</code>、<code>annotations.json</code>、<code>memo.md</code>、<code>high-value.md</code>（高价值笔记）、<code>data/high-value/research-center.json</code>（信息研究中心）、<code>insights.md</code>、<code>bots.md</code>、<code>data/command-center.json</code>（驾驶舱）、<code>data/business-function-board.json</code>、<code>data/work-skills-board.json</code>、<code>data/grow-operations-board.json</code>（Bot 子页）、只读的 <code>docs/</code>（专题文档），以及只读的 <code>info/resources.md</code>（资讯创作官维护）。日志时间按 log.csv 原样显示（UTC+8）。
+    数据来源：仓库 <a href="https://github.com/gaopfEditer/task-os">gaopfEditer/task-os</a> 的 <code>index.md</code>、<code>log.csv</code> 与 <code>daily/</code>、<code>weekly/</code>、<code>monthly/</code>、<code>behavior.md</code>、<code>areas.md</code>、<code>annotations.json</code>、<code>memo.md</code>、<code>high-value.md</code>（高价值笔记）、<code>data/crypto_ops.json</code>（币圈操作）、<code>data/high-value/research-center.json</code>（信息研究中心）、<code>insights.md</code>、<code>bots.md</code>、<code>data/command-center.json</code>（驾驶舱）、<code>data/business-function-board.json</code>、<code>data/work-skills-board.json</code>、<code>data/grow-operations-board.json</code>（Bot 子页）、只读的 <code>docs/</code>（专题文档），以及只读的 <code>info/resources.md</code>（资讯创作官维护）。日志时间按 log.csv 原样显示（UTC+8）。
   </footer>
 </main>
 <div id="dayPop" class="daypop" role="dialog" hidden></div>
@@ -5856,6 +6028,526 @@
   }
 
 
+  // ---------- 币圈操作 data/crypto_ops.json + local save + chat ----------
+  var CRYPTO_OPS_PATH = 'data/crypto_ops.json';
+  var CO_LS_DATA = 'taskos.cryptoops.data';
+  var CO_LS_CFG = 'taskos.cryptoops.model';
+  var CO_STYLES = ['短线', '长线', '混合'];
+  var CO_EXCHANGES = ['bitget', 'binance', 'okx', 'weex', 'gate'];
+  state.cryptoOps = { status: '', error: '', data: null, dirty: false, writeOk: null, chat: [], cfgStatus: '', busy: false, pane: 'accounts' };
+
+  function coDefaultData() {
+    return {
+      updated_at: '',
+      accounts: CO_EXCHANGES.map(function (ex) {
+        return { exchange: ex, label: ex.charAt(0).toUpperCase() + ex.slice(1), usdt: null, style: '混合', note: '未填写' };
+      }),
+      plans: [
+        { id: 'default-short', account: '', style: '短线', per_trade_u: null, max_loss_u: null, take_profit_u: null, hits_ok: 0, hits_bad: 0, note: '' },
+        { id: 'default-long', account: '', style: '长线', per_trade_u: null, max_loss_u: null, take_profit_u: null, hits_ok: 0, hits_bad: 0, note: '' },
+        { id: 'default-mix', account: '', style: '混合', per_trade_u: null, max_loss_u: null, take_profit_u: null, hits_ok: 0, hits_bad: 0, note: '' }
+      ],
+      daily_ops: []
+    };
+  }
+  function coNormNum(v) {
+    if (v === '' || v == null) return null;
+    var n = Number(v);
+    return isFinite(n) ? n : null;
+  }
+  function coEnsure(data) {
+    var d = data && typeof data === 'object' ? data : coDefaultData();
+    if (!Array.isArray(d.accounts)) d.accounts = [];
+    CO_EXCHANGES.forEach(function (ex) {
+      if (!d.accounts.some(function (a) { return a && a.exchange === ex; })) {
+        d.accounts.push({ exchange: ex, label: ex, usdt: null, style: '混合', note: '未填写' });
+      }
+    });
+    d.accounts = d.accounts.filter(function (a) { return a && CO_EXCHANGES.indexOf(a.exchange) >= 0; });
+    if (!Array.isArray(d.plans)) d.plans = [];
+    if (!Array.isArray(d.daily_ops)) d.daily_ops = [];
+    return d;
+  }
+  function coSetStatus(text, cls) {
+    var el = $('coStatus');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'co-status' + (cls ? ' ' + cls : '');
+  }
+  function coReadCfg() {
+    try {
+      var raw = localStorage.getItem(CO_LS_CFG);
+      var j = raw ? JSON.parse(raw) : null;
+      if (!j || typeof j !== 'object') j = {};
+      return { baseUrl: String(j.baseUrl || '').trim(), model: String(j.model || '').trim(), apiKey: String(j.apiKey || '') };
+    } catch (e) { return { baseUrl: '', model: '', apiKey: '' }; }
+  }
+  function coWriteCfg(cfg) {
+    try {
+      localStorage.setItem(CO_LS_CFG, JSON.stringify({ baseUrl: String(cfg.baseUrl || '').trim(), model: String(cfg.model || '').trim(), apiKey: String(cfg.apiKey || '') }));
+      return true;
+    } catch (e) { return false; }
+  }
+  function coPaintCfg() {
+    var cfg = coReadCfg();
+    if ($('coBaseUrl')) $('coBaseUrl').value = cfg.baseUrl;
+    if ($('coModel')) $('coModel').value = cfg.model;
+    if ($('coApiKey')) $('coApiKey').value = cfg.apiKey;
+    var st = $('coCfgStatus');
+    if (st) {
+      st.textContent = state.cryptoOps.cfgStatus || (cfg.baseUrl && cfg.model ? '已保存本机配置（密钥仅在浏览器本地）。' : '尚未配置：请填写 Base URL 与模型名。未探测成功前不会调用模型。');
+      st.className = 'co-status' + (state.cryptoOps.cfgStatus && /失败|错误|无法/.test(state.cryptoOps.cfgStatus) ? ' err' : '');
+    }
+  }
+  function coIsLocalHost() { return /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname); }
+  function coProbeWrite() {
+    if (!coIsLocalHost()) { state.cryptoOps.writeOk = false; return Promise.resolve(false); }
+    return fetch('/__local_save_health', { cache: 'no-store' }).then(function (r) {
+      return r.ok ? r.json() : Promise.reject();
+    }).then(function (j) {
+      state.cryptoOps.writeOk = !!(j && j.write);
+      return state.cryptoOps.writeOk;
+    }, function () { state.cryptoOps.writeOk = false; return false; });
+  }
+  function coPersistLocalStorage(data) {
+    try { localStorage.setItem(CO_LS_DATA, JSON.stringify(data)); return true; } catch (e) { return false; }
+  }
+  function coLoadLocalStorage() {
+    try {
+      var raw = localStorage.getItem(CO_LS_DATA);
+      if (!raw) return null;
+      return coEnsure(JSON.parse(raw));
+    } catch (e) { return null; }
+  }
+  function coCollectFromDom() {
+    var C = state.cryptoOps;
+    var d = coEnsure(C.data || coDefaultData());
+    d.accounts = CO_EXCHANGES.map(function (ex) {
+      var usdtEl = $('co-usdt-' + ex), styleEl = $('co-style-' + ex), noteEl = $('co-note-' + ex), labelEl = $('co-label-' + ex);
+      var prev = (d.accounts || []).find(function (a) { return a.exchange === ex; }) || {};
+      return {
+        exchange: ex,
+        label: labelEl ? labelEl.value.trim() : (prev.label || ex),
+        usdt: usdtEl ? coNormNum(usdtEl.value) : (prev.usdt == null ? null : prev.usdt),
+        style: styleEl ? styleEl.value : (prev.style || '混合'),
+        note: noteEl ? noteEl.value : (prev.note || '')
+      };
+    });
+    var plans = [];
+    document.querySelectorAll('#coPlans tbody tr[data-plan-id]').forEach(function (tr) {
+      var id = tr.getAttribute('data-plan-id');
+      plans.push({
+        id: id,
+        account: (tr.querySelector('[data-f=account]') || {}).value || '',
+        style: (tr.querySelector('[data-f=style]') || {}).value || '混合',
+        per_trade_u: coNormNum((tr.querySelector('[data-f=per_trade_u]') || {}).value),
+        max_loss_u: coNormNum((tr.querySelector('[data-f=max_loss_u]') || {}).value),
+        take_profit_u: coNormNum((tr.querySelector('[data-f=take_profit_u]') || {}).value),
+        hits_ok: coNormNum((tr.querySelector('[data-f=hits_ok]') || {}).value) || 0,
+        hits_bad: coNormNum((tr.querySelector('[data-f=hits_bad]') || {}).value) || 0,
+        note: (tr.querySelector('[data-f=note]') || {}).value || ''
+      });
+    });
+    d.plans = plans;
+    var dateEl = $('coDayDate');
+    var day = dateEl && dateEl.value ? dateEl.value : todayStr();
+    var entries = [];
+    document.querySelectorAll('#coDaily tbody tr').forEach(function (tr) {
+      if (!tr.querySelector('[data-f=time]')) return;
+      entries.push({
+        time: (tr.querySelector('[data-f=time]') || {}).value || '',
+        exchange: (tr.querySelector('[data-f=exchange]') || {}).value || '',
+        action: (tr.querySelector('[data-f=action]') || {}).value || '',
+        size_u: coNormNum((tr.querySelector('[data-f=size_u]') || {}).value),
+        result: (tr.querySelector('[data-f=result]') || {}).value || '',
+        note: (tr.querySelector('[data-f=note]') || {}).value || ''
+      });
+    });
+    var others = (d.daily_ops || []).filter(function (x) { return x && x.date !== day; });
+    if (entries.length) others.push({ date: day, entries: entries });
+    others.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+    d.daily_ops = others;
+    d.updated_at = new Date().toISOString();
+    C.data = d;
+    C.dirty = true;
+    return d;
+  }
+  function coAccountsHtml(accounts) {
+    return accounts.map(function (a) {
+      var usdt = a.usdt;
+      var shown = (usdt == null || usdt === '') ? '<div class="co-usdt empty">未填写</div>' : '<div class="co-usdt">' + esc(String(usdt)) + ' <span style="font-size:12px;font-weight:600;color:var(--muted)">USDT</span></div>';
+      var styleOpts = CO_STYLES.map(function (s) {
+        return '<option value="' + esc(s) + '"' + (a.style === s ? ' selected' : '') + '>' + esc(s) + '</option>';
+      }).join('');
+      return '<div class="co-card" data-ex="' + esc(a.exchange) + '">' +
+        '<h3>' + esc(a.label || a.exchange) + ' <span class="hint">(' + esc(a.exchange) + ')</span></h3>' +
+        shown +
+        '<label>显示名</label><input id="co-label-' + esc(a.exchange) + '" value="' + esc(a.label || '') + '">' +
+        '<label>USDT 数量</label><input id="co-usdt-' + esc(a.exchange) + '" type="number" step="any" inputmode="decimal" placeholder="留空=未填写" value="' + (usdt == null ? '' : esc(String(usdt))) + '">' +
+        '<label>账户风格</label><select id="co-style-' + esc(a.exchange) + '">' + styleOpts + '</select>' +
+        '<label>备注</label><input id="co-note-' + esc(a.exchange) + '" value="' + esc(a.note || '') + '">' +
+        '</div>';
+    }).join('');
+  }
+  function coPlansHtml(plans) {
+    var head = '<tr><th>风格</th><th>关联账户</th><th>每笔 U</th><th>预期最大亏损</th><th>盈利目标</th><th>符合</th><th>不符合</th><th>备注</th><th></th></tr>';
+    var body = (plans || []).map(function (p) {
+      var styleOpts = CO_STYLES.map(function (s) {
+        return '<option value="' + esc(s) + '"' + (p.style === s ? ' selected' : '') + '>' + esc(s) + '</option>';
+      }).join('');
+      var accOpts = '<option value="">（未指定）</option>' + CO_EXCHANGES.map(function (ex) {
+        return '<option value="' + esc(ex) + '"' + (p.account === ex ? ' selected' : '') + '>' + esc(ex) + '</option>';
+      }).join('');
+      function cell(f, v, typ) {
+        return '<td><input data-f="' + f + '" type="' + (typ || 'text') + '"' + (typ === 'number' ? ' step="any" inputmode="decimal"' : '') + ' value="' + esc(v == null ? '' : String(v)) + '"></td>';
+      }
+      return '<tr data-plan-id="' + esc(p.id) + '">' +
+        '<td><select data-f="style">' + styleOpts + '</select></td>' +
+        '<td><select data-f="account">' + accOpts + '</select></td>' +
+        cell('per_trade_u', p.per_trade_u, 'number') +
+        cell('max_loss_u', p.max_loss_u, 'number') +
+        cell('take_profit_u', p.take_profit_u, 'number') +
+        cell('hits_ok', p.hits_ok, 'number') +
+        cell('hits_bad', p.hits_bad, 'number') +
+        cell('note', p.note, 'text') +
+        '<td><button type="button" data-co-del-plan="' + esc(p.id) + '">删</button></td></tr>';
+    }).join('');
+    return { head: head, body: body || '<tr><td colspan="9" class="nodata">还没有规划，点「加一条规划」。</td></tr>' };
+  }
+  function coDayEntries(data, day) {
+    var row = (data.daily_ops || []).find(function (x) { return x && x.date === day; });
+    return (row && Array.isArray(row.entries)) ? row.entries.slice() : [];
+  }
+  function coDailyHtml(entries) {
+    var head = '<tr><th>时间</th><th>交易所</th><th>动作</th><th>数量 U</th><th>结果</th><th>备注</th><th></th></tr>';
+    var body = (entries || []).map(function (e, i) {
+      var accOpts = '<option value="">（未指定）</option>' + CO_EXCHANGES.map(function (ex) {
+        return '<option value="' + esc(ex) + '"' + (e.exchange === ex ? ' selected' : '') + '>' + esc(ex) + '</option>';
+      }).join('');
+      return '<tr data-i="' + i + '">' +
+        '<td><input data-f="time" placeholder="HH:MM" value="' + esc(e.time || '') + '"></td>' +
+        '<td><select data-f="exchange">' + accOpts + '</select></td>' +
+        '<td><input data-f="action" value="' + esc(e.action || '') + '"></td>' +
+        '<td><input data-f="size_u" type="number" step="any" inputmode="decimal" value="' + esc(e.size_u == null ? '' : String(e.size_u)) + '"></td>' +
+        '<td><input data-f="result" placeholder="符合/不符合/观望…" value="' + esc(e.result || '') + '"></td>' +
+        '<td><input data-f="note" value="' + esc(e.note || '') + '"></td>' +
+        '<td><button type="button" data-co-del-day="' + i + '">删</button></td></tr>';
+    }).join('');
+    return { head: head, body: body || '<tr><td colspan="7" class="nodata">这一天还没有记录。</td></tr>' };
+  }
+  function openCryptoOpsPane(pane) {
+    var p = (pane === 'daily' || pane === 'chat') ? pane : 'accounts';
+    state.cryptoOps.pane = p;
+    document.querySelectorAll('[data-copane]').forEach(function (a) {
+      var on = a.getAttribute('data-copane') === p;
+      a.classList.toggle('on', on);
+      a.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    var pa = $('coPaneAccounts');
+    var pd = $('coPaneDaily');
+    var pc = $('coPaneChat');
+    if (pa) pa.hidden = p !== 'accounts';
+    if (pd) pd.hidden = p !== 'daily';
+    if (pc) pc.hidden = p !== 'chat';
+    var wantHash = p === 'accounts' ? '#cryptoops' : '#cryptoops/' + p;
+    if (location.hash !== wantHash && state.tab === 'cryptoops') {
+      history.replaceState(null, '', wantHash);
+    }
+  }
+  function coChatLogHtml() {
+    var msgs = state.cryptoOps.chat || [];
+    if (!msgs.length) {
+      return '<div class="co-msg system">先在右侧填写并保存模型配置，再描述要改的账户 / 规划 / 日记录。当前不会自动调用任何云端模型。</div>';
+    }
+    return msgs.map(function (m) {
+      return '<div class="co-msg ' + esc(m.role) + '">' + esc(m.text) + '</div>';
+    }).join('');
+  }
+  function renderCryptoOps() {
+    var C = state.cryptoOps;
+    if (!C.data) {
+      if ($('coAccounts')) $('coAccounts').innerHTML = '<div class="nodata">加载中…</div>';
+      coPaintCfg();
+      if ($('coChatLog')) $('coChatLog').innerHTML = coChatLogHtml();
+      return;
+    }
+    var d = coEnsure(C.data);
+    C.data = d;
+    if ($('coAccounts')) $('coAccounts').innerHTML = coAccountsHtml(d.accounts);
+    var ph = coPlansHtml(d.plans);
+    var pt = $('coPlans');
+    if (pt) { pt.querySelector('thead').innerHTML = ph.head; pt.querySelector('tbody').innerHTML = ph.body; }
+    var dayEl = $('coDayDate');
+    if (dayEl && !dayEl.value) dayEl.value = todayStr();
+    var day = dayEl && dayEl.value ? dayEl.value : todayStr();
+    var dh = coDailyHtml(coDayEntries(d, day));
+    var dt = $('coDaily');
+    if (dt) { dt.querySelector('thead').innerHTML = dh.head; dt.querySelector('tbody').innerHTML = dh.body; }
+    if ($('coChatLog')) $('coChatLog').innerHTML = coChatLogHtml();
+    coPaintCfg();
+    var hint = $('coSaveHint');
+    if (hint) {
+      hint.innerHTML = C.writeOk
+        ? '可写本地服务已接通：点「保存到本机」会写入 <code>data/crypto_ops.json</code>，并备份 localStorage。'
+        : '当前若是只读静态服务，保存会写入浏览器 localStorage；文件落盘请用 <code>http://127.0.0.1:8768/</code>。';
+    }
+  }
+  function loadCryptoOps(force) {
+    var C = state.cryptoOps;
+    if (!force && C.status === 'loading') return Promise.resolve();
+    C.status = 'loading'; C.error = '';
+    renderCryptoOps();
+    return coProbeWrite().then(function () {
+      return loadFile(CRYPTO_OPS_PATH).then(function (res) {
+        var fileData = null;
+        try { fileData = coEnsure(parseRepoJson(res.text, '币圈操作')); }
+        catch (e) { if (!(e && e.status === 404)) throw e; }
+        var lsData = coLoadLocalStorage();
+        if (lsData && (!fileData || (lsData.updated_at && (!fileData.updated_at || String(lsData.updated_at) > String(fileData.updated_at))))) {
+          C.data = lsData; C.status = 'ok';
+          coSetStatus('已加载本机草稿（localStorage' + (fileData ? '，新于文件' : '') + '）。', 'ok');
+        } else if (fileData) {
+          C.data = fileData; C.status = 'ok';
+          coSetStatus('已从 ' + CRYPTO_OPS_PATH + ' 加载。', 'ok');
+        } else {
+          C.data = coDefaultData(); C.status = 'ok';
+          coSetStatus('尚无文件，已用空模板（余额均为未填写）。', '');
+        }
+        renderCryptoOps();
+      }, function (e) {
+        var lsData = coLoadLocalStorage();
+        C.data = lsData || coDefaultData(); C.status = 'ok';
+        C.error = e && e.message ? e.message : String(e);
+        coSetStatus('读取文件失败，已回退到' + (lsData ? ' localStorage 草稿' : '空模板') + '：' + C.error, 'err');
+        renderCryptoOps();
+      });
+    });
+  }
+  function saveCryptoOps() {
+    var C = state.cryptoOps;
+    var d = coCollectFromDom();
+    coPersistLocalStorage(d);
+    var body = JSON.stringify(d, null, 2) + '\n';
+    function afterOk(where) {
+      C.dirty = false;
+      coSetStatus('已保存到 ' + where + '（' + new Date().toLocaleString('zh-CN', { hour12: false }) + '）。', 'ok');
+      renderCryptoOps();
+    }
+    return coProbeWrite().then(function (ok) {
+      if (!ok) { afterOk('浏览器 localStorage（文件写入服务未接通）'); return { localOnly: true }; }
+      return fetch('/' + CRYPTO_OPS_PATH, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+        body: body,
+        cache: 'no-store'
+      }).then(function (r) {
+        return r.text().then(function (t) {
+          var j = null; try { j = t ? JSON.parse(t) : null; } catch (x) {}
+          if (!r.ok) throw new Error((j && j.error) || ('HTTP ' + r.status));
+          afterOk(CRYPTO_OPS_PATH + ' + localStorage');
+          return j;
+        });
+      });
+    }).catch(function (e) {
+      coSetStatus('保存失败：' + ((e && e.message) || e) + '（localStorage 仍已尝试写入）', 'err');
+    });
+  }
+  function coExtractJson(text) {
+    var s = String(text || '');
+    var fence = /```(?:json)?\s*([\s\S]*?)```/i.exec(s);
+    if (fence) s = fence[1];
+    s = s.trim();
+    var start = s.indexOf('{');
+    var end = s.lastIndexOf('}');
+    if (start < 0 || end <= start) throw new Error('模型回复里没有找到 JSON 对象');
+    return JSON.parse(s.slice(start, end + 1));
+  }
+  function coChatSend() {
+    var C = state.cryptoOps;
+    if (C.busy) return;
+    var cfg = {
+      baseUrl: ($('coBaseUrl') && $('coBaseUrl').value || '').trim(),
+      model: ($('coModel') && $('coModel').value || '').trim(),
+      apiKey: ($('coApiKey') && $('coApiKey').value || '')
+    };
+    var text = ($('coChatInput') && $('coChatInput').value || '').trim();
+    if (!text) { coSetStatus('请先输入要维护的内容。', 'err'); return; }
+    if (!cfg.baseUrl || !cfg.model) {
+      C.chat.push({ role: 'system', text: '还不能调用模型：请先在右侧填写 Base URL 与模型名并点「保存配置」，再点「探测接口」。' });
+      renderCryptoOps();
+      return;
+    }
+    coWriteCfg(cfg);
+    var data = coCollectFromDom();
+    C.chat.push({ role: 'user', text: text });
+    if ($('coChatInput')) $('coChatInput').value = '';
+    C.busy = true;
+    C.chat.push({ role: 'system', text: '正在请求模型…' });
+    renderCryptoOps();
+    var base = cfg.baseUrl.replace(/\/+$/, '');
+    var url = base + '/chat/completions';
+    var system = [
+      '你是 task-os 币圈操作数据助理。用户会用中文描述要改的账户余额、规划或日操作记录。',
+      '你必须只输出一个 JSON 对象（可包在 markdown 代码块里），结构与当前数据相同。',
+      '字段：updated_at, accounts[{exchange,label,usdt,style,note}], plans[{id,account,style,per_trade_u,max_loss_u,take_profit_u,hits_ok,hits_bad,note}], daily_ops[{date,entries[{time,exchange,action,size_u,result,note}]}]。',
+      '禁止编造用户没提到的余额数字；未提及的字段尽量保留原值。exchange 只能是 bitget/binance/okx/weex/gate；style 只能是 短线/长线/混合。'
+    ].join('\n');
+    var headers = { 'Content-Type': 'application/json' };
+    if (cfg.apiKey) headers['Authorization'] = 'Bearer ' + cfg.apiKey;
+    fetch(url, {
+      method: 'POST',
+      headers: headers,
+      body: JSON.stringify({
+        model: cfg.model,
+        temperature: 0,
+        messages: [
+          { role: 'system', content: system },
+          { role: 'user', content: '当前数据：\n' + JSON.stringify(data) + '\n\n请按下面要求更新并只返回 JSON：\n' + text }
+        ]
+      })
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var j = null; try { j = t ? JSON.parse(t) : null; } catch (x) {}
+        if (!r.ok) {
+          var msg = (j && (j.error && (j.error.message || j.error) || j.message)) || t || ('HTTP ' + r.status);
+          throw new Error(typeof msg === 'string' ? msg : JSON.stringify(msg));
+        }
+        var content = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+        if (!content) throw new Error('接口返回里没有 choices[0].message.content');
+        return content;
+      });
+    }).then(function (content) {
+      C.chat = C.chat.filter(function (m) { return !(m.role === 'system' && m.text === '正在请求模型…'); });
+      C.chat.push({ role: 'assistant', text: content });
+      try {
+        var next = coEnsure(coExtractJson(content));
+        C.data = next; C.dirty = true;
+        coPersistLocalStorage(next);
+        coSetStatus('模型已返回数据并写入页面（仍需点「保存到本机」才会落盘文件）。', 'ok');
+      } catch (e) {
+        coSetStatus('已拿到模型回复，但未能解析为 JSON：' + ((e && e.message) || e), 'err');
+      }
+      C.busy = false;
+      renderCryptoOps();
+    }, function (e) {
+      C.chat = C.chat.filter(function (m) { return !(m.role === 'system' && m.text === '正在请求模型…'); });
+      C.chat.push({ role: 'system', text: '调用失败：' + ((e && e.message) || e) + '。请确认 Base URL 可访问、模型名正确；本机 Ollama 示例 Base URL 为 http://127.0.0.1:11434/v1 。' });
+      C.busy = false;
+      coSetStatus('模型调用失败（界面不会假装成功）。', 'err');
+      renderCryptoOps();
+    });
+  }
+  function coCfgTest() {
+    var cfg = {
+      baseUrl: ($('coBaseUrl') && $('coBaseUrl').value || '').trim(),
+      model: ($('coModel') && $('coModel').value || '').trim(),
+      apiKey: ($('coApiKey') && $('coApiKey').value || '')
+    };
+    if (!cfg.baseUrl) { state.cryptoOps.cfgStatus = '请先填写 Base URL。'; coPaintCfg(); return; }
+    coWriteCfg(cfg);
+    state.cryptoOps.cfgStatus = '探测中…';
+    coPaintCfg();
+    var base = cfg.baseUrl.replace(/\/+$/, '');
+    var headers = { 'Accept': 'application/json' };
+    if (cfg.apiKey) headers['Authorization'] = 'Bearer ' + cfg.apiKey;
+    fetch(base + '/models', { headers: headers, cache: 'no-store' }).then(function (r) {
+      return r.text().then(function (t) {
+        if (!r.ok) throw new Error(t || ('HTTP ' + r.status));
+        state.cryptoOps.cfgStatus = '探测成功：' + base + '/models 可访问。' + (cfg.model ? ' 当前模型名：' + cfg.model : ' 请再填模型名。');
+        coPaintCfg();
+      });
+    }, function (e) {
+      state.cryptoOps.cfgStatus = '探测失败：' + ((e && e.message) || e) + '。聊天尚未接通。';
+      coPaintCfg();
+    });
+  }
+  (function bindCryptoOpsUi() {
+    var root = $('tab-cryptoops');
+    if (!root || root.getAttribute('data-co-bound') === '1') return;
+    root.setAttribute('data-co-bound', '1');
+    if ($('coSave')) $('coSave').addEventListener('click', function () { saveCryptoOps(); });
+    if ($('coReload')) $('coReload').addEventListener('click', function () { loadCryptoOps(true); });
+    if ($('coExport')) $('coExport').addEventListener('click', function () {
+      var d = coCollectFromDom();
+      var blob = new Blob([JSON.stringify(d, null, 2) + '\n'], { type: 'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'crypto_ops.json';
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    });
+    if ($('coImport')) $('coImport').addEventListener('change', function (ev) {
+      var f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          state.cryptoOps.data = coEnsure(JSON.parse(String(reader.result || '')));
+          state.cryptoOps.dirty = true;
+          coPersistLocalStorage(state.cryptoOps.data);
+          coSetStatus('已导入 JSON（可再点保存到本机）。', 'ok');
+          renderCryptoOps();
+        } catch (e) {
+          coSetStatus('导入失败：' + ((e && e.message) || e), 'err');
+        }
+        ev.target.value = '';
+      };
+      reader.readAsText(f);
+    });
+    if ($('coAddPlan')) $('coAddPlan').addEventListener('click', function () {
+      var d = coCollectFromDom();
+      d.plans.push({ id: 'plan-' + Date.now(), account: '', style: '短线', per_trade_u: null, max_loss_u: null, take_profit_u: null, hits_ok: 0, hits_bad: 0, note: '' });
+      state.cryptoOps.data = d;
+      renderCryptoOps();
+    });
+    if ($('coAddDayRow')) $('coAddDayRow').addEventListener('click', function () {
+      var d = coCollectFromDom();
+      var day = ($('coDayDate') && $('coDayDate').value) || todayStr();
+      var row = (d.daily_ops || []).find(function (x) { return x.date === day; });
+      if (!row) { row = { date: day, entries: [] }; d.daily_ops.push(row); }
+      row.entries.push({ time: '', exchange: '', action: '', size_u: null, result: '', note: '' });
+      state.cryptoOps.data = d;
+      renderCryptoOps();
+    });
+    if ($('coDayDate')) $('coDayDate').addEventListener('change', function () { coCollectFromDom(); renderCryptoOps(); });
+    if ($('coCfgSave')) $('coCfgSave').addEventListener('click', function () {
+      var cfg = { baseUrl: ($('coBaseUrl') && $('coBaseUrl').value || '').trim(), model: ($('coModel') && $('coModel').value || '').trim(), apiKey: ($('coApiKey') && $('coApiKey').value || '') };
+      if (!coWriteCfg(cfg)) state.cryptoOps.cfgStatus = '保存配置失败：localStorage 不可用。';
+      else state.cryptoOps.cfgStatus = '配置已写入本机浏览器（不含进仓库）。';
+      coPaintCfg();
+    });
+    if ($('coCfgTest')) $('coCfgTest').addEventListener('click', coCfgTest);
+    if ($('coChatSend')) $('coChatSend').addEventListener('click', coChatSend);
+    root.addEventListener('click', function (ev) {
+      var sub = ev.target.closest('[data-copane]');
+      if (sub) {
+        ev.preventDefault();
+        openCryptoOpsPane(sub.getAttribute('data-copane'));
+        return;
+      }
+      var t = ev.target;
+      if (!t) return;
+      var delPlan = t.getAttribute && t.getAttribute('data-co-del-plan');
+      if (delPlan) {
+        var d = coCollectFromDom();
+        d.plans = (d.plans || []).filter(function (p) { return p.id !== delPlan; });
+        state.cryptoOps.data = d;
+        renderCryptoOps();
+        return;
+      }
+      var delDay = t.getAttribute && t.getAttribute('data-co-del-day');
+      if (delDay != null && delDay !== '') {
+        var d2 = coCollectFromDom();
+        var day = ($('coDayDate') && $('coDayDate').value) || todayStr();
+        var row = (d2.daily_ops || []).find(function (x) { return x.date === day; });
+        if (row && row.entries) row.entries.splice(Number(delDay), 1);
+        state.cryptoOps.data = d2;
+        renderCryptoOps();
+      }
+    });
+  })();
+
+
   // ---------- routing ----------
   function setTab(tab) {
     state.tab = tab;
@@ -5892,7 +6584,7 @@
       history.replaceState(null, '', '#highvalue');
     }
     var focusView = FOCUS_VIEWS[parts[0]];
-    var tab = focusView ? 'focus' : (['cockpit', 'board', 'calendar', 'detail', 'memo', 'docs', 'resources', 'bots', 'livewatch', 'highvalue'].indexOf(parts[0]) >= 0 ? parts[0] : 'cockpit');
+    var tab = focusView ? 'focus' : (['cockpit', 'board', 'calendar', 'detail', 'memo', 'docs', 'resources', 'bots', 'livewatch', 'highvalue', 'cryptoops'].indexOf(parts[0]) >= 0 ? parts[0] : 'cockpit');
     setTab(tab);
     if (tab === 'cockpit') { renderCockpit(); loadCommandCenter(); }
     if (tab === 'board') renderBoardTab();
@@ -5924,6 +6616,12 @@
     }
     if (tab === 'livewatch') { renderLiveWatch(); loadLiveWatch(); }
     if (tab === 'highvalue') { if (!hvEditorActive()) renderHv(); loadHv(); renderHvc(); loadHvc(); }
+    if (tab === 'cryptoops') {
+      state.cryptoOps.pane = parts[1] === 'daily' ? 'daily' : parts[1] === 'chat' ? 'chat' : 'accounts';
+      openCryptoOpsPane(state.cryptoOps.pane);
+      renderCryptoOps();
+      loadCryptoOps();
+    }
   }
   function shiftMonth(n) {
     state.month = new Date(state.month.getFullYear(), state.month.getMonth() + n, 1);
