@@ -61,6 +61,7 @@
   .co-chat-cfg { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
   .co-chat-cfg label { display: block; font-size: 12px; color: var(--muted); margin: 6px 0 2px; }
   .co-chat-cfg input { width: 100%; box-sizing: border-box; }
+  .co-chat-line { margin: 0 0 10px; font-size: 13px; line-height: 1.45; }
   .co-compose { display: flex; gap: 8px; margin-top: 8px; }
   .co-compose textarea { flex: 1; min-height: 64px; }
   .co-status { font-size: 12px; color: var(--muted); margin-top: 6px; }
@@ -861,6 +862,8 @@
       <a href="#bots/collab" role="tab" data-botpane="collab" aria-selected="false">Bot 个人聚焦</a>
       <a href="#bots/work" role="tab" data-botpane="work" aria-selected="false">Bot 工作技能</a>
       <a href="#bots/creative" role="tab" data-botpane="creative" aria-selected="false">Bot 内容创意</a>
+      <a href="#bots/trader" role="tab" data-botpane="trader" aria-selected="false">交易员指令</a>
+      <a href="#bots/maus" role="tab" data-botpane="maus" aria-selected="false">MausBot 指令</a>
     </div>
     <div id="botsRolesPane">
       <div id="bots"><div class="nodata">加载中…</div></div>
@@ -876,6 +879,60 @@
     <div id="botsCreativePane" hidden>
       <p class="hint" style="margin:0 0 8px"><strong>grow·</strong> 运营七角色 · <code>data/grow-operations-board.json</code>：通用方法 + 业务配置（币圈/游戏/软件）、机会池、执行状态。</p>
       <div id="botCreative"><div id="botCreativeBar"></div><div id="botCreativeHost"><div class="nodata">加载中…</div></div></div>
+    </div>
+    <div id="botsTraderPane" hidden>
+      <p class="hint" style="margin:0 0 8px"><strong>【main】交易员</strong> · OpenMausBot 自动化「外部调用交易员」：在此发指令，结果回到交易员主对话。凭据在 <code>data/trader-bot-bridge.local.json</code>（不入 Git）；经本机 <code>:8768</code> 代理转发，避免浏览器跨域与泄露密钥。</p>
+      <div class="co-chat tb-chat">
+        <div>
+          <div class="co-toolbar" style="margin-bottom:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <label><input type="radio" name="tbChannel" value="local" checked> 本机 OpenMausBot</label>
+            <label><input type="radio" name="tbChannel" value="public"> 公网入口</label>
+            <span class="hint" id="tbCfgHint">检测代理…</span>
+          </div>
+          <div class="co-chat-log" id="tbLog"><div class="hint">尚无记录</div></div>
+          <div class="co-compose">
+            <textarea id="tbInput" placeholder="例如：核对 trading-oi-pipeline/02-backtest 最新 run-log；或：Ashley Telegram 30 天明细 MFE 是否已落盘…"></textarea>
+            <button type="button" class="primary" id="tbSend">发送指令</button>
+          </div>
+          <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="tb-preset" data-tb-preset="检查 02-backtest 最近一次回测 run-log 与 reports 是否齐全，缺什么列出来。">回测 run-log</button>
+            <button type="button" class="tb-preset" data-tb-preset="确认 Show 榜单 Telegram 博主重算明细与刷新后 MFE 缓存是否正常（抽 Aura 或 Ashley）。">Show 明细缓存</button>
+          </div>
+          <p class="co-status" id="tbStatus"></p>
+        </div>
+        <div class="co-chat-cfg">
+          <strong style="font-size:13px">说明</strong>
+          <p class="hint" style="margin:6px 0;font-size:12px">需 Mac 上 OpenMausBot 运行，且用 <code>node scripts/serve-local-write.mjs</code> 打开本页（默认 <code>http://127.0.0.1:8768</code>）。GitHub Pages 无法直连 webhook；公网请 SSH 到 Mac 用 curl，或选「公网入口」且本机代理在跑。</p>
+          <p class="hint" style="margin:6px 0;font-size:12px">轮换密钥：OpenMausBot → 自动化 → 外部调用交易员 → Copy address，更新 local.json 中两条 URL。</p>
+        </div>
+      </div>
+    </div>
+    <div id="botsMausPane" hidden>
+      <p class="hint" style="margin:0 0 8px"><strong>MausBot</strong> · OpenMausBot 自动化「外部调用 MausBot」：统筹与各职能 Bot 协作、杂项执行。凭据在 <code>data/mausbot-bot-bridge.local.json</code>（不入 Git）；经本机 <code>:8768</code> 代理转发。</p>
+      <div class="co-chat tb-chat">
+        <div>
+          <div class="co-toolbar" style="margin-bottom:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <label><input type="radio" name="mbChannel" value="local" checked> 本机 OpenMausBot</label>
+            <label><input type="radio" name="mbChannel" value="public"> 公网入口</label>
+            <span class="hint" id="mbCfgHint">检测代理…</span>
+          </div>
+          <div class="co-chat-log" id="mbLog"><div class="hint">尚无记录</div></div>
+          <div class="co-compose">
+            <textarea id="mbInput" placeholder="例如：汇总今天各 bot 线程卡点；或：base·币圈交易 看板本周重点是什么…"></textarea>
+            <button type="button" class="primary" id="mbSend">发送指令</button>
+          </div>
+          <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="mb-preset" data-mb-preset="用一两段话概括我当前 OpenMausBot 团队里还在跑或等我处理的项。">今日待办</button>
+            <button type="button" class="mb-preset" data-mb-preset="帮我看 Task OS 驾驶舱 command-center 与 base 职能看板有没有明显过期未更新的执行状态。">看板巡检</button>
+          </div>
+          <p class="co-status" id="mbStatus"></p>
+        </div>
+        <div class="co-chat-cfg">
+          <strong style="font-size:13px">说明</strong>
+          <p class="hint" style="margin:6px 0;font-size:12px">专款交易回测请用「交易员指令」；这里走 MausBot 总协调。需 OpenMausBot 与本机 <code>node scripts/serve-local-write.mjs</code>（<code>http://127.0.0.1:8768</code>）。</p>
+          <p class="hint" style="margin:6px 0;font-size:12px">轮换密钥：OpenMausBot → 自动化 → 外部调用 MausBot → Copy address，更新 local.json。</p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -4027,20 +4084,24 @@
     return r ? r.name : roleId;
   }
   function openBotsPane(pane) {
-    state.botsPane = (pane === 'collab' || pane === 'work' || pane === 'creative') ? pane : 'roles';
+    state.botsPane = (pane === 'collab' || pane === 'work' || pane === 'creative' || pane === 'trader' || pane === 'maus') ? pane : 'roles';
     document.querySelectorAll('[data-botpane]').forEach(function (a) {
       var on = a.getAttribute('data-botpane') === state.botsPane;
       a.classList.toggle('on', on);
       a.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    var rp = $('botsRolesPane'), cp = $('botsCollabPane'), wp = $('botsWorkPane'), gp = $('botsCreativePane');
+    var rp = $('botsRolesPane'), cp = $('botsCollabPane'), wp = $('botsWorkPane'), gp = $('botsCreativePane'), tp = $('botsTraderPane'), mp = $('botsMausPane');
     if (rp) rp.hidden = state.botsPane !== 'roles';
     if (cp) cp.hidden = state.botsPane !== 'collab';
     if (wp) wp.hidden = state.botsPane !== 'work';
     if (gp) gp.hidden = state.botsPane !== 'creative';
+    if (tp) tp.hidden = state.botsPane !== 'trader';
+    if (mp) mp.hidden = state.botsPane !== 'maus';
     if (state.botsPane === 'collab') { renderBotCollab(); loadBotCollab(); }
     else if (state.botsPane === 'work') { renderBotWork(); loadBotWork(); }
     else if (state.botsPane === 'creative') { renderBotCreative(); loadBotCreative(); }
+    else if (state.botsPane === 'trader') { initTraderBotPane(); }
+    else if (state.botsPane === 'maus') { initMausbotBotPane(); }
     else { if (!botsEditorActive()) renderBots(); loadBots(); if (state.areas.status === '') loadAreas().then(function () { if (state.tab === 'bots' && state.botsPane === 'roles' && !botsEditorActive()) renderBots(); }); }
   }
   function loadBotCollab(force) {
@@ -6032,6 +6093,214 @@
   var CRYPTO_OPS_PATH = 'data/crypto_ops.json';
   var CO_LS_DATA = 'taskos.cryptoops.data';
   var CO_LS_CFG = 'taskos.cryptoops.model';
+  var TB_LOG_KEY = 'taskos.trader_bot_log';
+  var tbState = { inited: false, proxy: null, sending: false };
+
+  function tbReadLog() {
+    try {
+      var raw = localStorage.getItem(TB_LOG_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+  function tbWriteLog(entries) {
+    try { localStorage.setItem(TB_LOG_KEY, JSON.stringify(entries.slice(-40))); } catch (e) {}
+  }
+  function tbAppendLog(role, text) {
+    var entries = tbReadLog();
+    entries.push({ at: new Date().toISOString(), role: role, text: String(text || '') });
+    tbWriteLog(entries);
+    tbRenderLog();
+  }
+  function tbRenderLog() {
+    var host = $('tbLog');
+    if (!host) return;
+    var entries = tbReadLog();
+    if (!entries.length) { host.innerHTML = '<div class="hint">尚无记录</div>'; return; }
+    host.innerHTML = entries.map(function (e) {
+      var who = e.role === 'you' ? '你' : e.role === 'sys' ? '系统' : '交易员';
+      var t = (e.at || '').replace('T', ' ').slice(0, 19);
+      return '<div class="co-chat-line"><strong>' + esc(who) + '</strong> <span class="hint">' + esc(t) + '</span><div>' + esc(e.text).replace(/\n/g, '<br>') + '</div></div>';
+    }).join('');
+    host.scrollTop = host.scrollHeight;
+  }
+  function tbSetStatus(text) {
+    var el = $('tbStatus');
+    if (el) el.textContent = text || '';
+  }
+  function tbChannel() {
+    var r = document.querySelector('input[name="tbChannel"]:checked');
+    return r && r.value === 'public' ? 'public' : 'local';
+  }
+  function tbProxyBase() {
+    try {
+      var u = new URL(window.location.href);
+      if (u.hostname === '127.0.0.1' || u.hostname === 'localhost') return u.origin;
+    } catch (e) {}
+    return 'http://127.0.0.1:8768';
+  }
+  function tbRefreshCfgHint() {
+    var hint = $('tbCfgHint');
+    if (!hint) return;
+    fetch(tbProxyBase() + '/__trader_bot_config', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      tbState.proxy = j;
+      if (j && j.hasConfig) hint.textContent = '代理就绪 · ' + (j.botName || '交易员');
+      else hint.textContent = '代理在线但缺少 local.json';
+    }).catch(function () {
+      tbState.proxy = null;
+      hint.textContent = '未检测到 :8768 代理（请用 serve-local-write 打开）';
+    });
+  }
+  function tbSendMessage() {
+    if (tbState.sending) return;
+    var msg = ($('tbInput') && $('tbInput').value || '').trim();
+    if (!msg) { tbSetStatus('请先输入指令'); return; }
+    tbState.sending = true;
+    tbSetStatus('发送中…');
+    tbAppendLog('you', msg);
+    if ($('tbInput')) $('tbInput').value = '';
+    fetch(tbProxyBase() + '/__trader_bot_dispatch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: msg, channel: tbChannel() })
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (res) {
+      var j = res.j || {};
+      if (res.ok && j.ok) {
+        var rid = (j.data && (j.data.runId || j.data.deliveryId)) || '';
+        tbAppendLog('sys', '已投递（' + (j.channel || 'local') + '）' + (rid ? ' run ' + rid : '') + '。回复见 OpenMausBot 交易员对话。');
+        tbSetStatus('已接受，到 OpenMausBot 查看执行结果');
+      } else {
+        tbAppendLog('sys', '失败：' + (j.error || (j.data && j.data.error) || '未知错误'));
+        tbSetStatus(j.error || '发送失败');
+      }
+    }).catch(function (e) {
+      tbAppendLog('sys', '网络错误：' + (e && e.message ? e.message : String(e)));
+      tbSetStatus('无法连接本机代理');
+    }).finally(function () {
+      tbState.sending = false;
+    });
+  }
+  function initTraderBotPane() {
+    tbRenderLog();
+    if (tbState.inited) { tbRefreshCfgHint(); return; }
+    tbState.inited = true;
+    tbRefreshCfgHint();
+    if ($('tbSend')) $('tbSend').addEventListener('click', tbSendMessage);
+    if ($('tbInput')) $('tbInput').addEventListener('keydown', function (ev) {
+      if ((ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') { ev.preventDefault(); tbSendMessage(); }
+    });
+    document.querySelectorAll('.tb-preset').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var t = btn.getAttribute('data-tb-preset') || '';
+        if ($('tbInput') && t) $('tbInput').value = t;
+      });
+    });
+  }
+
+  var MB_LOG_KEY = 'taskos.mausbot_bot_log';
+  var mbState = { inited: false, proxy: null, sending: false };
+
+  function mbReadLog() {
+    try {
+      var raw = localStorage.getItem(MB_LOG_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+  function mbWriteLog(entries) {
+    try { localStorage.setItem(MB_LOG_KEY, JSON.stringify(entries.slice(-40))); } catch (e) {}
+  }
+  function mbAppendLog(role, text) {
+    var entries = mbReadLog();
+    entries.push({ at: new Date().toISOString(), role: role, text: String(text || '') });
+    mbWriteLog(entries);
+    mbRenderLog();
+  }
+  function mbRenderLog() {
+    var host = $('mbLog');
+    if (!host) return;
+    var entries = mbReadLog();
+    if (!entries.length) { host.innerHTML = '<div class="hint">尚无记录</div>'; return; }
+    host.innerHTML = entries.map(function (e) {
+      var who = e.role === 'you' ? '你' : e.role === 'sys' ? '系统' : 'MausBot';
+      var t = (e.at || '').replace('T', ' ').slice(0, 19);
+      return '<div class="co-chat-line"><strong>' + esc(who) + '</strong> <span class="hint">' + esc(t) + '</span><div>' + esc(e.text).replace(/\n/g, '<br>') + '</div></div>';
+    }).join('');
+    host.scrollTop = host.scrollHeight;
+  }
+  function mbSetStatus(text) {
+    var el = $('mbStatus');
+    if (el) el.textContent = text || '';
+  }
+  function mbChannel() {
+    var r = document.querySelector('input[name="mbChannel"]:checked');
+    return r && r.value === 'public' ? 'public' : 'local';
+  }
+  function mbProxyBase() {
+    try {
+      var u = new URL(window.location.href);
+      if (u.hostname === '127.0.0.1' || u.hostname === 'localhost') return u.origin;
+    } catch (e) {}
+    return 'http://127.0.0.1:8768';
+  }
+  function mbRefreshCfgHint() {
+    var hint = $('mbCfgHint');
+    if (!hint) return;
+    fetch(mbProxyBase() + '/__mausbot_bot_config', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      mbState.proxy = j;
+      if (j && j.hasConfig) hint.textContent = '代理就绪 · ' + (j.botName || 'MausBot');
+      else hint.textContent = '代理在线但缺少 local.json';
+    }).catch(function () {
+      mbState.proxy = null;
+      hint.textContent = '未检测到 :8768 代理（请用 serve-local-write 打开）';
+    });
+  }
+  function mbSendMessage() {
+    if (mbState.sending) return;
+    var msg = ($('mbInput') && $('mbInput').value || '').trim();
+    if (!msg) { mbSetStatus('请先输入指令'); return; }
+    mbState.sending = true;
+    mbSetStatus('发送中…');
+    mbAppendLog('you', msg);
+    if ($('mbInput')) $('mbInput').value = '';
+    fetch(mbProxyBase() + '/__mausbot_bot_dispatch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: msg, channel: mbChannel() })
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (res) {
+      var j = res.j || {};
+      if (res.ok && j.ok) {
+        var rid = (j.data && (j.data.runId || j.data.deliveryId)) || '';
+        mbAppendLog('sys', '已投递（' + (j.channel || 'local') + '）' + (rid ? ' run ' + rid : '') + '。回复见 OpenMausBot MausBot 对话。');
+        mbSetStatus('已接受，到 OpenMausBot 查看执行结果');
+      } else {
+        mbAppendLog('sys', '失败：' + (j.error || (j.data && j.data.error) || '未知错误'));
+        mbSetStatus(j.error || '发送失败');
+      }
+    }).catch(function (e) {
+      mbAppendLog('sys', '网络错误：' + (e && e.message ? e.message : String(e)));
+      mbSetStatus('无法连接本机代理');
+    }).finally(function () {
+      mbState.sending = false;
+    });
+  }
+  function initMausbotBotPane() {
+    mbRenderLog();
+    if (mbState.inited) { mbRefreshCfgHint(); return; }
+    mbState.inited = true;
+    mbRefreshCfgHint();
+    if ($('mbSend')) $('mbSend').addEventListener('click', mbSendMessage);
+    if ($('mbInput')) $('mbInput').addEventListener('keydown', function (ev) {
+      if ((ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') { ev.preventDefault(); mbSendMessage(); }
+    });
+    document.querySelectorAll('.mb-preset').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var t = btn.getAttribute('data-mb-preset') || '';
+        if ($('mbInput') && t) $('mbInput').value = t;
+      });
+    });
+  }
+
   var CO_STYLES = ['短线', '长线', '混合'];
   var CO_EXCHANGES = ['bitget', 'binance', 'okx', 'weex', 'gate'];
   state.cryptoOps = { status: '', error: '', data: null, dirty: false, writeOk: null, chat: [], cfgStatus: '', busy: false, pane: 'accounts' };
@@ -6610,7 +6879,7 @@
     }
     if (tab === 'resources') { renderResources(); loadResources(); }
     if (tab === 'bots') {
-      state.botsPane = parts[1] === 'collab' ? 'collab' : parts[1] === 'work' ? 'work' : parts[1] === 'creative' ? 'creative' : 'roles';
+      state.botsPane = parts[1] === 'collab' ? 'collab' : parts[1] === 'work' ? 'work' : parts[1] === 'creative' ? 'creative' : parts[1] === 'trader' ? 'trader' : parts[1] === 'maus' ? 'maus' : 'roles';
       openBotsPane(state.botsPane);
       if (parts[1] === 'creative' && location.hash !== '#bots/creative') history.replaceState(null, '', '#bots/creative');
     }

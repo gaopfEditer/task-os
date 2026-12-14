@@ -1,5 +1,12 @@
 import http from "node:http";
-import { createReadStream, existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
+import {
+  createReadStream,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -8,6 +15,72 @@ const ROOT = join(here, "..");
 const PORT = Number(process.env.PORT || 8768);
 const HOST = "127.0.0.1";
 const WRITE_ALLOW = new Set(["data/crypto_ops.json"]);
+const TRADER_BRIDGE_REL = "data/trader-bot-bridge.local.json";
+const MAUSBOT_BRIDGE_REL = "data/mausbot-bot-bridge.local.json";
+
+function loadBridge(rel) {
+  const abs = join(ROOT, rel);
+  if (!existsSync(abs)) return null;
+  try {
+    const j = JSON.parse(readFileSync(abs, "utf8"));
+    return j && typeof j === "object" ? j : null;
+  } catch {
+    return null;
+  }
+}
+
+function loadTraderBridge() {
+  return loadBridge(TRADER_BRIDGE_REL);
+}
+
+function loadMausbotBridge() {
+  return loadBridge(MAUSBOT_BRIDGE_REL);
+}
+
+async function dispatchBridgeWebhook(cfg, payload, res) {
+  const message = String(payload.message ?? "").trim();
+  if (!message) {
+    sendJson(res, 400, { ok: false, error: "message 不能为空" });
+    return;
+  }
+  const usePublic = payload.channel === "public";
+  const url = usePublic
+    ? String(cfg.webhookUrlPublic || "").trim()
+    : String(cfg.webhookUrlLocal || cfg.webhookUrlPublic || "").trim();
+  if (!url) {
+    sendJson(res, 503, { ok: false, error: "未配置 webhook URL" });
+    return;
+  }
+  const upstream = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message }),
+  });
+  const text = await upstream.text();
+  let data = null;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    data = { raw: text };
+  }
+  sendJson(res, upstream.ok || upstream.status === 202 ? 200 : upstream.status, {
+    ok: upstream.ok || upstream.status === 202,
+    status: upstream.status,
+    channel: usePublic ? "public" : "local",
+    data,
+  });
+}
+
+function sendBridgeConfig(cfg, res, defaults) {
+  sendJson(res, 200, {
+    ok: true,
+    hasConfig: Boolean(cfg?.webhookUrlLocal || cfg?.webhookUrlPublic),
+    botName: cfg?.botName || defaults.botName,
+    automationName: cfg?.automationName || defaults.automationName,
+    hasLocal: Boolean(cfg?.webhookUrlLocal),
+    hasPublic: Boolean(cfg?.webhookUrlPublic),
+  });
+}
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -77,6 +150,58 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    if (u.pathname === "/__trader_bot_config" && method === "GET") {
+      sendBridgeConfig(loadTraderBridge(), res, {
+        botName: "【main】交易员",
+        automationName: "外部调用交易员",
+      });
+      return;
+    }
+
+    if (u.pathname === "/__trader_bot_dispatch" && method === "POST") {
+      const cfg = loadTraderBridge();
+      if (!cfg) {
+        sendJson(res, 503, { ok: false, error: "缺少 data/trader-bot-bridge.local.json" });
+        return;
+      }
+      const body = await readBody(req, 256 * 1024);
+      let payload;
+      try {
+        payload = JSON.parse(body || "{}");
+      } catch {
+        sendJson(res, 400, { ok: false, error: "invalid json" });
+        return;
+      }
+      await dispatchBridgeWebhook(cfg, payload, res);
+      return;
+    }
+
+    if (u.pathname === "/__mausbot_bot_config" && method === "GET") {
+      sendBridgeConfig(loadMausbotBridge(), res, {
+        botName: "MausBot",
+        automationName: "外部调用 MausBot",
+      });
+      return;
+    }
+
+    if (u.pathname === "/__mausbot_bot_dispatch" && method === "POST") {
+      const cfg = loadMausbotBridge();
+      if (!cfg) {
+        sendJson(res, 503, { ok: false, error: "缺少 data/mausbot-bot-bridge.local.json" });
+        return;
+      }
+      const body = await readBody(req, 256 * 1024);
+      let payload;
+      try {
+        payload = JSON.parse(body || "{}");
+      } catch {
+        sendJson(res, 400, { ok: false, error: "invalid json" });
+        return;
+      }
+      await dispatchBridgeWebhook(cfg, payload, res);
+      return;
+    }
+
     if (method === "PUT" || method === "POST") {
       const rel = safeRel(u.pathname);
       if (!rel || !WRITE_ALLOW.has(rel)) {
@@ -139,4 +264,5 @@ server.on("error", (err) => {
 server.listen(PORT, HOST, () => {
   console.log("task-os local write server http://" + HOST + ":" + PORT + "/");
   console.log("writable: " + [...WRITE_ALLOW].join(", "));
+  console.log("trader bot: GET /__trader_bot_config , POST /__trader_bot_dispatch");
 });
