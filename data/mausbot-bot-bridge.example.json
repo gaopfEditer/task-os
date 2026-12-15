@@ -1,0 +1,9 @@
+{
+  "botId": "81414eac-984c-40f0-a464-bb33d306b30a",
+  "botName": "MausBot",
+  "automationId": "a3a45138-7767-49b1-a8c7-dee5ae074b78",
+  "automationName": "外部调用 MausBot",
+  "webhookUrlLocal": "http://127.0.0.1:8800/hooks/wh_XXXXX/whsec_YYYY",
+  "webhookUrlPublic": "https://你的公网域名/hooks/wh_XXXXX/whsec_YYYY",
+  "notes": "从 OpenMausBot → 自动化「外部调用 MausBot」→ Copy address；复制为 mausbot-bot-bridge.local.json，勿提交 Git"
+}

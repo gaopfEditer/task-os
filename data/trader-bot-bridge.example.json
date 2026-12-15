@@ -1,0 +1,9 @@
+{
+  "botId": "09ce09cf-3550-433e-9107-dc73373d246c",
+  "botName": "【main】交易员",
+  "automationId": "0e024c5c-073b-402a-8a27-a52521b4f4a0",
+  "automationName": "外部调用交易员",
+  "webhookUrlLocal": "http://127.0.0.1:8800/hooks/wh_XXXXX/whsec_YYYY",
+  "webhookUrlPublic": "https://你的公网域名/hooks/wh_XXXXX/whsec_YYYY",
+  "notes": "从 OpenMausBot 自动化卡片 Copy address；完整 URL 含 whsec，勿提交 Git。可复制为 trader-bot-bridge.local.json"
+}

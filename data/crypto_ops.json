@@ -1,0 +1,76 @@
+{
+  "updated_at": "2026-12-12T14:37:27.425Z",
+  "accounts": [
+    {
+      "exchange": "bitget",
+      "label": "Bitget",
+      "usdt": 670,
+      "style": "混合",
+      "note": "未填写"
+    },
+    {
+      "exchange": "binance",
+      "label": "Binance",
+      "usdt": 300,
+      "style": "混合",
+      "note": "未填写"
+    },
+    {
+      "exchange": "okx",
+      "label": "OKX",
+      "usdt": 150,
+      "style": "混合",
+      "note": "未填写"
+    },
+    {
+      "exchange": "weex",
+      "label": "WEEX",
+      "usdt": 576,
+      "style": "混合",
+      "note": "未填写"
+    },
+    {
+      "exchange": "gate",
+      "label": "Gate",
+      "usdt": 130,
+      "style": "混合",
+      "note": "未填写"
+    }
+  ],
+  "plans": [
+    {
+      "id": "default-short",
+      "account": "",
+      "style": "短线",
+      "per_trade_u": null,
+      "max_loss_u": null,
+      "take_profit_u": null,
+      "hits_ok": 0,
+      "hits_bad": 0,
+      "note": ""
+    },
+    {
+      "id": "default-long",
+      "account": "",
+      "style": "长线",
+      "per_trade_u": null,
+      "max_loss_u": null,
+      "take_profit_u": null,
+      "hits_ok": 0,
+      "hits_bad": 0,
+      "note": ""
+    },
+    {
+      "id": "default-mix",
+      "account": "",
+      "style": "混合",
+      "per_trade_u": null,
+      "max_loss_u": null,
+      "take_profit_u": null,
+      "hits_ok": 0,
+      "hits_bad": 0,
+      "note": ""
+    }
+  ],
+  "daily_ops": []
+}

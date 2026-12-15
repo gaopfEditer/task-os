@@ -31,9 +31,97 @@
   header button:hover { background: #444c56; }
   header button.ghost { background: none; border-color: transparent; color: #c9d1d9; padding: 5px 6px; font-size: 13px; }
   header button.ghost:hover { color: #fff; background: none; text-decoration: underline; }
-  nav.tabs { display: flex; gap: 4px; padding: 0 16px; background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 5; }
-  nav.tabs a { padding: 10px 14px; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; font-weight: 600; }
+  nav.tabs { display: flex; align-items: stretch; justify-content: space-between; gap: 8px; padding: 0 16px; background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 5; }
+  nav.tabs .tabs-left, nav.tabs .tabs-right { display: flex; gap: 4px; flex-wrap: wrap; align-items: stretch; }
+  nav.tabs .tabs-right { margin-left: auto; }
+  nav.tabs a { padding: 10px 14px; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; font-weight: 600; white-space: nowrap; }
   nav.tabs a.active { color: var(--text); border-bottom-color: #fd8c73; }
+  /* ---------- 币圈操作 ---------- */
+  .co-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .co-card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .co-card h3 { margin: 0 0 8px; font-size: 14px; }
+  .co-card label { display: block; font-size: 12px; color: var(--muted); margin: 6px 0 2px; }
+  .co-card input, .co-card select, .co-card textarea { width: 100%; box-sizing: border-box; }
+  .co-card .co-usdt { font-size: 22px; font-weight: 700; }
+  .co-card .co-usdt.empty { color: var(--faint); font-size: 14px; font-weight: 600; }
+  .co-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+  .co-toolbar .hint { margin: 0; }
+  .co-section { margin: 0 0 18px; }
+  .co-section > h2 { font-size: 16px; margin: 0 0 8px; }
+  .co-table { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--card); }
+  .co-table th, .co-table td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .co-table th { background: #f6f8fa; font-size: 12px; color: var(--muted); }
+  .co-table input, .co-table select { width: 100%; box-sizing: border-box; min-width: 72px; }
+  .co-chat { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 280px); gap: 10px; }
+  .co-chat-log { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px; min-height: 220px; max-height: 420px; overflow: auto; }
+  .co-msg { margin: 0 0 8px; padding: 8px 10px; border-radius: 6px; font-size: 13px; white-space: pre-wrap; }
+  .co-msg.user { background: #f0f7ff; border: 1px solid #d0e3ff; }
+  .co-msg.assistant { background: #f6f8fa; border: 1px solid var(--border); }
+  .co-msg.system { background: #fff8e6; border: 1px solid #f0d78c; color: #6b5a1e; }
+  .co-chat-cfg { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .co-chat-cfg label { display: block; font-size: 12px; color: var(--muted); margin: 6px 0 2px; }
+  .co-chat-cfg input { width: 100%; box-sizing: border-box; }
+  .co-chat-line { margin: 0 0 10px; font-size: 13px; line-height: 1.45; }
+  .co-compose { display: flex; gap: 8px; margin-top: 8px; }
+  .co-compose textarea { flex: 1; min-height: 64px; }
+  .co-status { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .co-status.ok { color: #1a7f37; }
+  .co-status.err { color: #cf222e; }
+  @media (max-width: 900px) {
+    .co-chat { grid-template-columns: 1fr; }
+    nav.tabs { flex-direction: column; gap: 0; }
+    nav.tabs .tabs-right { margin-left: 0; border-top: 1px solid var(--border); }
+  }
+  /* ---------- 币圈操作 · 控件样式（覆盖浏览器原生外观） ---------- */
+  #tab-cryptoops input:not([type=file]), #tab-cryptoops select, #tab-cryptoops textarea {
+    -webkit-appearance: none; -moz-appearance: none; appearance: none;
+    font: inherit; font-size: 13px; line-height: 1.4; color: var(--text);
+    padding: 6px 10px; min-height: 32px; background-color: #fff;
+    border: 1px solid var(--border); border-radius: 7px; box-shadow: inset 0 1px 1px rgba(31,35,40,.04);
+    outline: none; transition: border-color .12s ease, box-shadow .12s ease;
+  }
+  #tab-cryptoops input::placeholder, #tab-cryptoops textarea::placeholder { color: var(--faint); opacity: 1; }
+  #tab-cryptoops input:not([type=file]):hover, #tab-cryptoops select:hover, #tab-cryptoops textarea:hover { border-color: #afb8c1; }
+  #tab-cryptoops input:not([type=file]):focus, #tab-cryptoops select:focus, #tab-cryptoops textarea:focus {
+    border-color: var(--accent); box-shadow: 0 0 0 3px rgba(9,105,218,.18);
+  }
+  #tab-cryptoops input[type=number] { -moz-appearance: textfield; font-variant-numeric: tabular-nums; }
+  #tab-cryptoops input[type=number]::-webkit-outer-spin-button, #tab-cryptoops input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  #tab-cryptoops select {
+    padding-right: 28px; cursor: pointer;
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%23656d76' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 9px center; background-size: 12px;
+  }
+  #tab-cryptoops input[type=date] {
+    position: relative; padding-right: 30px; min-width: 150px;
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16'%3E%3Crect x='1.5' y='3' width='13' height='11.5' rx='2' fill='none' stroke='%23656d76' stroke-width='1.3'/%3E%3Cpath d='M1.5 6.5h13M5 1.5v3M11 1.5v3' fill='none' stroke='%23656d76' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 9px center; background-size: 14px;
+  }
+  #tab-cryptoops input[type=date]::-webkit-calendar-picker-indicator {
+    position: absolute; right: 0; top: 0; width: 30px; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer;
+  }
+  #tab-cryptoops input[type=date]::-webkit-datetime-edit { padding: 0; }
+  #tab-cryptoops input[type=date]::-webkit-datetime-edit-fields-wrapper { padding: 0; }
+  #tab-cryptoops textarea { resize: vertical; min-height: 72px; padding: 8px 10px; }
+  #tab-cryptoops .co-card input, #tab-cryptoops .co-card select { width: 100%; }
+  #tab-cryptoops .co-table { border: 1px solid var(--border); border-radius: 8px; border-collapse: separate; border-spacing: 0; overflow: hidden; }
+  #tab-cryptoops .co-table th, #tab-cryptoops .co-table td { border: 0; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); vertical-align: middle; }
+  #tab-cryptoops .co-table th:last-child, #tab-cryptoops .co-table td:last-child { border-right: 0; }
+  #tab-cryptoops .co-table tbody tr:last-child td { border-bottom: 0; }
+  #tab-cryptoops .co-table th { background: #f6f8fa; padding: 7px 8px; white-space: nowrap; }
+  #tab-cryptoops .co-table input, #tab-cryptoops .co-table select { padding: 4px 8px; min-height: 28px; background-color: #fbfcfd; }
+  #tab-cryptoops .co-table select { padding-right: 24px; background-position: right 7px center; }
+  #tab-cryptoops .co-table input:focus, #tab-cryptoops .co-table select:focus { background-color: #fff; }
+  #tab-cryptoops button { -webkit-appearance: none; appearance: none; font-size: 13px; border-radius: 7px; padding: 5px 12px; transition: background-color .12s ease, border-color .12s ease; }
+  #tab-cryptoops button:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(9,105,218,.22); }
+  #tab-cryptoops .co-table button { padding: 2px 9px; font-size: 12px; color: var(--red); background: #fff; border-color: var(--border); }
+  #tab-cryptoops .co-table button:hover { background: #ffebe9; border-color: #ff8182; }
+  #tab-cryptoops .co-filebtn { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; font-size: 13px; padding: 5px 12px; border: 1px solid var(--border); border-radius: 7px; background: #f6f8fa; color: var(--text); }
+  #tab-cryptoops .co-filebtn:hover { background: #eaeef2; }
+  #tab-cryptoops .co-toolbar label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+  #tab-cryptoops .co-section { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  #tab-cryptoops .co-card { background: #fbfcfd; }
+  #tab-cryptoops .co-subtabs { margin-top: 4px; }
   main { padding: 12px 16px 32px; max-width: 1600px; margin: 0 auto; }
   .tab { display: none; } .tab.active { display: block; }
   .msg { padding: 8px 12px; border-radius: 6px; margin: 8px 0; font-size: 13px; }
@@ -597,6 +685,49 @@
     .kstar { font-size: 10px; }
     .day.kev::after { height: 2px; }
   }
+
+
+  /* ---------- 高价值 · 信息研究中心 ---------- */
+  .hvc-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+  .hvc-head h2 { margin: 0; }
+  .hvc-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .hvc-stat { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .hvc-stat .n { font-size: 26px; font-weight: 700; line-height: 1.15; }
+  .hvc-stat .l { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .hvc-stat.zero .n { color: var(--faint); }
+  .hvc-grid { display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr) minmax(180px, 220px); gap: 10px; align-items: start; }
+  .hvc-side, .hvc-main { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .hvc-side h3, .hvc-main h3 { font-size: 13px; margin: 0 0 8px; color: var(--muted); font-weight: 700; }
+  .hvc-theme { width: 100%; text-align: left; background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 7px 8px; margin-bottom: 4px; display: block; color: inherit; }
+  .hvc-theme:hover { border-color: var(--border); background: #f6f8fa; }
+  .hvc-theme.on { border-color: var(--accent); background: #f0f7ff; }
+  .hvc-theme .row { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .hvc-theme .name { font-weight: 600; font-size: 13px; }
+  .hvc-theme .cnt { background: #eef1f4; }
+  .hvc-topics { list-style: none; margin: 4px 0 6px; padding: 0 0 0 8px; }
+  .hvc-topics li { margin: 0; }
+  .hvc-topic { width: 100%; text-align: left; border: 0; background: transparent; color: var(--muted); font-size: 12px; padding: 3px 6px; border-radius: 4px; }
+  .hvc-topic:hover, .hvc-topic.on { color: var(--accent); background: #f0f7ff; }
+  .hvc-queue button { width: 100%; display: flex; justify-content: space-between; align-items: center; background: #f6f8fa; border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; margin-bottom: 6px; color: inherit; }
+  .hvc-queue button.on { border-color: var(--accent); background: #f0f7ff; }
+  .hvc-item { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; }
+  .hvc-item .ttl { font-weight: 600; margin-bottom: 4px; }
+  .hvc-item .sum { font-size: 13px; color: var(--text); white-space: pre-wrap; }
+  .hvc-item .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; align-items: center; }
+  .hvc-marks { display: flex; flex-wrap: wrap; gap: 4px; }
+  .hvc-marks button { font-size: 12px; padding: 2px 8px; border-radius: 12px; }
+  .hvc-marks button.on { background: #24292f; color: #fff; border-color: #24292f; }
+  .hvc-note { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+  .hvc-pipeline { margin: 0 0 12px; padding-left: 18px; color: var(--muted); font-size: 12px; }
+  .hvc-points { margin: 4px 0 0 18px; padding: 0; font-size: 13px; }
+  details.hvc-contract { margin: 0 0 12px; font-size: 12px; color: var(--muted); }
+  details.hvc-contract pre { white-space: pre-wrap; background: #f6f8fa; border: 1px solid var(--line); border-radius: 6px; padding: 8px; overflow: auto; }
+  details.hvc-notes { margin-top: 14px; }
+  @media (max-width: 900px) {
+    .hvc-grid { grid-template-columns: 1fr; }
+    .hvc-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
 </style>
 </head>
 <body>
@@ -607,16 +738,22 @@
   <button id="openSettings" type="button" class="ghost" title="设置 GitHub 令牌">⚙ 设置</button>
 </header>
 <nav class="tabs">
-  <a href="#cockpit" data-tab="cockpit">驾驶舱</a>
-  <a href="#board" data-tab="board">看板</a>
-  <a href="#calendar" data-tab="calendar">日历</a>
-  <a href="#focus" data-tab="focus">关注领域</a>
-  <a href="#detail" data-tab="detail">明细扩展</a>
-  <a href="#docs" data-tab="docs">文档资源</a>
-  <a href="#resources" data-tab="resources">资源</a>
-  <a href="#bots" data-tab="bots">Bot</a>
-  <a href="#memo" data-tab="memo">备忘清单</a>
-  <a href="#livewatch" data-tab="livewatch">实时关注</a>
+  <div class="tabs-left">
+    <a href="#cockpit" data-tab="cockpit">驾驶舱</a>
+    <a href="#board" data-tab="board">看板</a>
+    <a href="#calendar" data-tab="calendar">日历</a>
+    <a href="#focus" data-tab="focus">关注领域</a>
+    <a href="#detail" data-tab="detail">明细扩展</a>
+    <a href="#docs" data-tab="docs">文档资源</a>
+    <a href="#resources" data-tab="resources">资源</a>
+    <a href="#memo" data-tab="memo">备忘清单</a>
+    <a href="#livewatch" data-tab="livewatch">实时关注</a>
+  </div>
+  <div class="tabs-right">
+    <a href="#bots" data-tab="bots">Bot</a>
+    <a href="#highvalue" data-tab="highvalue">高价值</a>
+    <a href="#cryptoops" data-tab="cryptoops">币圈操作</a>
+  </div>
 </nav>
 <main>
   <div id="msg"></div>
@@ -725,6 +862,8 @@
       <a href="#bots/collab" role="tab" data-botpane="collab" aria-selected="false">Bot 个人聚焦</a>
       <a href="#bots/work" role="tab" data-botpane="work" aria-selected="false">Bot 工作技能</a>
       <a href="#bots/creative" role="tab" data-botpane="creative" aria-selected="false">Bot 内容创意</a>
+      <a href="#bots/trader" role="tab" data-botpane="trader" aria-selected="false">交易员指令</a>
+      <a href="#bots/maus" role="tab" data-botpane="maus" aria-selected="false">MausBot 指令</a>
     </div>
     <div id="botsRolesPane">
       <div id="bots"><div class="nodata">加载中…</div></div>
@@ -740,6 +879,60 @@
     <div id="botsCreativePane" hidden>
       <p class="hint" style="margin:0 0 8px"><strong>grow·</strong> 运营七角色 · <code>data/grow-operations-board.json</code>：通用方法 + 业务配置（币圈/游戏/软件）、机会池、执行状态。</p>
       <div id="botCreative"><div id="botCreativeBar"></div><div id="botCreativeHost"><div class="nodata">加载中…</div></div></div>
+    </div>
+    <div id="botsTraderPane" hidden>
+      <p class="hint" style="margin:0 0 8px"><strong>【main】交易员</strong> · OpenMausBot 自动化「外部调用交易员」：在此发指令，结果回到交易员主对话。凭据在 <code>data/trader-bot-bridge.local.json</code>（不入 Git）；经本机 <code>:8768</code> 代理转发，避免浏览器跨域与泄露密钥。</p>
+      <div class="co-chat tb-chat">
+        <div>
+          <div class="co-toolbar" style="margin-bottom:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <label><input type="radio" name="tbChannel" value="local" checked> 本机 OpenMausBot</label>
+            <label><input type="radio" name="tbChannel" value="public"> 公网入口</label>
+            <span class="hint" id="tbCfgHint">检测代理…</span>
+          </div>
+          <div class="co-chat-log" id="tbLog"><div class="hint">尚无记录</div></div>
+          <div class="co-compose">
+            <textarea id="tbInput" placeholder="例如：核对 trading-oi-pipeline/02-backtest 最新 run-log；或：Ashley Telegram 30 天明细 MFE 是否已落盘…"></textarea>
+            <button type="button" class="primary" id="tbSend">发送指令</button>
+          </div>
+          <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="tb-preset" data-tb-preset="检查 02-backtest 最近一次回测 run-log 与 reports 是否齐全，缺什么列出来。">回测 run-log</button>
+            <button type="button" class="tb-preset" data-tb-preset="确认 Show 榜单 Telegram 博主重算明细与刷新后 MFE 缓存是否正常（抽 Aura 或 Ashley）。">Show 明细缓存</button>
+          </div>
+          <p class="co-status" id="tbStatus"></p>
+        </div>
+        <div class="co-chat-cfg">
+          <strong style="font-size:13px">说明</strong>
+          <p class="hint" style="margin:6px 0;font-size:12px">需 Mac 上 OpenMausBot 运行，且用 <code>node scripts/serve-local-write.mjs</code> 打开本页（默认 <code>http://127.0.0.1:8768</code>）。GitHub Pages 无法直连 webhook；公网请 SSH 到 Mac 用 curl，或选「公网入口」且本机代理在跑。</p>
+          <p class="hint" style="margin:6px 0;font-size:12px">轮换密钥：OpenMausBot → 自动化 → 外部调用交易员 → Copy address，更新 local.json 中两条 URL。</p>
+        </div>
+      </div>
+    </div>
+    <div id="botsMausPane" hidden>
+      <p class="hint" style="margin:0 0 8px"><strong>MausBot</strong> · OpenMausBot 自动化「外部调用 MausBot」：统筹与各职能 Bot 协作、杂项执行。凭据在 <code>data/mausbot-bot-bridge.local.json</code>（不入 Git）；经本机 <code>:8768</code> 代理转发。</p>
+      <div class="co-chat tb-chat">
+        <div>
+          <div class="co-toolbar" style="margin-bottom:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <label><input type="radio" name="mbChannel" value="local" checked> 本机 OpenMausBot</label>
+            <label><input type="radio" name="mbChannel" value="public"> 公网入口</label>
+            <span class="hint" id="mbCfgHint">检测代理…</span>
+          </div>
+          <div class="co-chat-log" id="mbLog"><div class="hint">尚无记录</div></div>
+          <div class="co-compose">
+            <textarea id="mbInput" placeholder="例如：汇总今天各 bot 线程卡点；或：base·币圈交易 看板本周重点是什么…"></textarea>
+            <button type="button" class="primary" id="mbSend">发送指令</button>
+          </div>
+          <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="mb-preset" data-mb-preset="用一两段话概括我当前 OpenMausBot 团队里还在跑或等我处理的项。">今日待办</button>
+            <button type="button" class="mb-preset" data-mb-preset="帮我看 Task OS 驾驶舱 command-center 与 base 职能看板有没有明显过期未更新的执行状态。">看板巡检</button>
+          </div>
+          <p class="co-status" id="mbStatus"></p>
+        </div>
+        <div class="co-chat-cfg">
+          <strong style="font-size:13px">说明</strong>
+          <p class="hint" style="margin:6px 0;font-size:12px">专款交易回测请用「交易员指令」；这里走 MausBot 总协调。需 OpenMausBot 与本机 <code>node scripts/serve-local-write.mjs</code>（<code>http://127.0.0.1:8768</code>）。</p>
+          <p class="hint" style="margin:6px 0;font-size:12px">轮换密钥：OpenMausBot → 自动化 → 外部调用 MausBot → Copy address，更新 local.json。</p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -759,8 +952,98 @@
     <div id="liveWatchFeed"><div class="nodata">加载中…</div></div>
   </section>
 
+
+  <section class="tab" id="tab-highvalue">
+    <div id="hvCenter"><div class="nodata">加载中…</div></div>
+    <details class="hvc-notes">
+      <summary>高价值笔记 · <code>high-value.md</code></summary>
+      <p class="hint" style="margin:8px 0">每条内容一个 <code>## </code> 标题，点「编辑」整篇编辑后保存到仓库。</p>
+      <div id="hvHost"><div class="nodata">加载中…</div></div>
+    </details>
+  </section>
+
+  <section class="tab" id="tab-cryptoops">
+    <div class="co-toolbar">
+      <h2 class="pagetitle" style="margin:0">币圈操作</h2>
+      <button type="button" class="primary" id="coSave">保存到本机</button>
+      <button type="button" id="coReload">重新加载</button>
+      <button type="button" id="coExport">导出 JSON</button>
+      <label class="co-filebtn">
+        导入 JSON<input type="file" id="coImport" accept="application/json,.json" hidden>
+      </label>
+      <span class="hint" id="coSaveHint">账户 / 规划 / 日记录可直接改；保存优先写入本机 data/crypto_ops.json（需可写本地服务），并备份到浏览器 localStorage。不写 GitHub。</span>
+    </div>
+    <p class="co-status" id="coStatus"></p>
+
+    <div class="focus-tabs co-subtabs" role="tablist" aria-label="币圈操作">
+      <a href="#cryptoops" role="tab" data-copane="accounts" class="on" aria-selected="true">账户与规划</a>
+      <a href="#cryptoops/daily" role="tab" data-copane="daily" aria-selected="false">日操作记录</a>
+      <a href="#cryptoops/chat" role="tab" data-copane="chat" aria-selected="false">聊天维护</a>
+    </div>
+
+    <div id="coPaneAccounts" class="co-pane">
+      <div class="co-section">
+        <h2>账户情况（USDT）</h2>
+        <p class="hint" style="margin:0 0 8px">交易所：Bitget / Binance / OKX / WEEX / Gate。余额留空表示未填写，不要编造数字。风格用于区分短线 / 长线 / 混合账户。</p>
+        <div class="co-grid" id="coAccounts"></div>
+      </div>
+
+      <div class="co-section">
+        <h2>规划</h2>
+        <p class="hint" style="margin:0 0 8px">每笔多少 U、预期最大亏损、盈利目标；以及符合 / 不符合预期的笔数。可维护多条短线、长线、混合规划。</p>
+        <div style="overflow:auto">
+          <table class="co-table" id="coPlans"><thead></thead><tbody></tbody></table>
+        </div>
+        <div style="margin-top:8px"><button type="button" id="coAddPlan">+ 加一条规划</button></div>
+      </div>
+    </div>
+
+    <div id="coPaneDaily" class="co-pane" hidden>
+      <div class="co-section">
+        <h2>日操作记录</h2>
+        <div class="co-toolbar" style="margin-bottom:8px">
+          <label>日期 <input type="date" id="coDayDate" aria-label="日操作日期"></label>
+          <button type="button" id="coAddDayRow">+ 加一条当日记录</button>
+        </div>
+        <div style="overflow:auto">
+          <table class="co-table" id="coDaily"><thead></thead><tbody></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <div id="coPaneChat" class="co-pane" hidden>
+    <div class="co-section">
+      <h2>聊天维护（可配置模型）</h2>
+      <p class="hint" style="margin:0 0 8px">用自然语言描述要改的数据，由已配置的 OpenAI 兼容接口（含本机 Ollama）生成更新。接口地址与模型名、密钥只存在本机浏览器 localStorage，不会写进仓库。未配置前不会假装接通。</p>
+      <div class="co-chat">
+        <div>
+          <div class="co-chat-log" id="coChatLog"></div>
+          <div class="co-compose">
+            <textarea id="coChatInput" placeholder="例如：把 Bitget 的 USDT 改成 1200，短线规划每笔 50U、最大亏损 20U…"></textarea>
+            <button type="button" class="primary" id="coChatSend">发送</button>
+          </div>
+        </div>
+        <div class="co-chat-cfg">
+          <strong style="font-size:13px">模型配置</strong>
+          <label for="coBaseUrl">接口 Base URL</label>
+          <input id="coBaseUrl" type="url" placeholder="http://127.0.0.1:11434/v1" autocomplete="off">
+          <label for="coModel">模型名</label>
+          <input id="coModel" type="text" placeholder="llama3.2" autocomplete="off">
+          <label for="coApiKey">API Key（可选；本机 Ollama 可留空）</label>
+          <input id="coApiKey" type="password" placeholder="不会写入仓库" autocomplete="off">
+          <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" id="coCfgSave">保存配置</button>
+            <button type="button" id="coCfgTest">探测接口</button>
+          </div>
+          <p class="co-status" id="coCfgStatus"></p>
+        </div>
+      </div>
+    </div>
+    </div>
+  </section>
+
   <footer>
-    数据来源：仓库 <a href="https://github.com/gaopfEditer/task-os">gaopfEditer/task-os</a> 的 <code>index.md</code>、<code>log.csv</code> 与 <code>daily/</code>、<code>weekly/</code>、<code>monthly/</code>、<code>behavior.md</code>、<code>areas.md</code>、<code>annotations.json</code>、<code>memo.md</code>、<code>insights.md</code>、<code>bots.md</code>、<code>data/command-center.json</code>（驾驶舱）、<code>data/business-function-board.json</code>、<code>data/work-skills-board.json</code>、<code>data/grow-operations-board.json</code>（Bot 子页）、只读的 <code>docs/</code>（专题文档），以及只读的 <code>info/resources.md</code>（资讯创作官维护）。日志时间按 log.csv 原样显示（UTC+8）。
+    数据来源：仓库 <a href="https://github.com/gaopfEditer/task-os">gaopfEditer/task-os</a> 的 <code>index.md</code>、<code>log.csv</code> 与 <code>daily/</code>、<code>weekly/</code>、<code>monthly/</code>、<code>behavior.md</code>、<code>areas.md</code>、<code>annotations.json</code>、<code>memo.md</code>、<code>high-value.md</code>（高价值笔记）、<code>data/crypto_ops.json</code>（币圈操作）、<code>data/high-value/research-center.json</code>（信息研究中心）、<code>insights.md</code>、<code>bots.md</code>、<code>data/command-center.json</code>（驾驶舱）、<code>data/business-function-board.json</code>、<code>data/work-skills-board.json</code>、<code>data/grow-operations-board.json</code>（Bot 子页）、只读的 <code>docs/</code>（专题文档），以及只读的 <code>info/resources.md</code>（资讯创作官维护）。日志时间按 log.csv 原样显示（UTC+8）。
   </footer>
 </main>
 <div id="dayPop" class="daypop" role="dialog" hidden></div>
@@ -1012,6 +1295,7 @@
     if (state.behavior && state.behavior.edit) { state.behavior.edit.status = { kind: 'error', text: esc(text) }; renderBehavior(); }
     if (state.bots.edit) { state.bots.edit.status = { kind: 'error', text: esc(text) }; renderBots(); }
     if (state.memo.edit) { state.memo.edit.status = { kind: 'error', text: esc(text) }; renderMemo(); }
+    if (state.hv && state.hv.edit) { state.hv.edit.status = { kind: 'error', text: esc(text) }; renderHv(); }
   }
   function renderTokenBanner() {
     var el = $('msg');
@@ -1034,6 +1318,8 @@
     else if (resume === 'workboard') saveBotWork();
     else if (resume === 'growboard') saveBotCreative();
     else if (resume === 'memo') saveMemo();
+    else if (resume === 'highvalue') saveHv();
+    else if (resume === 'highvalue-marks') saveHvcMarks();
     else if (resume === 'ann') saveAnn();
     else if (resume) saveEdit();
     else refreshTokenHints();
@@ -3798,20 +4084,24 @@
     return r ? r.name : roleId;
   }
   function openBotsPane(pane) {
-    state.botsPane = (pane === 'collab' || pane === 'work' || pane === 'creative') ? pane : 'roles';
+    state.botsPane = (pane === 'collab' || pane === 'work' || pane === 'creative' || pane === 'trader' || pane === 'maus') ? pane : 'roles';
     document.querySelectorAll('[data-botpane]').forEach(function (a) {
       var on = a.getAttribute('data-botpane') === state.botsPane;
       a.classList.toggle('on', on);
       a.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    var rp = $('botsRolesPane'), cp = $('botsCollabPane'), wp = $('botsWorkPane'), gp = $('botsCreativePane');
+    var rp = $('botsRolesPane'), cp = $('botsCollabPane'), wp = $('botsWorkPane'), gp = $('botsCreativePane'), tp = $('botsTraderPane'), mp = $('botsMausPane');
     if (rp) rp.hidden = state.botsPane !== 'roles';
     if (cp) cp.hidden = state.botsPane !== 'collab';
     if (wp) wp.hidden = state.botsPane !== 'work';
     if (gp) gp.hidden = state.botsPane !== 'creative';
+    if (tp) tp.hidden = state.botsPane !== 'trader';
+    if (mp) mp.hidden = state.botsPane !== 'maus';
     if (state.botsPane === 'collab') { renderBotCollab(); loadBotCollab(); }
     else if (state.botsPane === 'work') { renderBotWork(); loadBotWork(); }
     else if (state.botsPane === 'creative') { renderBotCreative(); loadBotCreative(); }
+    else if (state.botsPane === 'trader') { initTraderBotPane(); }
+    else if (state.botsPane === 'maus') { initMausbotBotPane(); }
     else { if (!botsEditorActive()) renderBots(); loadBots(); if (state.areas.status === '') loadAreas().then(function () { if (state.tab === 'bots' && state.botsPane === 'roles' && !botsEditorActive()) renderBots(); }); }
   }
   function loadBotCollab(force) {
@@ -4233,6 +4523,393 @@
       e.saving = false;
       e.status = { kind: 'error', text: err && err.conflict ? '保存前发现 memo.md 已在别处更新（见下方远端最新内容），你的输入仍保留，请对照合并后再点「保存」。' : '保存失败：' + esc(err && err.message || String(err)) };
       renderMemo();
+    });
+  }
+
+  // ---------- 高价值 · 信息研究中心 data/high-value/research-center.json ----------
+  var HVC_PATH = 'data/high-value/research-center.json';
+  var HVC_MARK_KEY = 'taskos.highvalue.researchMarks';
+  state.hvc = { status: '', data: null, error: '', themeId: '', topicId: '', statusId: '', marks: {}, sha: null, saving: false, flash: null, dirty: false };
+  function hvcShown() { return state.tab === 'highvalue'; }
+  function hvcLoadMarks() {
+    try {
+      var raw = localStorage.getItem(HVC_MARK_KEY);
+      var obj = raw ? JSON.parse(raw) : {};
+      state.hvc.marks = obj && typeof obj === 'object' && !Array.isArray(obj) ? obj : {};
+    } catch (x) { state.hvc.marks = {}; }
+  }
+  function hvcSaveMarks() {
+    try { localStorage.setItem(HVC_MARK_KEY, JSON.stringify(state.hvc.marks || {})); } catch (x) {}
+  }
+  function hvcStatuses(data) {
+    var list = data && Array.isArray(data.statuses) ? data.statuses : [];
+    if (list.length) return list;
+    return [
+      { id: 'pending_extract', name: '待提取' },
+      { id: 'pending_review', name: '待复核' },
+      { id: 'pending_research', name: '待研究' },
+      { id: 'practiced', name: '已实践' }
+    ];
+  }
+  function hvcPools(data) {
+    if (data && Array.isArray(data.topics) && data.topics.length) return data.topics;
+    if (data && Array.isArray(data.themes)) return data.themes;
+    return [];
+  }
+  function hvcPoolId(th) { return String((th && (th.topic_id || th.id)) || ''); }
+  function hvcSubtopics(th) {
+    if (!th) return [];
+    if (Array.isArray(th.subtopics)) return th.subtopics;
+    if (Array.isArray(th.topics)) return th.topics;
+    return [];
+  }
+  function hvcSubId(tp) { return String((tp && (tp.subtopic_id || tp.id)) || ''); }
+  function hvcItemId(it) { return String((it && (it.item_id || it.id)) || ''); }
+  function hvcItemPoolId(it) {
+    if (!it) return '';
+    if (it.topic_id) return String(it.topic_id);
+    return String(it.theme_id || '');
+  }
+  function hvcItemSubId(it) { return String((it && (it.subtopic_id || '')) || ''); }
+  function hvcItems(data) {
+    var items = data && Array.isArray(data.items) ? data.items : [];
+    var marks = state.hvc.marks || {};
+    return items.map(function (it) {
+      if (!it || typeof it !== 'object') return null;
+      var id = hvcItemId(it);
+      var copy = {};
+      Object.keys(it).forEach(function (k) { copy[k] = it[k]; });
+      if (!copy.status) copy.status = 'pending_extract';
+      if (id && Object.prototype.hasOwnProperty.call(marks, id)) copy.status = marks[id];
+      return copy;
+    }).filter(Boolean);
+  }
+  function hvcCount(items, pred) {
+    var n = 0;
+    items.forEach(function (it) { if (pred(it)) n++; });
+    return n;
+  }
+  function hvcThemeName(data, id) {
+    var themes = hvcPools(data);
+    for (var i = 0; i < themes.length; i++) if (themes[i] && hvcPoolId(themes[i]) === id) return themes[i].name || id;
+    return id || '';
+  }
+  function hvcTopicName(data, themeId, topicId) {
+    var themes = hvcPools(data);
+    for (var i = 0; i < themes.length; i++) {
+      var th = themes[i];
+      if (!th) continue;
+      if (themeId && hvcPoolId(th) !== themeId) continue;
+      var topics = hvcSubtopics(th);
+      for (var j = 0; j < topics.length; j++) if (topics[j] && hvcSubId(topics[j]) === topicId) return topics[j].name || topicId;
+    }
+    return topicId || '';
+  }
+  function hvcTaskTitle(data, taskId) {
+    var tasks = data && Array.isArray(data.tasks) ? data.tasks : [];
+    for (var i = 0; i < tasks.length; i++) if (tasks[i] && String(tasks[i].task_id || '') === String(taskId)) return tasks[i].title || taskId;
+    return taskId;
+  }
+  function hvcStatusName(data, id) {
+    var list = hvcStatuses(data);
+    for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === id) return list[i].name || id;
+    return id || '未标记';
+  }
+  function renderHvc() {
+    var el = $('hvCenter');
+    if (!el) return;
+    var C = state.hvc;
+    if (C.status === 'loading' || C.status === '') { el.innerHTML = '<div class="nodata">正在读取信息研究中心…</div>'; return; }
+    if (C.status === 'error') { el.innerHTML = '<div class="msg error">读取信息研究中心失败：' + esc(C.error) + '</div>'; return; }
+    var data = C.data || { themes: [], items: [], statuses: [] };
+    var themes = hvcPools(data);
+    var items = hvcItems(data);
+    var statuses = hvcStatuses(data);
+    var total = items.length;
+    var review = hvcCount(items, function (it) { return it.status === 'pending_review'; });
+    var research = hvcCount(items, function (it) { return it.status === 'pending_research'; });
+    var h = '';
+    h += '<div class="hvc-head"><h2 class="pagetitle">信息研究中心</h2>';
+    h += '<span class="hint">顶栏「高价值」· 数据 <code>data/high-value/research-center.json</code></span></div>';
+    if (Array.isArray(data.pipeline) && data.pipeline.length) {
+      h += '<ol class="hvc-pipeline">';
+      data.pipeline.forEach(function (step) { h += '<li>' + esc(step) + '</li>'; });
+      h += '</ol>';
+    }
+    if (data.ingest) {
+      h += '<details class="hvc-contract"><summary>接口数据结构（示例，不是已入库信息）</summary>';
+      h += '<p>写入：<code>agent_id</code> 和 <code>items</code>（<code>source_url</code>、<code>platform</code>、<code>title</code>、<code>author</code>、<code>raw_content</code>、<code>topic_id</code>、<code>tags</code>、<code>summary</code>、<code>key_points</code>、<code>value_score</code>、<code>related_task_ids</code>）。返回：<code>success</code>、<code>results[].item_id</code>、<code>results[].status=created</code>。目录：<code>topics[].topic_id</code> / <code>name</code>，<code>tasks[].task_id</code> / <code>title</code>。</p>';
+      h += '<pre>' + esc(JSON.stringify({ request: data.ingest.request, response: data.ingest.response, catalog: data.ingest.catalog }, null, 2)) + '</pre>';
+      h += '</details>';
+    }
+    if (C.flash) h += '<div class="msg ' + C.flash.kind + '">' + C.flash.text + '</div>';
+    h += '<div class="hvc-stats">';
+    h += '<div class="hvc-stat' + (total ? '' : ' zero') + '"><div class="n">' + total + '</div><div class="l">累计信息</div></div>';
+    h += '<div class="hvc-stat' + (review ? '' : ' zero') + '"><div class="n">' + review + '</div><div class="l">待复核</div></div>';
+    h += '<div class="hvc-stat' + (research ? '' : ' zero') + '"><div class="n">' + research + '</div><div class="l">待研究</div></div>';
+    h += '<div class="hvc-stat"><div class="n">' + themes.length + '</div><div class="l">研究主题</div></div>';
+    h += '</div>';
+    h += '<div class="hvc-grid">';
+    h += '<aside class="hvc-side"><h3>主题导航</h3>';
+    h += '<button type="button" class="hvc-theme' + (!C.themeId ? ' on' : '') + '" data-hvc="theme" data-theme=""><span class="row"><span class="name">全部主题</span><span class="cnt">' + total + ' 条</span></span></button>';
+    themes.forEach(function (th) {
+      if (!th) return;
+      var pid = hvcPoolId(th);
+      var n = hvcCount(items, function (it) { return hvcItemPoolId(it) === pid; });
+      var on = C.themeId === pid && !C.topicId;
+      h += '<button type="button" class="hvc-theme' + (on ? ' on' : '') + '" data-hvc="theme" data-theme="' + esc(pid) + '"><span class="row"><span class="name">' + esc((th.code ? th.code + '. ' : '') + (th.name || th.id)) + (th.badge ? ' <span class="badge">' + esc(th.badge) + '</span>' : '') + '</span><span class="cnt">' + n + ' 条</span></span></button>';
+      var topics = hvcSubtopics(th);
+      if (topics.length) {
+        h += '<ul class="hvc-topics">';
+        topics.forEach(function (tp) {
+          if (!tp) return;
+          var sid = hvcSubId(tp);
+          var tn = hvcCount(items, function (it) { return hvcItemPoolId(it) === pid && hvcItemSubId(it) === sid; });
+          var ton = C.themeId === pid && C.topicId === sid;
+          h += '<li><button type="button" class="hvc-topic' + (ton ? ' on' : '') + '" data-hvc="topic" data-theme="' + esc(pid) + '" data-topic="' + esc(sid) + '">' + esc(tp.name || sid) + ' · ' + tn + '</button></li>';
+        });
+        h += '</ul>';
+      }
+    });
+    h += '</aside>';
+    var filtered = items.filter(function (it) {
+      if (C.themeId && hvcItemPoolId(it) !== C.themeId) return false;
+      if (C.topicId && hvcItemSubId(it) !== C.topicId) return false;
+      if (C.statusId && it.status !== C.statusId) return false;
+      return true;
+    });
+    h += '<div class="hvc-main"><h3>池内概要' + (C.themeId ? ' · ' + esc(hvcThemeName(data, C.themeId)) : '') + (C.topicId ? ' · ' + esc(hvcTopicName(data, C.themeId, C.topicId)) : '') + (C.statusId ? ' · ' + esc(hvcStatusName(data, C.statusId)) : '') + '</h3>';
+    if (!filtered.length) {
+      h += '<div class="nodata">这个池子还没有概要。概要写入后会出现在这里，可以按状态打标记。</div>';
+    } else {
+      filtered.forEach(function (it) {
+        var id = hvcItemId(it);
+        var poolId = hvcItemPoolId(it);
+        var subId = hvcItemSubId(it);
+        h += '<article class="hvc-item">';
+        h += '<div class="ttl">' + esc(it.title || '未命名概要') + '</div>';
+        if (it.summary) h += '<div class="sum">' + esc(it.summary) + '</div>';
+        if (Array.isArray(it.key_points) && it.key_points.length) {
+          h += '<ul class="hvc-points">';
+          it.key_points.forEach(function (kp) { h += '<li>' + esc(kp) + '</li>'; });
+          h += '</ul>';
+        }
+        h += '<div class="meta"><span class="tag">' + esc(hvcThemeName(data, poolId)) + '</span>';
+        if (subId) h += '<span class="tag">' + esc(hvcTopicName(data, poolId, subId)) + '</span>';
+        h += '<span class="spill">' + esc(hvcStatusName(data, it.status)) + '</span>';
+        if (it.value_score != null && it.value_score !== '') h += '<span class="tag">价值分 ' + esc(it.value_score) + '</span>';
+        if (it.platform) h += '<span class="tag">' + esc(it.platform) + '</span>';
+        if (it.author) h += '<span class="tag">' + esc(it.author) + '</span>';
+        if (it.agent_id) h += '<span class="tag">' + esc(it.agent_id) + '</span>';
+        if (Array.isArray(it.tags)) it.tags.forEach(function (tg) { h += '<span class="tag">' + esc(tg) + '</span>'; });
+        if (Array.isArray(it.related_task_ids)) it.related_task_ids.forEach(function (tid) { h += '<span class="tag">' + esc(hvcTaskTitle(data, tid)) + '</span>'; });
+        if (it.source_url) h += '<a href="' + esc(it.source_url) + '" target="_blank" rel="noopener">来源</a>';
+        h += '</div>';
+        h += '<div class="hvc-marks" style="margin-top:6px">';
+        statuses.forEach(function (st) {
+          if (!st) return;
+          h += '<button type="button" data-hvc="mark" data-id="' + esc(id) + '" data-status="' + esc(st.id) + '"' + (it.status === st.id ? ' class="on"' : '') + '>' + esc(st.name) + '</button>';
+        });
+        h += '</div></article>';
+      });
+    }
+    h += '<div class="actions" style="margin-top:8px">';
+    h += '<button type="button" data-hvc="save"' + (C.saving || !C.dirty ? ' disabled' : '') + '>' + (C.saving ? '保存中…' : '保存标记到仓库') + '</button>';
+    h += tokenHint();
+    h += '</div></div>';
+    h += '<aside class="hvc-side hvc-queue"><h3>信息处理队列</h3>';
+    statuses.forEach(function (st) {
+      if (!st) return;
+      var n = hvcCount(items, function (it) { return it.status === st.id; });
+      h += '<button type="button" data-hvc="status" data-status="' + esc(st.id) + '"' + (C.statusId === st.id ? ' class="on"' : '') + '><span>' + esc(st.name) + '</span><span class="cnt">' + n + '</span></button>';
+    });
+    h += '</aside></div>';
+    el.innerHTML = h;
+  }
+  function loadHvc(force) {
+    var C = state.hvc;
+    if (!force && (C.status === 'ok' || C.status === 'loading')) return Promise.resolve();
+    C.status = 'loading';
+    hvcLoadMarks();
+    return loadFile(HVC_PATH).then(function (res) {
+      C.data = parseRepoJson(res.text, HVC_PATH);
+      C.status = 'ok';
+      C.error = '';
+    }, function (e) {
+      C.status = 'error';
+      C.error = e && e.message ? e.message : String(e);
+    }).then(function () { if (hvcShown()) renderHvc(); });
+  }
+  function hvcApplyMark(id, status) {
+    if (!id || !status) return;
+    state.hvc.marks[id] = status;
+    state.hvc.dirty = true;
+    hvcSaveMarks();
+    renderHvc();
+  }
+  function hvcMergedData() {
+    var data = state.hvc.data ? JSON.parse(JSON.stringify(state.hvc.data)) : { items: [] };
+    var marks = state.hvc.marks || {};
+    if (Array.isArray(data.items)) {
+      data.items.forEach(function (it) {
+        if (it && it.id && Object.prototype.hasOwnProperty.call(marks, it.id)) it.status = marks[it.id];
+      });
+    }
+    return data;
+  }
+  function saveHvcMarks() {
+    var C = state.hvc;
+    if (C.saving || !C.dirty) return;
+    if (!requestTokenForSave('highvalue-marks', '保存状态标记需要 GitHub 令牌，填好后会自动继续保存。')) return;
+    C.saving = true; C.flash = null; renderHvc();
+    api('GET', repoPath + '/contents/' + HVC_PATH + '?ref=' + BRANCH).then(function (res) {
+      var sha = null, remoteText = '';
+      if (res.status === 404) { sha = null; }
+      else if (!res.ok || !res.json) throw new Error(apiErrText(res));
+      else { sha = res.json.sha; remoteText = b64ToUtf8(res.json.content || ''); }
+      var base = remoteText ? parseRepoJson(remoteText, HVC_PATH) : (C.data || {});
+      var marks = C.marks || {};
+      if (Array.isArray(base.items)) {
+        base.items.forEach(function (it) {
+          var id = hvcItemId(it);
+          if (it && id && Object.prototype.hasOwnProperty.call(marks, id)) it.status = marks[id];
+        });
+      }
+      var body = { message: '高价值：更新信息研究中心状态标记', content: utf8ToB64(JSON.stringify(base, null, 2) + '\n'), branch: BRANCH };
+      if (sha) body.sha = sha;
+      return api('PUT', repoPath + '/contents/' + HVC_PATH, body).then(function (put) {
+        C.saving = false;
+        if (put.ok && put.json && put.json.content) {
+          C.data = base;
+          C.sha = put.json.content.sha;
+          C.dirty = false;
+          C.marks = {};
+          hvcSaveMarks();
+          var commit = put.json.commit && put.json.commit.sha ? put.json.commit.sha : '';
+          C.flash = { kind: 'ok', text: '状态标记已保存到仓库' + (commit ? '（' + esc(commit.slice(0, 7)) + '）' : '') + '。' };
+          return renderHvc();
+        }
+        C.flash = { kind: 'error', text: '保存失败：' + esc(apiErrText(put)) };
+        renderHvc();
+      });
+    }).catch(function (err) {
+      C.saving = false;
+      C.flash = { kind: 'error', text: '保存失败：' + esc(err && err.message || String(err)) };
+      renderHvc();
+    });
+  }
+
+  // ---------- Bot → 高价值: high-value.md (one "## " per item), whole-file editor (same pattern as 备忘清单 memo.md) ----------
+  var HV_PATH = 'high-value.md';
+  var HV_STARTER = '# 高价值\n\n用来整理高价值内容。顶栏「高价值」页（`#highvalue`）读取并编辑此文件。每条内容一个 `## ` 标题，下面写正文（可附来源链接、日期、标签、为什么有价值）。\n';
+  state.hv = { status: '', text: '', sha: null, error: '', edit: null, flash: null, closed: {} };
+  function hvShown() { return state.tab === 'highvalue'; }
+  function loadHv(force) {
+    var H = state.hv;
+    if (!force && (H.status === 'ok' || H.status === 'missing' || H.status === 'loading')) return Promise.resolve();
+    H.status = 'loading';
+    return loadFile(HV_PATH).then(function (res) { H.text = res.text; H.status = 'ok'; H.error = ''; }, function (e) {
+      if (e.status === 404) { H.text = ''; H.status = 'missing'; H.error = ''; } else { H.status = 'error'; H.error = e.message; }
+    }).then(function () { if (hvShown() && !hvEditorActive()) renderHv(); });
+  }
+  function hvEditorActive() { return !!(state.hv.edit && !state.hv.edit.loading && $('hvText')); }
+  function hasHvDraft() { try { return localStorage.getItem(DRAFT_KEY + 'highvalue') != null; } catch (x) { return false; } }
+  function renderHv() {
+    var H = state.hv, el = $('hvHost'), e = H.edit, h = '';
+    if (!el) return;
+    if (H.status === 'loading' || H.status === '') { el.innerHTML = '<div class="nodata">正在读取 high-value.md…</div>'; return; }
+    var p = parseMemo(H.text);
+    h += '<div class="area-bar">';
+    if (!e) p.items.forEach(function (a, i) { h += '<button type="button" class="area-chip" data-hv="' + i + '">' + esc(a.title) + '</button>'; });
+    h += '<span class="spacer"></span>';
+    if (!e) h += '<button type="button" class="primary" data-hvact="edit">编辑</button>' + tokenHint();
+    if (H.status === 'ok' || H.edit) h += '<a href="' + esc(fileUrl(HV_PATH)) + '" target="_blank" rel="noopener" style="font-size:12px">GitHub 上的 high-value.md</a>';
+    h += '</div>';
+    if (H.flash) h += '<div class="msg ' + H.flash.kind + '">' + H.flash.text + '</div>';
+    if (H.status === 'error') h += '<div class="msg error">读取 high-value.md 失败：' + esc(H.error) + '</div>';
+    if (e) {
+      if (e.loading) h += '<div class="nodata">正在读取最新版本…</div>';
+      else {
+        h += '<div class="panel area-editor"><div class="hint">整个 high-value.md 一起编辑：说明写在开头；每条高价值内容一个 <code>## </code> 标题，下面写正文。内容原样保存。</div>' +
+          '<textarea id="hvText" spellcheck="false">' + esc(e.value) + '</textarea>';
+        if (e.status) h += '<div class="msg ' + e.status.kind + '">' + e.status.text + '</div>';
+        if (e.remote != null) h += '<details class="remote" open><summary>远端最新内容（' + (e.remote ? '已存在' : '文件不存在') + '）</summary><pre>' + esc(e.remote || '（空）') + '</pre></details>';
+        h += '<div class="actions"><button type="button" class="primary" data-hvact="save"' + (e.saving ? ' disabled' : '') + '>' + (e.saving ? '保存中…' : '保存') + '</button>' +
+          '<button type="button" data-hvact="cancel"' + (e.saving ? ' disabled' : '') + '>取消</button>' + tokenHint() + '</div></div>';
+      }
+    } else if (H.status === 'missing') {
+      h += '<div class="nodata">仓库里还没有 high-value.md。点「编辑」按模板新建，再逐条追加 <code>## </code> 标题。</div>';
+    } else if (H.status === 'ok') {
+      if (hasHvDraft()) h += '<div class="msg info">有未保存的草稿，点「编辑」继续。</div>';
+      if (p.intro) h += '<div class="areas-intro md">' + renderMd(p.intro) + '</div>';
+      if (!p.items.length) h += '<div class="nodata">还没有高价值条目。点「编辑」在文件中追加 <code>## </code> 标题。</div>';
+      p.items.forEach(function (a, i) {
+        h += '<details class="area" id="hv-' + i + '"' + (H.closed[a.title] ? '' : ' open') + ' data-name="' + esc(a.title) + '"><summary><b>' + esc(a.title) + '</b></summary>' +
+          '<div class="abody md">' + (a.body ? renderMd(a.body) : '<div class="none">（空）</div>') + '</div></details>';
+      });
+    }
+    el.innerHTML = h;
+    if (e && !e.loading && $('hvText')) {
+      $('hvText').addEventListener('input', function (ev) { e.value = ev.target.value; try { if (e.value !== e.baseText) localStorage.setItem(DRAFT_KEY + 'highvalue', e.value); else localStorage.removeItem(DRAFT_KEY + 'highvalue'); } catch (x) {} });
+      if (e.focus) { e.focus = false; $('hvText').focus(); }
+    }
+  }
+  function fetchHvLatest() {
+    return api('GET', repoPath + '/contents/' + HV_PATH + '?ref=' + BRANCH).then(function (res) {
+      if (res.status === 404) return { sha: null, text: '' };
+      if (!res.ok || !res.json) throw new Error(apiErrText(res));
+      return { sha: res.json.sha, text: b64ToUtf8(res.json.content) };
+    });
+  }
+  function startHvEdit() {
+    var H = state.hv; H.flash = null; H.edit = { loading: true }; renderHv();
+    fetchHvLatest().then(function (latest) { return latest; }, function (err) {
+      return { sha: undefined, text: H.text, warn: err.message };
+    }).then(function (latest) {
+      if (!H.edit || !H.edit.loading) return;
+      if (latest.sha !== undefined && latest.text !== H.text) { H.text = latest.text; H.status = latest.sha ? 'ok' : 'missing'; }
+      var base = latest.sha === null ? '' : latest.text, value = base || HV_STARTER, status = null, dr = null;
+      try { dr = localStorage.getItem(DRAFT_KEY + 'highvalue'); } catch (x) {}
+      if (dr != null && dr !== base) { value = dr; status = { kind: 'info', text: '已恢复未保存的草稿（还没提交到仓库）。' }; }
+      if (latest.warn) status = { kind: 'info', text: '暂时取不到 GitHub 上的最新版本（' + esc(latest.warn) + '），先按页面上的内容编辑。' };
+      H.edit = { value: value, baseText: base, sha: latest.sha === undefined ? null : latest.sha, unknownSha: latest.sha === undefined, status: status, remote: null, saving: false, focus: true };
+      renderHv();
+    });
+  }
+  function saveHv() {
+    var H = state.hv, e = H.edit; if (!e || e.loading || e.saving) return;
+    var ta = $('hvText'); if (ta) e.value = ta.value;
+    if (!requestTokenForSave('highvalue', '保存 high-value.md 需要 GitHub 令牌，填好后会自动继续保存。')) return;
+    if (e.value === e.baseText) { e.status = { kind: 'info', text: '没有改动。' }; return renderHv(); }
+    var go = e.unknownSha ? fetchHvLatest().then(function (l) { e.unknownSha = false; e.sha = l.sha; if (l.text !== e.baseText) { e.baseText = l.text; e.remote = l.text; throw { conflict: true }; } }) : Promise.resolve();
+    e.saving = true; e.status = null; renderHv();
+    go.then(function () {
+      var body = { message: '高价值：' + (e.sha ? '更新' : '新建') + ' high-value.md', content: utf8ToB64(e.value), branch: BRANCH };
+      if (e.sha) body.sha = e.sha;
+      return api('PUT', repoPath + '/contents/' + HV_PATH, body).then(function (res) {
+        e.saving = false;
+        if (res.ok && res.json && res.json.content) {
+          var commit = res.json.commit && res.json.commit.sha ? res.json.commit.sha : '';
+          H.text = e.value; H.sha = res.json.content.sha; H.status = 'ok'; H.edit = null;
+          try { localStorage.removeItem(DRAFT_KEY + 'highvalue'); } catch (x) {}
+          H.flash = { kind: 'ok', text: '已保存' + (commit ? '（提交 <a target="_blank" rel="noopener" href="' + esc(REPO + '/commit/' + commit) + '">' + esc(commit.slice(0, 7)) + '</a>）' : '') + '。GitHub Pages 上的文件可能要 1–2 分钟才更新，这里已显示保存后的内容。' };
+          return renderHv();
+        }
+        if (res.status === 409 || res.status === 422) {
+          return fetchHvLatest().then(function (l) {
+            if (l.sha === e.sha) { e.status = { kind: 'error', text: '保存失败：' + esc(apiErrText(res)) }; return renderHv(); }
+            e.sha = l.sha; e.baseText = l.text; e.remote = l.text; H.text = l.text;
+            e.status = { kind: 'error', text: '保存失败：high-value.md 在别处被修改过（版本冲突）。已获取远端最新内容（见下方），你的输入仍保留在输入框里，请对照合并后再点「保存」。' };
+            renderHv();
+          });
+        }
+        e.status = { kind: 'error', text: '保存失败：' + esc(apiErrText(res)) + (res.status === 401 ? ' <button type="button" class="link" data-act="settings">打开设置</button>' : '') };
+        renderHv();
+      });
+    }).catch(function (err) {
+      e.saving = false;
+      e.status = { kind: 'error', text: err && err.conflict ? '保存前发现 high-value.md 已在别处更新（见下方远端最新内容），你的输入仍保留，请对照合并后再点「保存」。' : '保存失败：' + esc(err && err.message || String(err)) };
+      renderHv();
     });
   }
 
@@ -5027,6 +5704,7 @@
   function refreshTokenHints() {
     if (state.tab === 'bots') { var be = state.bots.edit, bt = $('botText'); if (be && bt) be.value = bt.value; renderBots(); }
     if (state.tab === 'memo') { var me = state.memo.edit, mt = $('memoText'); if (me && mt) me.value = mt.value; renderMemo(); }
+    if (hvShown()) { var he = state.hv.edit, ht = $('hvText'); if (he && ht) he.value = ht.value; renderHv(); }
     if (state.tab === 'focus' && SHEETS[state.focusView]) {
       var fsh = SHEETS[state.focusView], fS = sheetState(fsh), fta = $(fsh.textId);
       if (fS.edit && fta) fS.edit.value = fta.value;
@@ -5410,6 +6088,735 @@
     });
   }
 
+
+  // ---------- 币圈操作 data/crypto_ops.json + local save + chat ----------
+  var CRYPTO_OPS_PATH = 'data/crypto_ops.json';
+  var CO_LS_DATA = 'taskos.cryptoops.data';
+  var CO_LS_CFG = 'taskos.cryptoops.model';
+  var TB_LOG_KEY = 'taskos.trader_bot_log';
+  var tbState = { inited: false, proxy: null, sending: false };
+
+  function tbReadLog() {
+    try {
+      var raw = localStorage.getItem(TB_LOG_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+  function tbWriteLog(entries) {
+    try { localStorage.setItem(TB_LOG_KEY, JSON.stringify(entries.slice(-40))); } catch (e) {}
+  }
+  function tbAppendLog(role, text) {
+    var entries = tbReadLog();
+    entries.push({ at: new Date().toISOString(), role: role, text: String(text || '') });
+    tbWriteLog(entries);
+    tbRenderLog();
+  }
+  function tbRenderLog() {
+    var host = $('tbLog');
+    if (!host) return;
+    var entries = tbReadLog();
+    if (!entries.length) { host.innerHTML = '<div class="hint">尚无记录</div>'; return; }
+    host.innerHTML = entries.map(function (e) {
+      var who = e.role === 'you' ? '你' : e.role === 'sys' ? '系统' : '交易员';
+      var t = (e.at || '').replace('T', ' ').slice(0, 19);
+      return '<div class="co-chat-line"><strong>' + esc(who) + '</strong> <span class="hint">' + esc(t) + '</span><div>' + esc(e.text).replace(/\n/g, '<br>') + '</div></div>';
+    }).join('');
+    host.scrollTop = host.scrollHeight;
+  }
+  function tbSetStatus(text) {
+    var el = $('tbStatus');
+    if (el) el.textContent = text || '';
+  }
+  function tbChannel() {
+    var r = document.querySelector('input[name="tbChannel"]:checked');
+    return r && r.value === 'public' ? 'public' : 'local';
+  }
+  function tbProxyBase() {
+    try {
+      var u = new URL(window.location.href);
+      if (u.hostname === '127.0.0.1' || u.hostname === 'localhost') return u.origin;
+    } catch (e) {}
+    return 'http://127.0.0.1:8768';
+  }
+  function tbRefreshCfgHint() {
+    var hint = $('tbCfgHint');
+    if (!hint) return;
+    fetch(tbProxyBase() + '/__trader_bot_config', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      tbState.proxy = j;
+      if (j && j.hasConfig) hint.textContent = '代理就绪 · ' + (j.botName || '交易员');
+      else hint.textContent = '代理在线但缺少 local.json';
+    }).catch(function () {
+      tbState.proxy = null;
+      hint.textContent = '未检测到 :8768 代理（请用 serve-local-write 打开）';
+    });
+  }
+  function tbSendMessage() {
+    if (tbState.sending) return;
+    var msg = ($('tbInput') && $('tbInput').value || '').trim();
+    if (!msg) { tbSetStatus('请先输入指令'); return; }
+    tbState.sending = true;
+    tbSetStatus('发送中…');
+    tbAppendLog('you', msg);
+    if ($('tbInput')) $('tbInput').value = '';
+    fetch(tbProxyBase() + '/__trader_bot_dispatch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: msg, channel: tbChannel() })
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (res) {
+      var j = res.j || {};
+      if (res.ok && j.ok) {
+        var rid = (j.data && (j.data.runId || j.data.deliveryId)) || '';
+        tbAppendLog('sys', '已投递（' + (j.channel || 'local') + '）' + (rid ? ' run ' + rid : '') + '。回复见 OpenMausBot 交易员对话。');
+        tbSetStatus('已接受，到 OpenMausBot 查看执行结果');
+      } else {
+        tbAppendLog('sys', '失败：' + (j.error || (j.data && j.data.error) || '未知错误'));
+        tbSetStatus(j.error || '发送失败');
+      }
+    }).catch(function (e) {
+      tbAppendLog('sys', '网络错误：' + (e && e.message ? e.message : String(e)));
+      tbSetStatus('无法连接本机代理');
+    }).finally(function () {
+      tbState.sending = false;
+    });
+  }
+  function initTraderBotPane() {
+    tbRenderLog();
+    if (tbState.inited) { tbRefreshCfgHint(); return; }
+    tbState.inited = true;
+    tbRefreshCfgHint();
+    if ($('tbSend')) $('tbSend').addEventListener('click', tbSendMessage);
+    if ($('tbInput')) $('tbInput').addEventListener('keydown', function (ev) {
+      if ((ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') { ev.preventDefault(); tbSendMessage(); }
+    });
+    document.querySelectorAll('.tb-preset').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var t = btn.getAttribute('data-tb-preset') || '';
+        if ($('tbInput') && t) $('tbInput').value = t;
+      });
+    });
+  }
+
+  var MB_LOG_KEY = 'taskos.mausbot_bot_log';
+  var mbState = { inited: false, proxy: null, sending: false };
+
+  function mbReadLog() {
+    try {
+      var raw = localStorage.getItem(MB_LOG_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+  function mbWriteLog(entries) {
+    try { localStorage.setItem(MB_LOG_KEY, JSON.stringify(entries.slice(-40))); } catch (e) {}
+  }
+  function mbAppendLog(role, text) {
+    var entries = mbReadLog();
+    entries.push({ at: new Date().toISOString(), role: role, text: String(text || '') });
+    mbWriteLog(entries);
+    mbRenderLog();
+  }
+  function mbRenderLog() {
+    var host = $('mbLog');
+    if (!host) return;
+    var entries = mbReadLog();
+    if (!entries.length) { host.innerHTML = '<div class="hint">尚无记录</div>'; return; }
+    host.innerHTML = entries.map(function (e) {
+      var who = e.role === 'you' ? '你' : e.role === 'sys' ? '系统' : 'MausBot';
+      var t = (e.at || '').replace('T', ' ').slice(0, 19);
+      return '<div class="co-chat-line"><strong>' + esc(who) + '</strong> <span class="hint">' + esc(t) + '</span><div>' + esc(e.text).replace(/\n/g, '<br>') + '</div></div>';
+    }).join('');
+    host.scrollTop = host.scrollHeight;
+  }
+  function mbSetStatus(text) {
+    var el = $('mbStatus');
+    if (el) el.textContent = text || '';
+  }
+  function mbChannel() {
+    var r = document.querySelector('input[name="mbChannel"]:checked');
+    return r && r.value === 'public' ? 'public' : 'local';
+  }
+  function mbProxyBase() {
+    try {
+      var u = new URL(window.location.href);
+      if (u.hostname === '127.0.0.1' || u.hostname === 'localhost') return u.origin;
+    } catch (e) {}
+    return 'http://127.0.0.1:8768';
+  }
+  function mbRefreshCfgHint() {
+    var hint = $('mbCfgHint');
+    if (!hint) return;
+    fetch(mbProxyBase() + '/__mausbot_bot_config', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      mbState.proxy = j;
+      if (j && j.hasConfig) hint.textContent = '代理就绪 · ' + (j.botName || 'MausBot');
+      else hint.textContent = '代理在线但缺少 local.json';
+    }).catch(function () {
+      mbState.proxy = null;
+      hint.textContent = '未检测到 :8768 代理（请用 serve-local-write 打开）';
+    });
+  }
+  function mbSendMessage() {
+    if (mbState.sending) return;
+    var msg = ($('mbInput') && $('mbInput').value || '').trim();
+    if (!msg) { mbSetStatus('请先输入指令'); return; }
+    mbState.sending = true;
+    mbSetStatus('发送中…');
+    mbAppendLog('you', msg);
+    if ($('mbInput')) $('mbInput').value = '';
+    fetch(mbProxyBase() + '/__mausbot_bot_dispatch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: msg, channel: mbChannel() })
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (res) {
+      var j = res.j || {};
+      if (res.ok && j.ok) {
+        var rid = (j.data && (j.data.runId || j.data.deliveryId)) || '';
+        mbAppendLog('sys', '已投递（' + (j.channel || 'local') + '）' + (rid ? ' run ' + rid : '') + '。回复见 OpenMausBot MausBot 对话。');
+        mbSetStatus('已接受，到 OpenMausBot 查看执行结果');
+      } else {
+        mbAppendLog('sys', '失败：' + (j.error || (j.data && j.data.error) || '未知错误'));
+        mbSetStatus(j.error || '发送失败');
+      }
+    }).catch(function (e) {
+      mbAppendLog('sys', '网络错误：' + (e && e.message ? e.message : String(e)));
+      mbSetStatus('无法连接本机代理');
+    }).finally(function () {
+      mbState.sending = false;
+    });
+  }
+  function initMausbotBotPane() {
+    mbRenderLog();
+    if (mbState.inited) { mbRefreshCfgHint(); return; }
+    mbState.inited = true;
+    mbRefreshCfgHint();
+    if ($('mbSend')) $('mbSend').addEventListener('click', mbSendMessage);
+    if ($('mbInput')) $('mbInput').addEventListener('keydown', function (ev) {
+      if ((ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') { ev.preventDefault(); mbSendMessage(); }
+    });
+    document.querySelectorAll('.mb-preset').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var t = btn.getAttribute('data-mb-preset') || '';
+        if ($('mbInput') && t) $('mbInput').value = t;
+      });
+    });
+  }
+
+  var CO_STYLES = ['短线', '长线', '混合'];
+  var CO_EXCHANGES = ['bitget', 'binance', 'okx', 'weex', 'gate'];
+  state.cryptoOps = { status: '', error: '', data: null, dirty: false, writeOk: null, chat: [], cfgStatus: '', busy: false, pane: 'accounts' };
+
+  function coDefaultData() {
+    return {
+      updated_at: '',
+      accounts: CO_EXCHANGES.map(function (ex) {
+        return { exchange: ex, label: ex.charAt(0).toUpperCase() + ex.slice(1), usdt: null, style: '混合', note: '未填写' };
+      }),
+      plans: [
+        { id: 'default-short', account: '', style: '短线', per_trade_u: null, max_loss_u: null, take_profit_u: null, hits_ok: 0, hits_bad: 0, note: '' },
+        { id: 'default-long', account: '', style: '长线', per_trade_u: null, max_loss_u: null, take_profit_u: null, hits_ok: 0, hits_bad: 0, note: '' },
+        { id: 'default-mix', account: '', style: '混合', per_trade_u: null, max_loss_u: null, take_profit_u: null, hits_ok: 0, hits_bad: 0, note: '' }
+      ],
+      daily_ops: []
+    };
+  }
+  function coNormNum(v) {
+    if (v === '' || v == null) return null;
+    var n = Number(v);
+    return isFinite(n) ? n : null;
+  }
+  function coEnsure(data) {
+    var d = data && typeof data === 'object' ? data : coDefaultData();
+    if (!Array.isArray(d.accounts)) d.accounts = [];
+    CO_EXCHANGES.forEach(function (ex) {
+      if (!d.accounts.some(function (a) { return a && a.exchange === ex; })) {
+        d.accounts.push({ exchange: ex, label: ex, usdt: null, style: '混合', note: '未填写' });
+      }
+    });
+    d.accounts = d.accounts.filter(function (a) { return a && CO_EXCHANGES.indexOf(a.exchange) >= 0; });
+    if (!Array.isArray(d.plans)) d.plans = [];
+    if (!Array.isArray(d.daily_ops)) d.daily_ops = [];
+    return d;
+  }
+  function coSetStatus(text, cls) {
+    var el = $('coStatus');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'co-status' + (cls ? ' ' + cls : '');
+  }
+  function coReadCfg() {
+    try {
+      var raw = localStorage.getItem(CO_LS_CFG);
+      var j = raw ? JSON.parse(raw) : null;
+      if (!j || typeof j !== 'object') j = {};
+      return { baseUrl: String(j.baseUrl || '').trim(), model: String(j.model || '').trim(), apiKey: String(j.apiKey || '') };
+    } catch (e) { return { baseUrl: '', model: '', apiKey: '' }; }
+  }
+  function coWriteCfg(cfg) {
+    try {
+      localStorage.setItem(CO_LS_CFG, JSON.stringify({ baseUrl: String(cfg.baseUrl || '').trim(), model: String(cfg.model || '').trim(), apiKey: String(cfg.apiKey || '') }));
+      return true;
+    } catch (e) { return false; }
+  }
+  function coPaintCfg() {
+    var cfg = coReadCfg();
+    if ($('coBaseUrl')) $('coBaseUrl').value = cfg.baseUrl;
+    if ($('coModel')) $('coModel').value = cfg.model;
+    if ($('coApiKey')) $('coApiKey').value = cfg.apiKey;
+    var st = $('coCfgStatus');
+    if (st) {
+      st.textContent = state.cryptoOps.cfgStatus || (cfg.baseUrl && cfg.model ? '已保存本机配置（密钥仅在浏览器本地）。' : '尚未配置：请填写 Base URL 与模型名。未探测成功前不会调用模型。');
+      st.className = 'co-status' + (state.cryptoOps.cfgStatus && /失败|错误|无法/.test(state.cryptoOps.cfgStatus) ? ' err' : '');
+    }
+  }
+  function coIsLocalHost() { return /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname); }
+  function coProbeWrite() {
+    if (!coIsLocalHost()) { state.cryptoOps.writeOk = false; return Promise.resolve(false); }
+    return fetch('/__local_save_health', { cache: 'no-store' }).then(function (r) {
+      return r.ok ? r.json() : Promise.reject();
+    }).then(function (j) {
+      state.cryptoOps.writeOk = !!(j && j.write);
+      return state.cryptoOps.writeOk;
+    }, function () { state.cryptoOps.writeOk = false; return false; });
+  }
+  function coPersistLocalStorage(data) {
+    try { localStorage.setItem(CO_LS_DATA, JSON.stringify(data)); return true; } catch (e) { return false; }
+  }
+  function coLoadLocalStorage() {
+    try {
+      var raw = localStorage.getItem(CO_LS_DATA);
+      if (!raw) return null;
+      return coEnsure(JSON.parse(raw));
+    } catch (e) { return null; }
+  }
+  function coCollectFromDom() {
+    var C = state.cryptoOps;
+    var d = coEnsure(C.data || coDefaultData());
+    d.accounts = CO_EXCHANGES.map(function (ex) {
+      var usdtEl = $('co-usdt-' + ex), styleEl = $('co-style-' + ex), noteEl = $('co-note-' + ex), labelEl = $('co-label-' + ex);
+      var prev = (d.accounts || []).find(function (a) { return a.exchange === ex; }) || {};
+      return {
+        exchange: ex,
+        label: labelEl ? labelEl.value.trim() : (prev.label || ex),
+        usdt: usdtEl ? coNormNum(usdtEl.value) : (prev.usdt == null ? null : prev.usdt),
+        style: styleEl ? styleEl.value : (prev.style || '混合'),
+        note: noteEl ? noteEl.value : (prev.note || '')
+      };
+    });
+    var plans = [];
+    document.querySelectorAll('#coPlans tbody tr[data-plan-id]').forEach(function (tr) {
+      var id = tr.getAttribute('data-plan-id');
+      plans.push({
+        id: id,
+        account: (tr.querySelector('[data-f=account]') || {}).value || '',
+        style: (tr.querySelector('[data-f=style]') || {}).value || '混合',
+        per_trade_u: coNormNum((tr.querySelector('[data-f=per_trade_u]') || {}).value),
+        max_loss_u: coNormNum((tr.querySelector('[data-f=max_loss_u]') || {}).value),
+        take_profit_u: coNormNum((tr.querySelector('[data-f=take_profit_u]') || {}).value),
+        hits_ok: coNormNum((tr.querySelector('[data-f=hits_ok]') || {}).value) || 0,
+        hits_bad: coNormNum((tr.querySelector('[data-f=hits_bad]') || {}).value) || 0,
+        note: (tr.querySelector('[data-f=note]') || {}).value || ''
+      });
+    });
+    d.plans = plans;
+    var dateEl = $('coDayDate');
+    var day = dateEl && dateEl.value ? dateEl.value : todayStr();
+    var entries = [];
+    document.querySelectorAll('#coDaily tbody tr').forEach(function (tr) {
+      if (!tr.querySelector('[data-f=time]')) return;
+      entries.push({
+        time: (tr.querySelector('[data-f=time]') || {}).value || '',
+        exchange: (tr.querySelector('[data-f=exchange]') || {}).value || '',
+        action: (tr.querySelector('[data-f=action]') || {}).value || '',
+        size_u: coNormNum((tr.querySelector('[data-f=size_u]') || {}).value),
+        result: (tr.querySelector('[data-f=result]') || {}).value || '',
+        note: (tr.querySelector('[data-f=note]') || {}).value || ''
+      });
+    });
+    var others = (d.daily_ops || []).filter(function (x) { return x && x.date !== day; });
+    if (entries.length) others.push({ date: day, entries: entries });
+    others.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+    d.daily_ops = others;
+    d.updated_at = new Date().toISOString();
+    C.data = d;
+    C.dirty = true;
+    return d;
+  }
+  function coAccountsHtml(accounts) {
+    return accounts.map(function (a) {
+      var usdt = a.usdt;
+      var shown = (usdt == null || usdt === '') ? '<div class="co-usdt empty">未填写</div>' : '<div class="co-usdt">' + esc(String(usdt)) + ' <span style="font-size:12px;font-weight:600;color:var(--muted)">USDT</span></div>';
+      var styleOpts = CO_STYLES.map(function (s) {
+        return '<option value="' + esc(s) + '"' + (a.style === s ? ' selected' : '') + '>' + esc(s) + '</option>';
+      }).join('');
+      return '<div class="co-card" data-ex="' + esc(a.exchange) + '">' +
+        '<h3>' + esc(a.label || a.exchange) + ' <span class="hint">(' + esc(a.exchange) + ')</span></h3>' +
+        shown +
+        '<label>显示名</label><input id="co-label-' + esc(a.exchange) + '" value="' + esc(a.label || '') + '">' +
+        '<label>USDT 数量</label><input id="co-usdt-' + esc(a.exchange) + '" type="number" step="any" inputmode="decimal" placeholder="留空=未填写" value="' + (usdt == null ? '' : esc(String(usdt))) + '">' +
+        '<label>账户风格</label><select id="co-style-' + esc(a.exchange) + '">' + styleOpts + '</select>' +
+        '<label>备注</label><input id="co-note-' + esc(a.exchange) + '" value="' + esc(a.note || '') + '">' +
+        '</div>';
+    }).join('');
+  }
+  function coPlansHtml(plans) {
+    var head = '<tr><th>风格</th><th>关联账户</th><th>每笔 U</th><th>预期最大亏损</th><th>盈利目标</th><th>符合</th><th>不符合</th><th>备注</th><th></th></tr>';
+    var body = (plans || []).map(function (p) {
+      var styleOpts = CO_STYLES.map(function (s) {
+        return '<option value="' + esc(s) + '"' + (p.style === s ? ' selected' : '') + '>' + esc(s) + '</option>';
+      }).join('');
+      var accOpts = '<option value="">（未指定）</option>' + CO_EXCHANGES.map(function (ex) {
+        return '<option value="' + esc(ex) + '"' + (p.account === ex ? ' selected' : '') + '>' + esc(ex) + '</option>';
+      }).join('');
+      function cell(f, v, typ) {
+        return '<td><input data-f="' + f + '" type="' + (typ || 'text') + '"' + (typ === 'number' ? ' step="any" inputmode="decimal"' : '') + ' value="' + esc(v == null ? '' : String(v)) + '"></td>';
+      }
+      return '<tr data-plan-id="' + esc(p.id) + '">' +
+        '<td><select data-f="style">' + styleOpts + '</select></td>' +
+        '<td><select data-f="account">' + accOpts + '</select></td>' +
+        cell('per_trade_u', p.per_trade_u, 'number') +
+        cell('max_loss_u', p.max_loss_u, 'number') +
+        cell('take_profit_u', p.take_profit_u, 'number') +
+        cell('hits_ok', p.hits_ok, 'number') +
+        cell('hits_bad', p.hits_bad, 'number') +
+        cell('note', p.note, 'text') +
+        '<td><button type="button" data-co-del-plan="' + esc(p.id) + '">删</button></td></tr>';
+    }).join('');
+    return { head: head, body: body || '<tr><td colspan="9" class="nodata">还没有规划，点「加一条规划」。</td></tr>' };
+  }
+  function coDayEntries(data, day) {
+    var row = (data.daily_ops || []).find(function (x) { return x && x.date === day; });
+    return (row && Array.isArray(row.entries)) ? row.entries.slice() : [];
+  }
+  function coDailyHtml(entries) {
+    var head = '<tr><th>时间</th><th>交易所</th><th>动作</th><th>数量 U</th><th>结果</th><th>备注</th><th></th></tr>';
+    var body = (entries || []).map(function (e, i) {
+      var accOpts = '<option value="">（未指定）</option>' + CO_EXCHANGES.map(function (ex) {
+        return '<option value="' + esc(ex) + '"' + (e.exchange === ex ? ' selected' : '') + '>' + esc(ex) + '</option>';
+      }).join('');
+      return '<tr data-i="' + i + '">' +
+        '<td><input data-f="time" placeholder="HH:MM" value="' + esc(e.time || '') + '"></td>' +
+        '<td><select data-f="exchange">' + accOpts + '</select></td>' +
+        '<td><input data-f="action" value="' + esc(e.action || '') + '"></td>' +
+        '<td><input data-f="size_u" type="number" step="any" inputmode="decimal" value="' + esc(e.size_u == null ? '' : String(e.size_u)) + '"></td>' +
+        '<td><input data-f="result" placeholder="符合/不符合/观望…" value="' + esc(e.result || '') + '"></td>' +
+        '<td><input data-f="note" value="' + esc(e.note || '') + '"></td>' +
+        '<td><button type="button" data-co-del-day="' + i + '">删</button></td></tr>';
+    }).join('');
+    return { head: head, body: body || '<tr><td colspan="7" class="nodata">这一天还没有记录。</td></tr>' };
+  }
+  function openCryptoOpsPane(pane) {
+    var p = (pane === 'daily' || pane === 'chat') ? pane : 'accounts';
+    state.cryptoOps.pane = p;
+    document.querySelectorAll('[data-copane]').forEach(function (a) {
+      var on = a.getAttribute('data-copane') === p;
+      a.classList.toggle('on', on);
+      a.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    var pa = $('coPaneAccounts');
+    var pd = $('coPaneDaily');
+    var pc = $('coPaneChat');
+    if (pa) pa.hidden = p !== 'accounts';
+    if (pd) pd.hidden = p !== 'daily';
+    if (pc) pc.hidden = p !== 'chat';
+    var wantHash = p === 'accounts' ? '#cryptoops' : '#cryptoops/' + p;
+    if (location.hash !== wantHash && state.tab === 'cryptoops') {
+      history.replaceState(null, '', wantHash);
+    }
+  }
+  function coChatLogHtml() {
+    var msgs = state.cryptoOps.chat || [];
+    if (!msgs.length) {
+      return '<div class="co-msg system">先在右侧填写并保存模型配置，再描述要改的账户 / 规划 / 日记录。当前不会自动调用任何云端模型。</div>';
+    }
+    return msgs.map(function (m) {
+      return '<div class="co-msg ' + esc(m.role) + '">' + esc(m.text) + '</div>';
+    }).join('');
+  }
+  function renderCryptoOps() {
+    var C = state.cryptoOps;
+    if (!C.data) {
+      if ($('coAccounts')) $('coAccounts').innerHTML = '<div class="nodata">加载中…</div>';
+      coPaintCfg();
+      if ($('coChatLog')) $('coChatLog').innerHTML = coChatLogHtml();
+      return;
+    }
+    var d = coEnsure(C.data);
+    C.data = d;
+    if ($('coAccounts')) $('coAccounts').innerHTML = coAccountsHtml(d.accounts);
+    var ph = coPlansHtml(d.plans);
+    var pt = $('coPlans');
+    if (pt) { pt.querySelector('thead').innerHTML = ph.head; pt.querySelector('tbody').innerHTML = ph.body; }
+    var dayEl = $('coDayDate');
+    if (dayEl && !dayEl.value) dayEl.value = todayStr();
+    var day = dayEl && dayEl.value ? dayEl.value : todayStr();
+    var dh = coDailyHtml(coDayEntries(d, day));
+    var dt = $('coDaily');
+    if (dt) { dt.querySelector('thead').innerHTML = dh.head; dt.querySelector('tbody').innerHTML = dh.body; }
+    if ($('coChatLog')) $('coChatLog').innerHTML = coChatLogHtml();
+    coPaintCfg();
+    var hint = $('coSaveHint');
+    if (hint) {
+      hint.innerHTML = C.writeOk
+        ? '可写本地服务已接通：点「保存到本机」会写入 <code>data/crypto_ops.json</code>，并备份 localStorage。'
+        : '当前若是只读静态服务，保存会写入浏览器 localStorage；文件落盘请用 <code>http://127.0.0.1:8768/</code>。';
+    }
+  }
+  function loadCryptoOps(force) {
+    var C = state.cryptoOps;
+    if (!force && C.status === 'loading') return Promise.resolve();
+    C.status = 'loading'; C.error = '';
+    renderCryptoOps();
+    return coProbeWrite().then(function () {
+      return loadFile(CRYPTO_OPS_PATH).then(function (res) {
+        var fileData = null;
+        try { fileData = coEnsure(parseRepoJson(res.text, '币圈操作')); }
+        catch (e) { if (!(e && e.status === 404)) throw e; }
+        var lsData = coLoadLocalStorage();
+        if (lsData && (!fileData || (lsData.updated_at && (!fileData.updated_at || String(lsData.updated_at) > String(fileData.updated_at))))) {
+          C.data = lsData; C.status = 'ok';
+          coSetStatus('已加载本机草稿（localStorage' + (fileData ? '，新于文件' : '') + '）。', 'ok');
+        } else if (fileData) {
+          C.data = fileData; C.status = 'ok';
+          coSetStatus('已从 ' + CRYPTO_OPS_PATH + ' 加载。', 'ok');
+        } else {
+          C.data = coDefaultData(); C.status = 'ok';
+          coSetStatus('尚无文件，已用空模板（余额均为未填写）。', '');
+        }
+        renderCryptoOps();
+      }, function (e) {
+        var lsData = coLoadLocalStorage();
+        C.data = lsData || coDefaultData(); C.status = 'ok';
+        C.error = e && e.message ? e.message : String(e);
+        coSetStatus('读取文件失败，已回退到' + (lsData ? ' localStorage 草稿' : '空模板') + '：' + C.error, 'err');
+        renderCryptoOps();
+      });
+    });
+  }
+  function saveCryptoOps() {
+    var C = state.cryptoOps;
+    var d = coCollectFromDom();
+    coPersistLocalStorage(d);
+    var body = JSON.stringify(d, null, 2) + '\n';
+    function afterOk(where) {
+      C.dirty = false;
+      coSetStatus('已保存到 ' + where + '（' + new Date().toLocaleString('zh-CN', { hour12: false }) + '）。', 'ok');
+      renderCryptoOps();
+    }
+    return coProbeWrite().then(function (ok) {
+      if (!ok) { afterOk('浏览器 localStorage（文件写入服务未接通）'); return { localOnly: true }; }
+      return fetch('/' + CRYPTO_OPS_PATH, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+        body: body,
+        cache: 'no-store'
+      }).then(function (r) {
+        return r.text().then(function (t) {
+          var j = null; try { j = t ? JSON.parse(t) : null; } catch (x) {}
+          if (!r.ok) throw new Error((j && j.error) || ('HTTP ' + r.status));
+          afterOk(CRYPTO_OPS_PATH + ' + localStorage');
+          return j;
+        });
+      });
+    }).catch(function (e) {
+      coSetStatus('保存失败：' + ((e && e.message) || e) + '（localStorage 仍已尝试写入）', 'err');
+    });
+  }
+  function coExtractJson(text) {
+    var s = String(text || '');
+    var fence = /```(?:json)?\s*([\s\S]*?)```/i.exec(s);
+    if (fence) s = fence[1];
+    s = s.trim();
+    var start = s.indexOf('{');
+    var end = s.lastIndexOf('}');
+    if (start < 0 || end <= start) throw new Error('模型回复里没有找到 JSON 对象');
+    return JSON.parse(s.slice(start, end + 1));
+  }
+  function coChatSend() {
+    var C = state.cryptoOps;
+    if (C.busy) return;
+    var cfg = {
+      baseUrl: ($('coBaseUrl') && $('coBaseUrl').value || '').trim(),
+      model: ($('coModel') && $('coModel').value || '').trim(),
+      apiKey: ($('coApiKey') && $('coApiKey').value || '')
+    };
+    var text = ($('coChatInput') && $('coChatInput').value || '').trim();
+    if (!text) { coSetStatus('请先输入要维护的内容。', 'err'); return; }
+    if (!cfg.baseUrl || !cfg.model) {
+      C.chat.push({ role: 'system', text: '还不能调用模型：请先在右侧填写 Base URL 与模型名并点「保存配置」，再点「探测接口」。' });
+      renderCryptoOps();
+      return;
+    }
+    coWriteCfg(cfg);
+    var data = coCollectFromDom();
+    C.chat.push({ role: 'user', text: text });
+    if ($('coChatInput')) $('coChatInput').value = '';
+    C.busy = true;
+    C.chat.push({ role: 'system', text: '正在请求模型…' });
+    renderCryptoOps();
+    var base = cfg.baseUrl.replace(/\/+$/, '');
+    var url = base + '/chat/completions';
+    var system = [
+      '你是 task-os 币圈操作数据助理。用户会用中文描述要改的账户余额、规划或日操作记录。',
+      '你必须只输出一个 JSON 对象（可包在 markdown 代码块里），结构与当前数据相同。',
+      '字段：updated_at, accounts[{exchange,label,usdt,style,note}], plans[{id,account,style,per_trade_u,max_loss_u,take_profit_u,hits_ok,hits_bad,note}], daily_ops[{date,entries[{time,exchange,action,size_u,result,note}]}]。',
+      '禁止编造用户没提到的余额数字；未提及的字段尽量保留原值。exchange 只能是 bitget/binance/okx/weex/gate；style 只能是 短线/长线/混合。'
+    ].join('\n');
+    var headers = { 'Content-Type': 'application/json' };
+    if (cfg.apiKey) headers['Authorization'] = 'Bearer ' + cfg.apiKey;
+    fetch(url, {
+      method: 'POST',
+      headers: headers,
+      body: JSON.stringify({
+        model: cfg.model,
+        temperature: 0,
+        messages: [
+          { role: 'system', content: system },
+          { role: 'user', content: '当前数据：\n' + JSON.stringify(data) + '\n\n请按下面要求更新并只返回 JSON：\n' + text }
+        ]
+      })
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var j = null; try { j = t ? JSON.parse(t) : null; } catch (x) {}
+        if (!r.ok) {
+          var msg = (j && (j.error && (j.error.message || j.error) || j.message)) || t || ('HTTP ' + r.status);
+          throw new Error(typeof msg === 'string' ? msg : JSON.stringify(msg));
+        }
+        var content = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+        if (!content) throw new Error('接口返回里没有 choices[0].message.content');
+        return content;
+      });
+    }).then(function (content) {
+      C.chat = C.chat.filter(function (m) { return !(m.role === 'system' && m.text === '正在请求模型…'); });
+      C.chat.push({ role: 'assistant', text: content });
+      try {
+        var next = coEnsure(coExtractJson(content));
+        C.data = next; C.dirty = true;
+        coPersistLocalStorage(next);
+        coSetStatus('模型已返回数据并写入页面（仍需点「保存到本机」才会落盘文件）。', 'ok');
+      } catch (e) {
+        coSetStatus('已拿到模型回复，但未能解析为 JSON：' + ((e && e.message) || e), 'err');
+      }
+      C.busy = false;
+      renderCryptoOps();
+    }, function (e) {
+      C.chat = C.chat.filter(function (m) { return !(m.role === 'system' && m.text === '正在请求模型…'); });
+      C.chat.push({ role: 'system', text: '调用失败：' + ((e && e.message) || e) + '。请确认 Base URL 可访问、模型名正确；本机 Ollama 示例 Base URL 为 http://127.0.0.1:11434/v1 。' });
+      C.busy = false;
+      coSetStatus('模型调用失败（界面不会假装成功）。', 'err');
+      renderCryptoOps();
+    });
+  }
+  function coCfgTest() {
+    var cfg = {
+      baseUrl: ($('coBaseUrl') && $('coBaseUrl').value || '').trim(),
+      model: ($('coModel') && $('coModel').value || '').trim(),
+      apiKey: ($('coApiKey') && $('coApiKey').value || '')
+    };
+    if (!cfg.baseUrl) { state.cryptoOps.cfgStatus = '请先填写 Base URL。'; coPaintCfg(); return; }
+    coWriteCfg(cfg);
+    state.cryptoOps.cfgStatus = '探测中…';
+    coPaintCfg();
+    var base = cfg.baseUrl.replace(/\/+$/, '');
+    var headers = { 'Accept': 'application/json' };
+    if (cfg.apiKey) headers['Authorization'] = 'Bearer ' + cfg.apiKey;
+    fetch(base + '/models', { headers: headers, cache: 'no-store' }).then(function (r) {
+      return r.text().then(function (t) {
+        if (!r.ok) throw new Error(t || ('HTTP ' + r.status));
+        state.cryptoOps.cfgStatus = '探测成功：' + base + '/models 可访问。' + (cfg.model ? ' 当前模型名：' + cfg.model : ' 请再填模型名。');
+        coPaintCfg();
+      });
+    }, function (e) {
+      state.cryptoOps.cfgStatus = '探测失败：' + ((e && e.message) || e) + '。聊天尚未接通。';
+      coPaintCfg();
+    });
+  }
+  (function bindCryptoOpsUi() {
+    var root = $('tab-cryptoops');
+    if (!root || root.getAttribute('data-co-bound') === '1') return;
+    root.setAttribute('data-co-bound', '1');
+    if ($('coSave')) $('coSave').addEventListener('click', function () { saveCryptoOps(); });
+    if ($('coReload')) $('coReload').addEventListener('click', function () { loadCryptoOps(true); });
+    if ($('coExport')) $('coExport').addEventListener('click', function () {
+      var d = coCollectFromDom();
+      var blob = new Blob([JSON.stringify(d, null, 2) + '\n'], { type: 'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'crypto_ops.json';
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    });
+    if ($('coImport')) $('coImport').addEventListener('change', function (ev) {
+      var f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          state.cryptoOps.data = coEnsure(JSON.parse(String(reader.result || '')));
+          state.cryptoOps.dirty = true;
+          coPersistLocalStorage(state.cryptoOps.data);
+          coSetStatus('已导入 JSON（可再点保存到本机）。', 'ok');
+          renderCryptoOps();
+        } catch (e) {
+          coSetStatus('导入失败：' + ((e && e.message) || e), 'err');
+        }
+        ev.target.value = '';
+      };
+      reader.readAsText(f);
+    });
+    if ($('coAddPlan')) $('coAddPlan').addEventListener('click', function () {
+      var d = coCollectFromDom();
+      d.plans.push({ id: 'plan-' + Date.now(), account: '', style: '短线', per_trade_u: null, max_loss_u: null, take_profit_u: null, hits_ok: 0, hits_bad: 0, note: '' });
+      state.cryptoOps.data = d;
+      renderCryptoOps();
+    });
+    if ($('coAddDayRow')) $('coAddDayRow').addEventListener('click', function () {
+      var d = coCollectFromDom();
+      var day = ($('coDayDate') && $('coDayDate').value) || todayStr();
+      var row = (d.daily_ops || []).find(function (x) { return x.date === day; });
+      if (!row) { row = { date: day, entries: [] }; d.daily_ops.push(row); }
+      row.entries.push({ time: '', exchange: '', action: '', size_u: null, result: '', note: '' });
+      state.cryptoOps.data = d;
+      renderCryptoOps();
+    });
+    if ($('coDayDate')) $('coDayDate').addEventListener('change', function () { coCollectFromDom(); renderCryptoOps(); });
+    if ($('coCfgSave')) $('coCfgSave').addEventListener('click', function () {
+      var cfg = { baseUrl: ($('coBaseUrl') && $('coBaseUrl').value || '').trim(), model: ($('coModel') && $('coModel').value || '').trim(), apiKey: ($('coApiKey') && $('coApiKey').value || '') };
+      if (!coWriteCfg(cfg)) state.cryptoOps.cfgStatus = '保存配置失败：localStorage 不可用。';
+      else state.cryptoOps.cfgStatus = '配置已写入本机浏览器（不含进仓库）。';
+      coPaintCfg();
+    });
+    if ($('coCfgTest')) $('coCfgTest').addEventListener('click', coCfgTest);
+    if ($('coChatSend')) $('coChatSend').addEventListener('click', coChatSend);
+    root.addEventListener('click', function (ev) {
+      var sub = ev.target.closest('[data-copane]');
+      if (sub) {
+        ev.preventDefault();
+        openCryptoOpsPane(sub.getAttribute('data-copane'));
+        return;
+      }
+      var t = ev.target;
+      if (!t) return;
+      var delPlan = t.getAttribute && t.getAttribute('data-co-del-plan');
+      if (delPlan) {
+        var d = coCollectFromDom();
+        d.plans = (d.plans || []).filter(function (p) { return p.id !== delPlan; });
+        state.cryptoOps.data = d;
+        renderCryptoOps();
+        return;
+      }
+      var delDay = t.getAttribute && t.getAttribute('data-co-del-day');
+      if (delDay != null && delDay !== '') {
+        var d2 = coCollectFromDom();
+        var day = ($('coDayDate') && $('coDayDate').value) || todayStr();
+        var row = (d2.daily_ops || []).find(function (x) { return x.date === day; });
+        if (row && row.entries) row.entries.splice(Number(delDay), 1);
+        state.cryptoOps.data = d2;
+        renderCryptoOps();
+      }
+    });
+  })();
+
+
   // ---------- routing ----------
   function setTab(tab) {
     state.tab = tab;
@@ -5441,8 +6848,12 @@
       parts[0] = 'detail';
       history.replaceState(null, '', '#detail');
     }
+    if (parts[0] === 'asset-research' || (parts[0] === 'bots' && parts[1] === 'highvalue')) {
+      parts[0] = 'highvalue';
+      history.replaceState(null, '', '#highvalue');
+    }
     var focusView = FOCUS_VIEWS[parts[0]];
-    var tab = focusView ? 'focus' : (['cockpit', 'board', 'calendar', 'detail', 'memo', 'docs', 'resources', 'bots', 'livewatch'].indexOf(parts[0]) >= 0 ? parts[0] : 'cockpit');
+    var tab = focusView ? 'focus' : (['cockpit', 'board', 'calendar', 'detail', 'memo', 'docs', 'resources', 'bots', 'livewatch', 'highvalue', 'cryptoops'].indexOf(parts[0]) >= 0 ? parts[0] : 'cockpit');
     setTab(tab);
     if (tab === 'cockpit') { renderCockpit(); loadCommandCenter(); }
     if (tab === 'board') renderBoardTab();
@@ -5468,11 +6879,18 @@
     }
     if (tab === 'resources') { renderResources(); loadResources(); }
     if (tab === 'bots') {
-      state.botsPane = parts[1] === 'collab' ? 'collab' : parts[1] === 'work' ? 'work' : parts[1] === 'creative' ? 'creative' : 'roles';
+      state.botsPane = parts[1] === 'collab' ? 'collab' : parts[1] === 'work' ? 'work' : parts[1] === 'creative' ? 'creative' : parts[1] === 'trader' ? 'trader' : parts[1] === 'maus' ? 'maus' : 'roles';
       openBotsPane(state.botsPane);
       if (parts[1] === 'creative' && location.hash !== '#bots/creative') history.replaceState(null, '', '#bots/creative');
     }
     if (tab === 'livewatch') { renderLiveWatch(); loadLiveWatch(); }
+    if (tab === 'highvalue') { if (!hvEditorActive()) renderHv(); loadHv(); renderHvc(); loadHvc(); }
+    if (tab === 'cryptoops') {
+      state.cryptoOps.pane = parts[1] === 'daily' ? 'daily' : parts[1] === 'chat' ? 'chat' : 'accounts';
+      openCryptoOpsPane(state.cryptoOps.pane);
+      renderCryptoOps();
+      loadCryptoOps();
+    }
   }
   function shiftMonth(n) {
     state.month = new Date(state.month.getFullYear(), state.month.getMonth() + n, 1);
@@ -5494,6 +6912,7 @@
     if (!state.growBoard.saving) { state.growBoard.status = ''; state.growBoard.data = null; state.growBoard.gen++; state.growBoard.flash = null; }
     if (!state.commandCenter.saving) { state.commandCenter.status = ''; state.commandCenter.data = null; state.commandCenter.gen++; state.commandCenter.flash = null; }
     if (!(state.memo.edit && state.memo.edit.saving)) { state.memo.edit = null; state.memo.flash = null; state.memo.status = ''; }
+    if (!(state.hv.edit && state.hv.edit.saving)) { state.hv.edit = null; state.hv.flash = null; state.hv.status = ''; }
     if (state.ann && !state.ann.saving) { state.ann.status = ''; state.ann.ops = []; state.ann.flash = null; state.ann.error = ''; state.ann.activeId = ''; state.ann.armDelete = ''; }
     state.insights.status = ''; state.insights.parsed = null;
     state.liveWatch.status = ''; state.liveWatch.data = null; state.liveWatch.gen++;
@@ -5685,6 +7104,32 @@
     else if (act === 'cancel') { try { localStorage.removeItem(DRAFT_KEY + 'memo'); } catch (x) {} M.edit = null; renderMemo(); }
   });
   $('memo').addEventListener('toggle', function (ev) { var d = ev.target; if (d.classList && d.classList.contains('area')) state.memo.closed[d.getAttribute('data-name')] = !d.open; }, true);
+  $('hvHost').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-hvact],[data-hv],[data-act="settings"]'); if (!b) return;
+    if (b.hasAttribute('data-hv')) { var d = $('hv-' + b.getAttribute('data-hv')); if (d) { d.open = true; d.scrollIntoView({ block: 'start', behavior: 'smooth' }); } return; }
+    if (b.getAttribute('data-act') === 'settings') { state.pendingSave = false; openSettings(); return; }
+    var act = b.getAttribute('data-hvact'), H = state.hv;
+    if (act === 'edit') startHvEdit();
+    else if (act === 'save') saveHv();
+    else if (act === 'cancel') { try { localStorage.removeItem(DRAFT_KEY + 'highvalue'); } catch (x) {} H.edit = null; renderHv(); }
+  });
+  $('hvHost').addEventListener('toggle', function (ev) { var d = ev.target; if (d.classList && d.classList.contains('area')) state.hv.closed[d.getAttribute('data-name')] = !d.open; }, true);
+  $('tab-highvalue').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-hvc]');
+    if (!b) return;
+    var act = b.getAttribute('data-hvc');
+    var C = state.hvc;
+    if (act === 'theme') { C.themeId = b.getAttribute('data-theme') || ''; C.topicId = ''; renderHvc(); return; }
+    if (act === 'topic') { C.themeId = b.getAttribute('data-theme') || ''; C.topicId = b.getAttribute('data-topic') || ''; renderHvc(); return; }
+    if (act === 'status') {
+      var st = b.getAttribute('data-status') || '';
+      C.statusId = C.statusId === st ? '' : st;
+      renderHvc();
+      return;
+    }
+    if (act === 'mark') { hvcApplyMark(b.getAttribute('data-id') || '', b.getAttribute('data-status') || ''); return; }
+    if (act === 'save') saveHvcMarks();
+  });
   $('bots').addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-bact],[data-bot],[data-goarea],[data-act="settings"]'); if (!b) return;
     if (b.hasAttribute('data-bot')) { var d = $('bot-' + b.getAttribute('data-bot')); if (d) { d.open = true; d.scrollIntoView({ block: 'start', behavior: 'smooth' }); } return; }
