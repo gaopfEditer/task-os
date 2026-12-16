@@ -488,7 +488,43 @@ test('copy close without open legs in queue still shows entry exit and pnl from 
   assert.equal(formatCopyContentRefForDisplay('dfe1afdcdf9919f9ebba'), '…f9ebba');
 });
 
-test('Sky SUIUSDT full close shows price PnL from matched open legs in full queue', () => {
+test('Sky-style close without open leg in queue shows exit but no fabricated PnL', () => {
+  const closeOnly = {
+    id: 'sky-close-alone',
+    source: 'copy_lead_sky_demo',
+    createdAt: '2026-12-16T07:31:00.000Z',
+    card: {
+      channel: 'Sky株式会社',
+      symbol: 'SUIUSDT',
+      direction: '做空',
+      title: 'Sky株式会社【平仓】SUIUSDT 做空 → 平 0.53',
+      text: '📉 SUIUSDT 做空\n出场：0.53 USDT\n开单价值：150.467 USDT',
+    },
+    meta: { via: 'copy_trading', isClose: true, event: 'copy_close', closePx: 0.53 },
+  };
+  const m = resolveCopyCloseDisplayMetrics(closeOnly, null);
+  assert.equal(m.exitPx, 0.53);
+  assert.equal(m.avgEntryPx, null);
+  assert.equal(m.pnlPct, null);
+});
+
+test('when close text has both entry and exit lines, exit price uses 出场 not 入场', () => {
+  const item = {
+    id: 'both-lines',
+    source: 'copy_lead_demo',
+    createdAt: '2026-12-16T08:00:00.000Z',
+    card: {
+      symbol: 'BTCUSDT',
+      direction: '做多',
+      text: '📈 BTCUSDT 做多\n入场：100 USDT\n出场：102 USDT',
+    },
+    meta: { via: 'copy_trading', isClose: true, event: 'copy_close' },
+  };
+  const exit = resolveCopyCloseDisplayMetrics(item, null).exitPx;
+  assert.equal(exit, 102);
+});
+
+test('Sky SUIUSDT close with matching open leg in queue uses open-record entry for PnL (fixture)', () => {
   const lead = 'copy_lead_sky_demo';
   const open = {
     id: 'sky-open',
@@ -2178,6 +2214,9 @@ test('跟单气泡：倍数行从正文移除，数值放到 priority-item-meta 
 
   const footer = readFileSync(new URL('./priority-footer.js', import.meta.url), 'utf8');
   const render = footer.slice(footer.indexOf('function renderList()'), footer.indexOf('function prepareTextFolds('));
+  assert.doesNotMatch(render, /\bcopyFeedItems\b/);
+  assert.match(render, /computeCopyTradingLegDepthByItemId\(positionFeedItems\)/);
+  assert.match(render, /computeCopyTradingPositionStateByItemId\(positionFeedItems\)/);
   const multipleAt = render.indexOf("openMultiple.className = 'priority-copy-multiple'");
   const metaAppendAt = render.indexOf('article.appendChild(meta);');
   assert.ok(multipleAt > 0 && metaAppendAt > multipleAt, '倍数数值应在 meta 追加到 article 之前加入 meta');

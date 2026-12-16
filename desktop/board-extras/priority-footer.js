@@ -2233,6 +2233,16 @@ function parseCopyExitFromCardText(card) {
   return n != null && n > 0 ? n : null;
 }
 
+/** 平仓正文仅写「入场：」时当作出场/结算价；已有「出场」行时不用入场价顶替。 */
+function parseMislabeledCloseExitFromCardText(card) {
+  var title = stringFrom(firstEntry(card, TEXT_TITLE_KEYS));
+  var body = stringFrom(firstEntry(card, TEXT_BODY_KEYS));
+  var blob = (title + ' ' + body).trim();
+  if (!blob) return null;
+  if (/(?:平仓价|出场)[：:\s]*[\d.]/.test(blob) || /→\s*平\s*[\d.]/.test(blob)) return null;
+  return parseCopyEntryFromCardText(card);
+}
+
 function parseCopyItemExitPx(item) {
   var meta = metaOf(item);
   var card = cardOf(item);
@@ -2244,7 +2254,7 @@ function parseCopyItemExitPx(item) {
   if (fromText != null) return fromText;
   var bucket = feedTradingActionBucket(item);
   if (bucket === 'close' || bucket === 'settled') {
-    var mislabeled = parseCopyEntryFromCardText(card);
+    var mislabeled = parseMislabeledCloseExitFromCardText(card);
     if (mislabeled != null) return mislabeled;
     var entry = parseTradeNumber(stringFrom(firstEntry(card, ENTRY_KEYS)));
     if (entry != null && entry > 0) return entry;
@@ -3673,7 +3683,7 @@ function mountFooter(footer) {
       return it && feedTradingPositionKey(it);
     });
     var copyPosStateByItemId = computeCopyTradingPositionStateByItemId(positionFeedItems);
-    var legDepthByItemId = computeCopyTradingLegDepthByItemId(copyFeedItems);
+    var legDepthByItemId = computeCopyTradingLegDepthByItemId(positionFeedItems);
     if (!items.length) {
       var empty = document.createElement('p');
       empty.className = 'priority-empty';
