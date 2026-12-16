@@ -1,8 +1,28 @@
 {
   "version": 1,
-  "updated_at": "2026-12-16T00:02:49+08:00",
-  "last_slot": "2026-12-16T00:00+08:00",
+  "updated_at": "2026-12-16T08:00:04+08:00",
+  "last_slot": "2026-12-16T08:00+08:00",
   "items": [
+    {
+      "id": "meta:bitget:api:1797379200",
+      "category": "bitget",
+      "ts": "2026-12-16T08:00:00+08:00",
+      "title": "Collector API 不可用",
+      "body": "http://127.0.0.1:3851/api/discord/signal-cards?from=2026-12-16T00%3A00%3A00%2B08%3A00&to=2026-12-16T08%3A00%3A00%2B08%3A00&limit=200\n<urlopen error [Errno 61] Connection refused>",
+      "meta": {
+        "level": "info"
+      }
+    },
+    {
+      "id": "meta:publish:gap:1797379200",
+      "category": "publish",
+      "ts": "2026-12-16T08:00:00+08:00",
+      "title": "发布日志提示",
+      "body": "当日发布日志不存在: /Users/maotouying/frontend/code/1.operations/python-ai-operate/output/publish_logs/publish_2026-12-16.log",
+      "meta": {
+        "level": "info"
+      }
+    },
     {
       "id": "meta:bitget:api:1797350400",
       "category": "bitget",
@@ -6959,34 +6979,6 @@
       "ts": "2026-12-05T12:42:46+08:00",
       "title": "币安带单 · Alpha猎手2026 · EVAA short",
       "body": "**回合结算** 盈亏 +33.55%\n📉 EVAAUSDT 做空\n入场：0.5952199 USDT\n开单价值：683.55053 USDT\n📉 EVAAUSDT 做空 入场：0.5952 USDT 开单价值：683.5505 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5152672783936404993",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5152672783936404993",
-        "profile": "copy-5152672783936404993",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:06bf365d88c01ad78f8a",
-      "category": "signal",
-      "ts": "2026-12-05T12:45:48+08:00",
-      "title": "币安带单 · Alpha猎手2026 · EVAA short",
-      "body": "**回合结算** 盈亏 +35.74%\n📉 EVAAUSDT 做空\n入场：0.5699594 USDT\n开单价值：490.90603 USDT\n📉 EVAAUSDT 做空 入场：0.5700 USDT 开单价值：490.9060 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5152672783936404993",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5152672783936404993",
-        "profile": "copy-5152672783936404993",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:efab3433387727276103",
-      "category": "signal",
-      "ts": "2026-12-05T11:45:41+08:00",
-      "title": "币安带单 · Alpha猎手2026 · EVAA short",
-      "body": "**回合结算** 盈亏 +33.55%\n📉 EVAAUSDT 做空\n入场：0.8957 USDT\n开单价值：1999.919 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5152672783936404993",
       "meta": {
         "important": false,
         "trade": true,
