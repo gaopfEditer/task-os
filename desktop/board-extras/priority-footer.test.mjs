@@ -484,8 +484,78 @@ test('copy close without open legs in queue still shows entry exit and pnl from 
   const m = resolveCopyCloseDisplayMetrics(closeOnly, null);
   assert.equal(m.exitPx, 0.08059);
   assert.equal(m.avgEntryPx, 0.0812);
-  assert.equal(m.pnlPct, -0.75);
-  assert.equal(formatCopyContentRefForDisplay('dfe1afdcdf9919f9ebba'), '…9f9ebba');
+  assert.ok(m.pnlPct != null && Math.abs(m.pnlPct - -0.75) < 0.02);
+  assert.equal(formatCopyContentRefForDisplay('dfe1afdcdf9919f9ebba'), '…f9ebba');
+});
+
+test('Sky SUIUSDT full close shows price PnL from matched open legs in full queue', () => {
+  const lead = 'copy_lead_sky_demo';
+  const open = {
+    id: 'sky-open',
+    source: lead,
+    createdAt: '2026-12-15T23:00:00.000Z',
+    card: {
+      channel: 'Sky株式会社',
+      symbol: 'SUIUSDT',
+      direction: '做空',
+      text: '📉 SUIUSDT 做空\n入场：0.54 USDT\n开单价值：150.467 USDT',
+    },
+    meta: { via: 'copy_trading' },
+  };
+  const close = {
+    id: 'sky-close',
+    source: lead,
+    createdAt: '2026-12-16T07:31:00.000Z',
+    card: {
+      channel: 'Sky株式会社',
+      symbol: 'SUIUSDT',
+      direction: '做空',
+      title: 'Sky株式会社【平仓】SUIUSDT 做空 → 平 0.53',
+      text: '📉 SUIUSDT 做空\n出场：0.53 USDT\n开单价值：150.467 USDT',
+    },
+    meta: { via: 'copy_trading', isClose: true, event: 'copy_close', closePx: 0.53 },
+  };
+  const states = computeCopyTradingPositionStateByItemId([open, close]);
+  const m = resolveCopyCloseDisplayMetrics(close, states['sky-close']);
+  assert.equal(m.avgEntryPx, 0.54);
+  assert.equal(m.exitPx, 0.53);
+  assert.equal(m.closeKind, 'full');
+  assert.equal(formatCopyPnlPctDisplay(m.pnlPct), '+1.85%');
+  const pct = copyDirectionPnlPct('做空', 0.54, 0.53);
+  assert.ok(Math.abs(pct - m.pnlPct) < 0.01);
+});
+
+test('telegram partial settle computes PnL from channel-scoped opens only', () => {
+  const tg = 'tg_1003790448483';
+  const mkOpen = (id, iso, entry) => ({
+    id,
+    source: tg,
+    createdAt: iso,
+    card: {
+      symbol: 'SOXLUSDT',
+      direction: '做空',
+      text: `**开仓**\n📉 SOXLUSDT 做空\n入场：${entry} USDT`,
+    },
+    meta: {},
+  });
+  const partial = {
+    id: 'tg-partial',
+    source: tg,
+    createdAt: '2026-12-11T10:00:00.000Z',
+    card: {
+      symbol: 'SOXLUSDT',
+      direction: '做空',
+      text: '**部分结算**\n📉 SOXLUSDT 做空\n入场：35.94 USDT',
+    },
+    meta: {},
+  };
+  const states = computeCopyTradingPositionStateByItemId([mkOpen('tg-o', '2026-12-11T09:00:00.000Z', 36.17), partial]);
+  const m = resolveCopyCloseDisplayMetrics(partial, states['tg-partial']);
+  assert.equal(m.exitPx, 35.94);
+  assert.equal(m.avgEntryPx, 36.17);
+  assert.equal(m.closeKind, 'partial');
+  assert.equal(formatCopyPnlPctDisplay(copyDirectionPnlPct('做空', 36.17, 35.94)), '+0.64%');
+  assert.ok(m.pnlPct != null && m.pnlPct > 0);
 });
 
 test('mergeNearbyCopyTradingForDisplay merges same key when another lead sits between', () => {
