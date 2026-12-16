@@ -508,6 +508,76 @@ test('Sky-style close without open leg in queue shows exit but no fabricated PnL
   assert.equal(m.pnlPct, null);
 });
 
+test('Sky real copy_close carries avgEntryPx from earlier copy_settled in same lead queue', () => {
+  const lead = 'copy_lead_4532994172262753536';
+  const priorSettle = {
+    id: 'sui-settle-dec3',
+    source: lead,
+    createdAt: '2026-12-03T08:00:00.000Z',
+    card: {
+      channel: 'Sky株式会社',
+      symbol: 'SUIUSDT',
+      direction: '做空',
+      title: 'Sky株式会社【结算】SUIUSDT 做空',
+    },
+    meta: {
+      via: 'copy_trading',
+      event: 'copy_settled',
+      avgEntryPx: 1.13,
+      closePx: 1.05,
+    },
+  };
+  const close = {
+    id: 'copy:copy_lead_4532994172262753536:d10062f62198399962ac',
+    source: lead,
+    createdAt: '2026-12-15T23:31:51.000Z',
+    card: {
+      channel: 'Sky株式会社',
+      symbol: 'SUIUSDT',
+      direction: '做空',
+      entry: '0.53',
+      close_px: '0.53',
+      title: 'Sky株式会社【平仓】SUIUSDT 做空 → 平 0.53',
+      text: '📉 SUIUSDT 做空\n入场：0.53 USDT\n开单价值：150.467 USDT',
+    },
+    meta: { via: 'copy_trading', isClose: true, event: 'copy_close' },
+  };
+  const states = computeCopyTradingPositionStateByItemId([priorSettle, close]);
+  const m = resolveCopyCloseDisplayMetrics(close, states[close.id]);
+  assert.equal(m.exitPx, 0.53);
+  assert.equal(m.avgEntryPx, 1.13);
+  assert.equal(m.closeKind, 'full');
+  assert.equal(formatCopyPnlPctDisplay(m.pnlPct), '+53.10%');
+});
+
+test('copy_close uses feed avgCost on close row when queue simulation has no open legs', () => {
+  const lead = 'copy_lead_4532994172262753536';
+  const close = {
+    id: 'copy:close-with-avgcost',
+    source: lead,
+    createdAt: '2026-12-15T23:31:51.000Z',
+    card: {
+      symbol: 'SUIUSDT',
+      direction: '做空',
+      entry: '0.53',
+      close_px: '0.53',
+      title: 'Sky株式会社【平仓】SUIUSDT 做空 → 平 0.53',
+      text: '📉 SUIUSDT 做空\n入场：0.53 USDT',
+    },
+    meta: {
+      via: 'copy_trading',
+      isClose: true,
+      event: 'copy_close',
+      avgCost: 1.0285349,
+    },
+  };
+  const states = computeCopyTradingPositionStateByItemId([close]);
+  const m = resolveCopyCloseDisplayMetrics(close, states[close.id]);
+  assert.equal(m.avgEntryPx, 1.0285349);
+  assert.ok(m.pnlPct != null && Math.abs(m.pnlPct - 48.47) < 0.1);
+  assert.equal(formatCopyPnlPctDisplay(m.pnlPct), '+48.47%');
+});
+
 test('when close text has both entry and exit lines, exit price uses 出场 not 入场', () => {
   const item = {
     id: 'both-lines',

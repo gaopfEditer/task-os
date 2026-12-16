@@ -2171,6 +2171,51 @@ export function feedTradingPositionKey(item) {
 /** 本笔平仓后仓位倍数余额占比低于此阈值时，视为全部平仓。 */
 export var COPY_POSITION_REMAINING_FULL_THRESHOLD = 0.2;
 
+/** live-feed / 结算卡下发的持仓均价字段（不含 card.entry，平仓卡 entry 常为平仓价）。 */
+var FEED_POSITION_AVG_KEYS = [
+  'avgEntryPx', 'avg_entry_px', 'avgCost', 'avg_cost',
+  'positionAvgEntryPx', 'position_avg_entry_px',
+  'openAvgPx', 'open_avg_px', 'entryAvgPx', 'entry_avg_px',
+];
+
+function feedAvgPriceEqualsExit(avg, exitPx) {
+  if (avg == null || exitPx == null) return false;
+  var a = Number(avg);
+  var x = Number(exitPx);
+  if (!isFinite(a) || !isFinite(x) || a <= 0 || x <= 0) return false;
+  var scale = Math.max(Math.abs(a), Math.abs(x), 1);
+  return Math.abs(a - x) <= scale * 1e-9;
+}
+
+/**
+ * 从单条跟单卡读取持仓均价；平仓场景下剔除与出场价相同的值（避免把平仓价当日均价）。
+ * @param {unknown} item
+ * @param {number|null|undefined} exitPx
+ */
+function pickFeedAvgEntryPx(item, exitPx) {
+  if (!item) return null;
+  var meta = metaOf(item);
+  var card = cardOf(item);
+  var i;
+  for (i = 0; i < FEED_POSITION_AVG_KEYS.length; i++) {
+    var key = FEED_POSITION_AVG_KEYS[i];
+    var fromMeta = parseTradeNumber(meta[key]);
+    if (fromMeta != null && fromMeta > 0 && !feedAvgPriceEqualsExit(fromMeta, exitPx)) return fromMeta;
+  }
+  for (i = 0; i < FEED_POSITION_AVG_KEYS.length; i++) {
+    var ckey = FEED_POSITION_AVG_KEYS[i];
+    var fromCard = parseTradeNumber(card[ckey]);
+    if (fromCard != null && fromCard > 0 && !feedAvgPriceEqualsExit(fromCard, exitPx)) return fromCard;
+  }
+  return null;
+}
+
+function rememberCopyPositionAvg(store, pk, avg, exitPx) {
+  if (!pk || avg == null || !isFinite(avg) || avg <= 0) return;
+  if (feedAvgPriceEqualsExit(avg, exitPx)) return;
+  store[pk] = avg;
+}
+
 function parseCopyItemNotionalMultiple(item) {
   return parseCopyItemNotionalMultipleLoose(item, true);
 }
@@ -2212,14 +2257,8 @@ function parseCopyItemEntryPx(item) {
   return null;
 }
 
-function parseCopyFeedAvgEntryPx(item) {
-  var meta = metaOf(item);
-  var card = cardOf(item);
-  var fromMeta = parseTradeNumber(meta.avgEntryPx);
-  if (fromMeta != null && fromMeta > 0) return fromMeta;
-  var fromCard = parseTradeNumber(card.avg_entry_px);
-  if (fromCard != null && fromCard > 0) return fromCard;
-  return null;
+function parseCopyFeedAvgEntryPx(item, exitPx) {
+  return pickFeedAvgEntryPx(item, exitPx);
 }
 
 function parseCopyExitFromCardText(card) {
@@ -2302,9 +2341,9 @@ export function formatCopyPnlPctDisplay(pct) {
  * @param {{ avgEntryPx?: number|null, exitPx?: number|null, pnlPct?: number|null }} [posState]
  */
 export function resolveCopyCloseDisplayMetrics(item, posState) {
-  var avg = posState && posState.avgEntryPx != null ? posState.avgEntryPx : null;
-  if (avg == null) avg = parseCopyFeedAvgEntryPx(item);
   var exitPx = posState && posState.exitPx != null ? posState.exitPx : parseCopyItemExitPx(item);
+  var avg = posState && posState.avgEntryPx != null ? posState.avgEntryPx : null;
+  if (avg == null) avg = parseCopyFeedAvgEntryPx(item, exitPx);
   var pnl = posState && posState.pnlPct != null ? posState.pnlPct : null;
   if (pnl == null) pnl = copyItemYieldPct(item, avg, exitPx);
   return {
@@ -2340,6 +2379,8 @@ function copyItemYieldPct(item, avgEntryPx, exitPx) {
 export function computeCopyTradingPositionStateByItemId(items) {
   /** @type {Record<string, { legCount: number, multSum: number, avgEntry: number|null }>} */
   var pos = Object.create(null);
+  /** @type {Record<string, number>} */
+  var lastKnownAvgByPk = Object.create(null);
   /** @type {Record<string, object>} */
   var byId = Object.create(null);
   var rows = [];
@@ -2373,6 +2414,7 @@ export function computeCopyTradingPositionStateByItemId(items) {
       st.multSum += openMult;
       st.legCount += 1;
       pos[pk] = st;
+      rememberCopyPositionAvg(lastKnownAvgByPk, pk, st.avgEntry, null);
       byId[item.id] = {
         legCount: st.legCount,
         avgEntryPx: st.avgEntry,
@@ -2383,15 +2425,18 @@ export function computeCopyTradingPositionStateByItemId(items) {
       };
     } else if (bucket === 'close') {
       var beforeMult = st.multSum;
+      var exitPx = parseCopyItemExitPx(item);
       var avgAtClose = st.avgEntry;
-      if (avgAtClose == null) avgAtClose = parseCopyFeedAvgEntryPx(item);
+      if (avgAtClose == null) avgAtClose = pickFeedAvgEntryPx(item, exitPx);
+      if (avgAtClose == null && isCopyTradingQueueItem(item)) {
+        avgAtClose = lastKnownAvgByPk[pk] != null ? lastKnownAvgByPk[pk] : null;
+      }
       var closeMult = parseCopyItemNotionalMultiple(item);
       if (closeMult == null && st.legCount > 0 && beforeMult > 0) {
         closeMult = beforeMult / st.legCount;
       }
       if (closeMult == null) closeMult = beforeMult > 0 ? beforeMult : 1;
       closeMult = Math.min(closeMult, beforeMult > 0 ? beforeMult : closeMult);
-      var exitPx = parseCopyItemExitPx(item);
       var remainingRatio = beforeMult > 0 ? Math.max(0, (beforeMult - closeMult) / beforeMult) : 0;
       var partialHint = isTelegramQueueItem(item) && feedTextImpliesPartialClose(cardOf(item), item.source);
       var fullByRatio = beforeMult > 0 && remainingRatio < COPY_POSITION_REMAINING_FULL_THRESHOLD;
@@ -2407,6 +2452,7 @@ export function computeCopyTradingPositionStateByItemId(items) {
         st.legCount = Math.max(0, st.legCount - 1);
       }
       pos[pk] = st;
+      rememberCopyPositionAvg(lastKnownAvgByPk, pk, avgAtClose, exitPx);
       var pnlPct = copyItemYieldPct(item, avgAtClose, exitPx);
       byId[item.id] = {
         legCount: st.legCount,
@@ -2419,7 +2465,8 @@ export function computeCopyTradingPositionStateByItemId(items) {
     } else if (bucket === 'settled') {
       var settleExit = parseCopyItemExitPx(item);
       var settleAvg = st.avgEntry;
-      if (settleAvg == null) settleAvg = parseCopyFeedAvgEntryPx(item);
+      if (settleAvg == null) settleAvg = pickFeedAvgEntryPx(item, settleExit);
+      rememberCopyPositionAvg(lastKnownAvgByPk, pk, settleAvg, settleExit);
       var settlePnl = copyItemYieldPct(item, settleAvg, settleExit);
       var settlePartial = isTelegramQueueItem(item) && feedTextImpliesPartialClose(cardOf(item), item.source);
       if (!settlePartial) {
