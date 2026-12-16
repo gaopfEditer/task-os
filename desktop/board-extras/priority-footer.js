@@ -2210,12 +2210,6 @@ function pickFeedAvgEntryPx(item, exitPx) {
   return null;
 }
 
-function rememberCopyPositionAvg(store, pk, avg, exitPx) {
-  if (!pk || avg == null || !isFinite(avg) || avg <= 0) return;
-  if (feedAvgPriceEqualsExit(avg, exitPx)) return;
-  store[pk] = avg;
-}
-
 function parseCopyItemNotionalMultiple(item) {
   return parseCopyItemNotionalMultipleLoose(item, true);
 }
@@ -2379,8 +2373,6 @@ function copyItemYieldPct(item, avgEntryPx, exitPx) {
 export function computeCopyTradingPositionStateByItemId(items) {
   /** @type {Record<string, { legCount: number, multSum: number, avgEntry: number|null }>} */
   var pos = Object.create(null);
-  /** @type {Record<string, number>} */
-  var lastKnownAvgByPk = Object.create(null);
   /** @type {Record<string, object>} */
   var byId = Object.create(null);
   var rows = [];
@@ -2414,7 +2406,6 @@ export function computeCopyTradingPositionStateByItemId(items) {
       st.multSum += openMult;
       st.legCount += 1;
       pos[pk] = st;
-      rememberCopyPositionAvg(lastKnownAvgByPk, pk, st.avgEntry, null);
       byId[item.id] = {
         legCount: st.legCount,
         avgEntryPx: st.avgEntry,
@@ -2428,9 +2419,6 @@ export function computeCopyTradingPositionStateByItemId(items) {
       var exitPx = parseCopyItemExitPx(item);
       var avgAtClose = st.avgEntry;
       if (avgAtClose == null) avgAtClose = pickFeedAvgEntryPx(item, exitPx);
-      if (avgAtClose == null && isCopyTradingQueueItem(item)) {
-        avgAtClose = lastKnownAvgByPk[pk] != null ? lastKnownAvgByPk[pk] : null;
-      }
       var closeMult = parseCopyItemNotionalMultiple(item);
       if (closeMult == null && st.legCount > 0 && beforeMult > 0) {
         closeMult = beforeMult / st.legCount;
@@ -2452,7 +2440,6 @@ export function computeCopyTradingPositionStateByItemId(items) {
         st.legCount = Math.max(0, st.legCount - 1);
       }
       pos[pk] = st;
-      rememberCopyPositionAvg(lastKnownAvgByPk, pk, avgAtClose, exitPx);
       var pnlPct = copyItemYieldPct(item, avgAtClose, exitPx);
       byId[item.id] = {
         legCount: st.legCount,
@@ -2466,7 +2453,6 @@ export function computeCopyTradingPositionStateByItemId(items) {
       var settleExit = parseCopyItemExitPx(item);
       var settleAvg = st.avgEntry;
       if (settleAvg == null) settleAvg = pickFeedAvgEntryPx(item, settleExit);
-      rememberCopyPositionAvg(lastKnownAvgByPk, pk, settleAvg, settleExit);
       var settlePnl = copyItemYieldPct(item, settleAvg, settleExit);
       var settlePartial = isTelegramQueueItem(item) && feedTextImpliesPartialClose(cardOf(item), item.source);
       if (!settlePartial) {

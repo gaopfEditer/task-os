@@ -508,7 +508,7 @@ test('Sky-style close without open leg in queue shows exit but no fabricated PnL
   assert.equal(m.pnlPct, null);
 });
 
-test('Sky real copy_close carries avgEntryPx from earlier copy_settled in same lead queue', () => {
+test('Sky copy_close does not reuse prior copy_settled leg avgEntryPx for PnL', () => {
   const lead = 'copy_lead_4532994172262753536';
   const priorSettle = {
     id: 'sui-settle-dec3',
@@ -545,9 +545,8 @@ test('Sky real copy_close carries avgEntryPx from earlier copy_settled in same l
   const states = computeCopyTradingPositionStateByItemId([priorSettle, close]);
   const m = resolveCopyCloseDisplayMetrics(close, states[close.id]);
   assert.equal(m.exitPx, 0.53);
-  assert.equal(m.avgEntryPx, 1.13);
-  assert.equal(m.closeKind, 'full');
-  assert.equal(formatCopyPnlPctDisplay(m.pnlPct), '+53.10%');
+  assert.equal(m.avgEntryPx, null);
+  assert.equal(m.pnlPct, null);
 });
 
 test('copy_close uses feed avgCost on close row when queue simulation has no open legs', () => {
