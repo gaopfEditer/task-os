@@ -549,6 +549,36 @@ test('Sky copy_close does not reuse prior copy_settled leg avgEntryPx for PnL', 
   assert.equal(m.pnlPct, null);
 });
 
+test('real Sky stored queue item shows +48.47% only after enrich adds meta.avgCost (1240e79)', () => {
+  const skyStored = {
+    id: 'copy:copy_lead_4532994172262753536:d10062f62198399962ac',
+    source: 'copy_lead_4532994172262753536',
+    createdAt: '2025-12-15T23:31:51.000Z',
+    card: {
+      channel: 'Sky株式会社',
+      symbol: 'SUIUSDT',
+      direction: '做空',
+      entry: '0.53',
+      close_px: '0.53',
+      title: 'Sky株式会社【平仓】SUIUSDT 做空 → 平 0.53',
+      text: '📉 SUIUSDT 做空\n入场：0.53 USDT',
+    },
+    meta: { via: 'copy_trading', isClose: true, event: 'copy_close', closePx: 0.53 },
+  };
+  const bare = resolveCopyCloseDisplayMetrics(skyStored, null);
+  assert.equal(bare.avgEntryPx, null);
+  assert.equal(bare.pnlPct, null);
+  const enriched = {
+    ...skyStored,
+    meta: { ...skyStored.meta, avgCost: 1.0285349, positionAvgEntryPx: 1.0285349 },
+  };
+  const m = resolveCopyCloseDisplayMetrics(enriched, null);
+  assert.equal(m.avgEntryPx, 1.0285349);
+  assert.equal(m.exitPx, 0.53);
+  assert.ok(m.pnlPct != null && Math.abs(m.pnlPct - 48.47) < 0.1);
+  assert.equal(formatCopyPnlPctDisplay(m.pnlPct), '+48.47%');
+});
+
 test('copy_close uses feed avgCost on close row when queue simulation has no open legs', () => {
   const lead = 'copy_lead_4532994172262753536';
   const close = {
