@@ -1,8 +1,144 @@
 {
   "version": 1,
-  "updated_at": "2026-12-18T00:00:04+08:00",
-  "last_slot": "2026-12-18T00:00+08:00",
+  "updated_at": "2026-12-18T08:00:09+08:00",
+  "last_slot": "2026-12-18T08:00+08:00",
   "items": [
+    {
+      "id": "meta:publish:gap:1797552000",
+      "category": "publish",
+      "ts": "2026-12-18T08:00:00+08:00",
+      "title": "发布日志提示",
+      "body": "当日发布日志不存在: /Users/maotouying/frontend/code/1.operations/python-ai-operate/output/publish_logs/publish_2026-12-18.log",
+      "meta": {
+        "level": "info"
+      }
+    },
+    {
+      "id": "sig:binance_square:399831929508012",
+      "category": "signal",
+      "ts": "2026-12-17T20:18:48+08:00",
+      "title": "币安广场 · @square-creator-446e63a9fd9ef · ETH long",
+      "body": "小明与我 · 10小时 看涨 关注 对这篇文章不感兴趣 举报 屏蔽用户 1D合约实盘盈利榜 第 24 这条路我走了10年了，这一次我一定能到对岸！ #ETH ETHUSDT 永续 正在做多 +106,795.48USDT ETH +10.0…\n小明与我 · 10小时 看涨 关注 对这篇文章不感兴趣 举报 屏蔽用户 1D合约实盘盈利榜 第 24 这条路我走了10年了，这一次我一定能到对岸！ #ETH ETHUSDT 永续 正在做多 +106,795.48USDT ETH +10.03% 81 30 43.7k\nhttps://www.binance.com/zh-CN/square/post/399831929508012",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "square-creator-446e63a9fd9ef",
+        "profile": "square-creator-446e63a9fd9ef",
+        "source_mode": "binance_square"
+      }
+    },
+    {
+      "id": "sig:binance_square:399961215879748",
+      "category": "signal",
+      "ts": "2026-12-18T04:11:18+08:00",
+      "title": "币安广场 · @square-creator-446e63a9fd9ef · ANT short",
+      "body": "User-90bc0d83 · 22分钟 关注 对这篇文章不感兴趣 举报 屏蔽用户 $ANT 空进去了 ANTUSDT 永续 正在做空 +111.70USDT ANT +3.79% 1 1 343\nhttps://www.binance.com/zh-CN/square/post/399961215879748",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "square-creator-446e63a9fd9ef",
+        "profile": "square-creator-446e63a9fd9ef",
+        "source_mode": "binance_square"
+      }
+    },
+    {
+      "id": "sig:binance_square:399918374832781",
+      "category": "signal",
+      "ts": "2026-12-18T02:15:23+08:00",
+      "title": "币安广场 · @square-creator-446e63a9fd9ef · SNDK long",
+      "body": "重仓必死aaaa · 2小时 关注 对这篇文章不感兴趣 举报 屏蔽用户 $SNDK 人性就是这样的，做空涨上去觉得可能跌不回去了，做多跌下去感觉涨不回来了，然后反反复复被收割，创奇抗单王，下周一跌不回去就割掉亏多少都认了，老是逆势交易太蠢了…\n重仓必死aaaa · 2小时 关注 对这篇文章不感兴趣 举报 屏蔽用户 $SNDK 人性就是这样的，做空涨上去觉得可能跌不回去了，做多跌下去感觉涨不回来了，然后反反复复被收割，创奇抗单王，下周一跌不回去就割掉亏多少都认了，老是逆势交易太蠢了！ SNDKUSDT 永续 正在做空 -262.30USDT SNDK +4.51% 2 1 1 750\nhttps://www.binance.com/zh-CN/square/post/399918374832781",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "square-creator-446e63a9fd9ef",
+        "profile": "square-creator-446e63a9fd9ef",
+        "source_mode": "binance_square"
+      }
+    },
+    {
+      "id": "sig:binance_square:399930758279372",
+      "category": "signal",
+      "ts": "2026-12-18T03:49:52+08:00",
+      "title": "币安广场 · @sanmageshuai · BTC,ETH short",
+      "body": "三马哥 · 1h 准备52000和57000长线做空 #BTC BTC +5.63% ETH +10.59% 2 7 4.3k\nhttps://www.binance.com/zh-CN/square/post/399930758279372",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "sanmageshuai",
+        "profile": "sanmageshuai",
+        "source_mode": "binance_square"
+      }
+    },
+    {
+      "id": "sig:binance_square:49983899162857",
+      "category": "signal",
+      "ts": "2026-12-17T22:21:21+08:00",
+      "title": "币安广场 · @square-creator-446e63a9fd9ef · BTC long",
+      "body": "狼哥美股 · 5小时 直播牛人榜 Top4 关注 对这篇文章不感兴趣 举报 屏蔽用户 🎙️ 实盘带单！战绩可查！ 直播中 10.1k 人收听 · 9人实盘中 2667: 起原他又不带单 Miles888: 我估计财报会往上打一根针，然后瀑布…\n狼哥美股 · 5小时 直播牛人榜 Top4 关注 对这篇文章不感兴趣 举报 屏蔽用户 🎙️ 实盘带单！战绩可查！ 直播中 10.1k 人收听 · 9人实盘中 2667: 起原他又不带单 Miles888: 我估计财报会往上打一根针，然后瀑布 以小太: 那个起愿就老这样 要回本的学长: 狼哥，英伟达带着废半一路走 Miles888: 带单账户不会补，他自己的账户不会爆 Miles888: 人家随时补保证金 Ferrari2025: 英伟达和博通太硬了 Ferrari2025: 今天我怎么感觉空镁光好点 要回本的学长: 英伟达带上去了 falcons的…\nhttps://www.binance.com/zh-CN/square/post/49983899162857",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "square-creator-446e63a9fd9ef",
+        "profile": "square-creator-446e63a9fd9ef",
+        "source_mode": "binance_square"
+      }
+    },
+    {
+      "id": "sig:binance_square:399884709892446",
+      "category": "signal",
+      "ts": "2026-12-17T23:21:12+08:00",
+      "title": "币安广场 · @square-creator-446e63a9fd9ef · ANT long",
+      "body": "光哥乱杀-离婚版 · 4小时 关注 对这篇文章不感兴趣 举报 屏蔽用户 1D合约实盘盈利榜 第 18 $ANT 这单差不多了！吃到了，大家有什么好标的推荐一下，我关注一下看看做一个大单！再搞一波大的！ ANTUSDT 永续 正在做多 +57…\n光哥乱杀-离婚版 · 4小时 关注 对这篇文章不感兴趣 举报 屏蔽用户 1D合约实盘盈利榜 第 18 $ANT 这单差不多了！吃到了，大家有什么好标的推荐一下，我关注一下看看做一个大单！再搞一波大的！ ANTUSDT 永续 正在做多 +570,039.65USDT ANT +2.85% 91 60 104k\nhttps://www.binance.com/zh-CN/square/post/399884709892446",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "square-creator-446e63a9fd9ef",
+        "profile": "square-creator-446e63a9fd9ef",
+        "source_mode": "binance_square"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:1c3e061b56fed8bb5081_open",
+      "category": "signal",
+      "ts": "2026-12-18T01:31:28+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · ANT short",
+      "body": "**开仓**\n📉 ANTUSDT 做空 入场：133.3796883359 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/1c3e061b56fed8bb5081_open",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:01573a63e0f5a7dd1103_open",
+      "category": "signal",
+      "ts": "2026-12-18T01:23:28+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · MRNA long",
+      "body": "**开仓**\n📈 MRNAUSDT 做多 入场：257.3360314744 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/01573a63e0f5a7dd1103_open",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:dd02ced6c95bb22d2cd4",
+      "category": "signal",
+      "ts": "2026-12-10T14:24:51+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · BTC short",
+      "body": "**平仓提醒**\n📉 BTCUSDT 做空 入场：32.81062813481 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/dd02ced6c95bb22d2cd4",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
     {
       "id": "bitget:card:938548:1517445499928088577",
       "category": "bitget",
@@ -6683,146 +6819,6 @@
         "trade": true,
         "handle": "copy-5261429206216458753",
         "profile": "copy-5261429206216458753",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:04e5037732f5c8e10dec",
-      "category": "signal",
-      "ts": "2026-12-15T22:34:16+08:00",
-      "title": "币安带单 · 爽翻翻 · SOXL long",
-      "body": "**回合结算** 盈亏 +2.39%\n📈 SOXLUSDT 做多\n入场：32.95 USDT\n开单价值：1047.81 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5261429206216458753",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5261429206216458753",
-        "profile": "copy-5261429206216458753",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:16e43930227a34d1615b",
-      "category": "signal",
-      "ts": "2026-12-15T22:43:20+08:00",
-      "title": "币安带单 · 爽翻翻 · SOXL long",
-      "body": "**回合结算** 盈亏 -3.17%\n📈 SOXLUSDT 做多\n入场：32.07 USDT\n开单价值：2757.6993 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5261429206216458753",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5261429206216458753",
-        "profile": "copy-5261429206216458753",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:557b2d907cb743a5e705",
-      "category": "signal",
-      "ts": "2026-12-15T22:51:23+08:00",
-      "title": "币安带单 · 爽翻翻 · SOXL long",
-      "body": "**回合结算** 盈亏 +0.82%\n📈 SOXLUSDT 做多\n入场：31.73 USDT\n开单价值：178.0053 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5261429206216458753",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5261429206216458753",
-        "profile": "copy-5261429206216458753",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:1736738706151c820354",
-      "category": "signal",
-      "ts": "2026-12-15T22:54:44+08:00",
-      "title": "币安带单 · 爽翻翻 · SOXL long",
-      "body": "**回合结算** 盈亏 +0.82%\n📈 SOXLUSDT 做多\n入场：31.99 USDT\n开单价值：179.4639 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5261429206216458753",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5261429206216458753",
-        "profile": "copy-5261429206216458753",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:83c17343c446c5e98725",
-      "category": "signal",
-      "ts": "2026-12-15T22:57:21+08:00",
-      "title": "币安带单 · 爽翻翻 · SOXL long",
-      "body": "**开仓**\n📈 SOXLUSDT 做多\n入场：31.43 USDT\n开单价值：332.5294 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5261429206216458753",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5261429206216458753",
-        "profile": "copy-5261429206216458753",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:e7ca12463f5547477fc8",
-      "category": "signal",
-      "ts": "2026-12-15T22:59:16+08:00",
-      "title": "币安带单 · 爽翻翻 · SOXL long",
-      "body": "**回合结算** 盈亏 +0.22%\n📈 SOXLUSDT 做多\n入场：31.41 USDT\n开单价值：1030.8762 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5261429206216458753",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5261429206216458753",
-        "profile": "copy-5261429206216458753",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:4dd0ad32646128b1180e",
-      "category": "signal",
-      "ts": "2026-12-15T23:04:18+08:00",
-      "title": "币安带单 · Tony梭哈小号 · ZEC short",
-      "body": "**回合结算** 盈亏 +2.81%\n📉 ZECUSDT 做空\n入场：605.65532 USDT\n开单价值：9602.6651 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5298756035999092224",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5298756035999092224",
-        "profile": "copy-5298756035999092224",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:cc44ca4a0af20c8ed2ea",
-      "category": "signal",
-      "ts": "2026-12-15T23:04:21+08:00",
-      "title": "币安带单 · Tony梭哈小号 · ZEC short",
-      "body": "**回合结算** 盈亏 +2.80%\n📉 ZECUSDT 做空\n入场：606.94605 USDT\n开单价值：8054.1741 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5298756035999092224",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5298756035999092224",
-        "profile": "copy-5298756035999092224",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:7ae7d37d1a94967601a0",
-      "category": "signal",
-      "ts": "2026-12-15T23:04:24+08:00",
-      "title": "币安带单 · Tony梭哈小号 · ZEC short",
-      "body": "**回合结算** 盈亏 +2.57%\n📉 ZECUSDT 做空\n入场：608.1522 USDT\n开单价值：6537.028 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5298756035999092224",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5298756035999092224",
-        "profile": "copy-5298756035999092224",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:d8ed696e62ca566fbd68",
-      "category": "signal",
-      "ts": "2026-12-15T23:04:28+08:00",
-      "title": "币安带单 · Tony梭哈小号 · ZEC short",
-      "body": "**回合结算** 盈亏 +2.39%\n📉 ZECUSDT 做空\n入场：608.62411 USDT\n开单价值：7251.7563 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5298756035999092224",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5298756035999092224",
-        "profile": "copy-5298756035999092224",
         "source_mode": "binance_copy_trading"
       }
     }
