@@ -390,8 +390,8 @@
       "collaborators": "",
       "archived": false,
       "exec_state": "idle",
-      "exec_note": "",
-      "exec_at": ""
+      "exec_note": "2026-12-15 last30days：Agent 工作流；Brief 见 briefs/2026-12-15-agent-workflows-选题.md",
+      "exec_at": "2026-12-15T18:20:00+08:00"
     },
     {
       "id": "g10",
@@ -583,8 +583,22 @@
       "kind": "竞品",
       "status": "进行中",
       "priority": "重点"
+    },
+    {
+      "id": "o3",
+      "business_id": "software",
+      "title": "Agent 工作流：假成功/人审/三层编排",
+      "kind": "热点",
+      "status": "待跟进",
+      "priority": "重点"
     }
   ],
   "items": [],
-  "logs": []
+  "logs": [
+    {
+      "at": "2026-12-15T18:20:00+08:00",
+      "by": "grow·内容策划",
+      "text": "last30days 完成 AI agent workflows 近30天扫描；写入选题 Brief 与机会 o3"
+    }
+  ]
 }
