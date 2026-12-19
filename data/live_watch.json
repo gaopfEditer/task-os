@@ -1,8 +1,768 @@
 {
   "version": 1,
-  "updated_at": "2026-12-19T08:00:11+08:00",
-  "last_slot": "2026-12-19T08:00+08:00",
+  "updated_at": "2026-12-19T12:00:08+08:00",
+  "last_slot": "2026-12-19T12:00+08:00",
   "items": [
+    {
+      "id": "vpn:12:2026-12-19",
+      "category": "vpn",
+      "ts": "2026-12-19T12:00:00+08:00",
+      "title": "VPN Guard · OK · clash",
+      "body": "健康: 正常\n出口归属: clash",
+      "meta": {
+        "ok": true,
+        "owner": "clash"
+      }
+    },
+    {
+      "id": "bitget:card:1399424:open_placed",
+      "category": "bitget",
+      "ts": "2026-12-19T03:23:36+00:00",
+      "title": "自动下单 · RIVERUSDT · open_placed",
+      "body": "{\"holdSide\": \"short\", \"orderType\": null, \"size\": \"15\", \"stopLossPrice\": \"1.5081\", \"error\": null, \"reason\": null}",
+      "meta": {
+        "card_id": 1399424,
+        "source": "collector_api"
+      }
+    },
+    {
+      "id": "meta:publish:gap:1797652800",
+      "category": "publish",
+      "ts": "2026-12-19T12:00:00+08:00",
+      "title": "发布日志提示",
+      "body": "当日发布日志不存在: /Users/maotouying/frontend/code/1.operations/python-ai-operate/output/publish_logs/publish_2026-12-19.log",
+      "meta": {
+        "level": "info"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:b7d741487304a9f65fde_open",
+      "category": "signal",
+      "ts": "2026-12-19T11:54:05+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · BTC long",
+      "body": "**开仓**\n📈 BTCUSDT 做多 入场：46185.96616286 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/b7d741487304a9f65fde_open",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:96ffe1255441c477af83_open",
+      "category": "signal",
+      "ts": "2026-12-19T11:00:48+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · SNDK long",
+      "body": "**开仓**\n📈 SNDKUSDT 做多 入场：46766.03396872 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/96ffe1255441c477af83_open",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:96ffe1255441c477af83",
+      "category": "signal",
+      "ts": "2026-12-19T10:53:00+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · SNDK long",
+      "body": "**平仓提醒**\n📈 SNDKUSDT 做多 入场：46766.03396872 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/96ffe1255441c477af83",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:5c974c36e20b3083d031_open",
+      "category": "signal",
+      "ts": "2026-12-19T11:00:47+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · SOXL long",
+      "body": "**开仓**\n📈 SOXLUSDT 做多 入场：33.0202808765 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/5c974c36e20b3083d031_open",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:f397d494619a684e6d61_open",
+      "category": "signal",
+      "ts": "2026-12-19T10:53:01+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · BTC long",
+      "body": "**开仓**\n📈 BTCUSDT 做多 入场：49.39247930791 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/f397d494619a684e6d61_open",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:b8e4a471c701f7d578ee_open",
+      "category": "signal",
+      "ts": "2026-12-19T10:49:42+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · CL long",
+      "body": "**开仓**\n📈 CLUSDT 做多 入场：77.33275217602 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/b8e4a471c701f7d578ee_open",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:0dd14340770cf769cd98_open",
+      "category": "signal",
+      "ts": "2026-12-19T10:49:41+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · META short",
+      "body": "**开仓**\n📉 METAUSDT 做空 入场：690.4143825991 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/0dd14340770cf769cd98_open",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:96b7ea54182707261752",
+      "category": "signal",
+      "ts": "2026-12-19T10:03:28+08:00",
+      "title": "币安带单 · Sky株式会社 · TSLA short",
+      "body": "**开仓**\n📉 TSLAUSDT 做空\n入场：397 USDT\n开单价值：476.4 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/4532994172262753536",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-4532994172262753536",
+        "profile": "copy-4532994172262753536",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:b9f0c00092af402e72f1",
+      "category": "signal",
+      "ts": "2026-12-19T09:34:00+08:00",
+      "title": "币安带单 · 爽翻天 · BTC long",
+      "body": "**平仓提醒**\n📈 BTCUSDT 做多\n入场：46725.5 USDT\n开单价值：2196.0985 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5170016259600335617",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5170016259600335617",
+        "profile": "copy-5170016259600335617",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:634db146c3c40982965e",
+      "category": "signal",
+      "ts": "2026-12-19T09:34:00+08:00",
+      "title": "币安带单 · 爽翻翻 · BTC long",
+      "body": "**平仓提醒**\n📈 BTCUSDT 做多\n入场：46725.5 USDT\n开单价值：560.706 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5261429206216458753",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5261429206216458753",
+        "profile": "copy-5261429206216458753",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:1f2c3f7219a837c1ad8c",
+      "category": "signal",
+      "ts": "2026-12-19T09:40:26+08:00",
+      "title": "币安带单 · Sky株式会社 · ANT short",
+      "body": "**开仓**\n📉 ANTUSDT 做空\n入场：155.2 USDT\n开单价值：113.296 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/4532994172262753536",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-4532994172262753536",
+        "profile": "copy-4532994172262753536",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:77b4b7780dee72f4318b",
+      "category": "signal",
+      "ts": "2026-12-19T08:52:49+08:00",
+      "title": "币安带单 · Eth孙满仓 · ETH short",
+      "body": "**开仓**\n📉 ETHUSDT 做空\n入场：1544.35 USDT\n开单价值：1978.3123 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5221328836951983617",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5221328836951983617",
+        "profile": "copy-5221328836951983617",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:117aac78a36bb8736608",
+      "category": "signal",
+      "ts": "2026-12-19T08:53:23+08:00",
+      "title": "币安带单 · Eth孙满仓 · ETH short",
+      "body": "**开仓**\n📉 ETHUSDT 做空\n入场：1544.19 USDT\n开单价值：1958.0329 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5221328836951983617",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5221328836951983617",
+        "profile": "copy-5221328836951983617",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:517a0fe7e951c577d2ac",
+      "category": "signal",
+      "ts": "2026-12-19T08:34:26+08:00",
+      "title": "币安带单 · 鎏渊 · ETH short",
+      "body": "**开仓**\n📉 ETHUSDT 做空\n入场：1544 USDT\n开单价值：308800 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5108371059752839168",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5108371059752839168",
+        "profile": "copy-5108371059752839168",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:a9a60279c4e10f889766_open",
+      "category": "signal",
+      "ts": "2026-12-16T22:37:05+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · ANT short",
+      "body": "**开仓**\n📉 ANTUSDT 做空 入场：126.2368742969 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/a9a60279c4e10f889766_open",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:dd02ced6c95bb22d2cd4_open",
+      "category": "signal",
+      "ts": "2026-12-16T22:16:27+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · BTC short",
+      "body": "**开仓**\n📉 BTCUSDT 做空 入场：32.81062813481 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/dd02ced6c95bb22d2cd4_open",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:40e73d808816e04732ea_open",
+      "category": "signal",
+      "ts": "2026-12-15T08:35:54+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · CL long",
+      "body": "**开仓**\n📈 CLUSDT 做多 入场：77.33275217602 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/40e73d808816e04732ea_open",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:bde21544ae9c81f3b627_open",
+      "category": "signal",
+      "ts": "2026-12-14T23:38:53+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · META short",
+      "body": "**回合结算** 盈亏 +1.12%\n📉 METAUSDT 做空 入场：688.8596450603 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/bde21544ae9c81f3b627_open",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:3f0463cbac59f245eb09_open",
+      "category": "signal",
+      "ts": "2026-12-14T23:33:55+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · ANT short",
+      "body": "**开仓**\n📉 ANTUSDT 做空 入场：125.2218333225 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/3f0463cbac59f245eb09_open",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:a36b804623a4adac1481_open",
+      "category": "signal",
+      "ts": "2026-12-14T22:50:55+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · MU short",
+      "body": "**回合结算** 盈亏 -4.90%\n📉 MUUSDT 做空 入场：769.5990496026 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/a36b804623a4adac1481_open",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:6b7fb10d5b3db874c89c_open",
+      "category": "signal",
+      "ts": "2026-12-14T22:42:55+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · SOXS long",
+      "body": "**回合结算** 盈亏 +84.04%\n📈 SOXSUSDT 做多 入场：49.17316908099 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/6b7fb10d5b3db874c89c_open",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:a7f2842b8acd4d5a726c_open",
+      "category": "signal",
+      "ts": "2026-12-14T17:15:39+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · META short",
+      "body": "**回合结算** 盈亏 -3.62%\n📉 METAUSDT 做空 入场：690.4143825991 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/a7f2842b8acd4d5a726c_open",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:27b999e6f6de23840889_open",
+      "category": "signal",
+      "ts": "2026-12-14T15:57:38+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · BTC long",
+      "body": "**开仓**\n📈 BTCUSDT 做多 入场：49.39247930791 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/27b999e6f6de23840889_open",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:6c0d845c010fe0c5d7ff",
+      "category": "signal",
+      "ts": "2026-12-14T12:44:48+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · SNDK long",
+      "body": "**平仓提醒**\n📈 SNDKUSDT 做多 入场：46766.03396872 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/6c0d845c010fe0c5d7ff",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:8db58aa2fe9e7b9bbbca_open",
+      "category": "signal",
+      "ts": "2026-12-14T08:49:49+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · SOXL long",
+      "body": "**回合结算** 盈亏 +31.96%\n📈 SOXLUSDT 做多 入场：33.0202808765 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/8db58aa2fe9e7b9bbbca_open",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:b46a2d9306a55db2a106",
+      "category": "signal",
+      "ts": "2026-12-13T12:48:27+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · ASTER long",
+      "body": "**平仓提醒**\n📈 ASTERUSDT 做多 入场：0.1374638907938 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/b46a2d9306a55db2a106",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:5baeeb4142a3f5bf98e0",
+      "category": "signal",
+      "ts": "2026-12-13T12:48:25+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · BTW long",
+      "body": "**平仓提醒**\n📈 BTWUSDT 做多 入场：0.598154172522 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/5baeeb4142a3f5bf98e0",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:4b4baf1c30cb0624de47_open",
+      "category": "signal",
+      "ts": "2026-12-13T12:48:24+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · AKE long",
+      "body": "**开仓**\n📈 AKEUSDT 做多 入场：61713.42527349 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/4b4baf1c30cb0624de47_open",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:466e45d7f95767a8df86_open",
+      "category": "signal",
+      "ts": "2026-12-13T12:48:23+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · BTC long",
+      "body": "**开仓**\n📈 BTCUSDC 做多 入场：61747.7 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/466e45d7f95767a8df86_open",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:be3b89bda8ec737018b2_open",
+      "category": "signal",
+      "ts": "2026-12-12T00:18:53+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · BTC long",
+      "body": "**开仓**\n📈 BTCUSDT 做多 入场：46766.03396872 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/be3b89bda8ec737018b2_open",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:a38ffd8ccbef2f070d45",
+      "category": "signal",
+      "ts": "2026-12-11T19:25:48+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · BTC long",
+      "body": "**平仓提醒**\n📈 BTCUSDT 做多 入场：46808.70162496 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/a38ffd8ccbef2f070d45",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:1e61a45121d7e169c0e4",
+      "category": "signal",
+      "ts": "2026-12-11T19:20:49+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · BTC short",
+      "body": "**平仓提醒**\n📉 BTCUSDT 做空 入场：125.4754855563 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/1e61a45121d7e169c0e4",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:212e95b8d6229beeb15a",
+      "category": "signal",
+      "ts": "2026-12-11T18:22:49+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · ANT short",
+      "body": "**平仓提醒**\n📉 ANTUSDT 做空 入场：48114.16137501 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/212e95b8d6229beeb15a",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:fefa5919255d1968d21c",
+      "category": "signal",
+      "ts": "2026-12-11T18:18:51+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · MU short",
+      "body": "**回合结算** 盈亏 +0.06%\n📉 MUUSDT 做空 入场：50.03308519994 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/fefa5919255d1968d21c",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:511dc3b2dd3e2e5f2190_open",
+      "category": "signal",
+      "ts": "2026-12-10T22:46:49+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · MU short",
+      "body": "**回合结算** 盈亏 +0.06%\n📉 MUUSDT 做空 入场：726.7422544342 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/511dc3b2dd3e2e5f2190_open",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:88ae58f8701fc02294a4_open",
+      "category": "signal",
+      "ts": "2026-12-10T22:43:50+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · SOXS long",
+      "body": "**开仓**\n📈 SOXSUSDT 做多 入场：50.03308519994 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/88ae58f8701fc02294a4_open",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:8370dd87efb408ba14ee",
+      "category": "signal",
+      "ts": "2026-12-10T21:50:54+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · BTC long",
+      "body": "**回合结算** 盈亏 -95377.38%\n📈 BTCUSDT 做多 入场：50.35454353523 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/8370dd87efb408ba14ee",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:0d547c4ccfa82e836069_open",
+      "category": "signal",
+      "ts": "2026-12-10T19:19:00+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · BTC short",
+      "body": "**回合结算** 盈亏 -95377.38%\n📉 BTCUSDT 做空 入场：50.35454353523 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/0d547c4ccfa82e836069_open",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:f5bb43c8e9e54379ee1f",
+      "category": "signal",
+      "ts": "2026-12-10T16:25:50+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · SNDK long",
+      "body": "**平仓提醒**\n📈 SNDKUSDT 做多 入场：44250.326025 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/f5bb43c8e9e54379ee1f",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:77597d8821eea2e33df1_open",
+      "category": "signal",
+      "ts": "2026-12-05T13:26:42+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · BTCUSD1 short",
+      "body": "📉 BTCUSD1 做空 入场：0.1374638907938 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/77597d8821eea2e33df1_open",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:ab363b9071053022afe9",
+      "category": "signal",
+      "ts": "2026-12-05T13:26:41+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · SOLUSDC short",
+      "body": "**开仓**\n📉 BTCUSD1 做空 入场：68.10197945391 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/ab363b9071053022afe9",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:9623f865bd75cbed8697_open",
+      "category": "signal",
+      "ts": "2026-12-05T13:26:40+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · BTCUSD1 short",
+      "body": "📉 KORUUSDT 做空 入场：68.10197945391 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/9623f865bd75cbed8697_open",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:88627bf2bd1c271711a7",
+      "category": "signal",
+      "ts": "2026-12-05T13:26:39+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · EVAA long",
+      "body": "**回合结算** 盈亏 +2212.69%\n📉 BTCUSD1 做空 入场：0.2226599966229 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/88627bf2bd1c271711a7",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:434016077010c83c9a3b_open",
+      "category": "signal",
+      "ts": "2026-12-05T13:26:38+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · O long",
+      "body": "**开仓**\n📈 EVAAUSDT 做多 入场：0.5493065116759 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/434016077010c83c9a3b_open",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:549045106e33ff73082f",
+      "category": "signal",
+      "ts": "2026-12-05T13:26:20+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · BTW long",
+      "body": "📈 BTWUSDT 做多 入场：12.00863911473 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/549045106e33ff73082f",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:160506fd4fb944acf4c3",
+      "category": "signal",
+      "ts": "2026-12-05T13:26:19+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · BTW long",
+      "body": "📉 OUSDT 做空 入场：12.00863911473 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/160506fd4fb944acf4c3",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:0fcc910a9a43a9d07b9f",
+      "category": "signal",
+      "ts": "2026-12-05T13:26:18+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · BTCUSD1 short",
+      "body": "**回合结算** 盈亏 +91.85%\n📈 BTWUSDT 做多 入场：0.000797 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/0fcc910a9a43a9d07b9f",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:f6e81b2bfd32dc9d4841_open",
+      "category": "signal",
+      "ts": "2026-12-05T13:26:17+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · BTW long",
+      "body": "**回合结算** 盈亏 +306.55%\n📉 BULLAUSDT 做空 入场：0.5911967522016 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/f6e81b2bfd32dc9d4841_open",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:a97302465c3ee456e889",
+      "category": "signal",
+      "ts": "2026-12-05T13:26:16+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · BULLA short",
+      "body": "**回合结算** 盈亏 +91.85%\n📈 BTWUSDT 做多 入场：0.1374638907938 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/a97302465c3ee456e889",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:1931ad176a475d8d610a_open",
+      "category": "signal",
+      "ts": "2026-12-05T13:26:15+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · O short",
+      "body": "**回合结算** 盈亏 -3417461.70%\n📈 AKEUSDT 做多 入场：0.0457064516234 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/1931ad176a475d8d610a_open",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:d315c458458695d69a09",
+      "category": "signal",
+      "ts": "2026-12-05T13:26:14+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · BULLA short",
+      "body": "**回合结算** 盈亏 +91.85%\n📉 BULLAUSDT 做空 入场：59532.2633506 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/d315c458458695d69a09",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:6aec0b75bb015699d203",
+      "category": "signal",
+      "ts": "2026-12-05T13:26:13+08:00",
+      "title": "币安带单 · Peney Nan Ventures Ltd · BTCUSD1 short",
+      "body": "**回合结算** 盈亏 -17147.67%\n📈 AKEUSDT 做多 入场：0.5588534640751 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/6aec0b75bb015699d203",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-tg_4387143955",
+        "profile": "copy-tg_4387143955",
+        "source_mode": "binance_copy_trading"
+      }
+    },
     {
       "id": "meta:publish:gap:1797638400",
       "category": "publish",
@@ -6132,740 +6892,6 @@
         "handle": "copy-tg_4387143955",
         "profile": "copy-tg_4387143955",
         "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:10f4496a5d7cc2d24e49",
-      "category": "signal",
-      "ts": "2026-12-17T05:09:52+08:00",
-      "title": "币安带单 · Peney Nan Ventures Ltd · ANT short",
-      "body": "**回合结算** 盈亏 -3.95%\n📉 ANTUSDT 做空 入场：36.21559216309 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/10f4496a5d7cc2d24e49",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-tg_4387143955",
-        "profile": "copy-tg_4387143955",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:06768df645d74d9d90e5",
-      "category": "signal",
-      "ts": "2026-12-17T05:07:53+08:00",
-      "title": "币安带单 · Peney Nan Ventures Ltd · MU short",
-      "body": "**回合结算** 盈亏 -4.90%\n📉 MUUSDT 做空 入场：36.21559216309 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/06768df645d74d9d90e5",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-tg_4387143955",
-        "profile": "copy-tg_4387143955",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:9ea3ccb9e19f7f7de8bf",
-      "category": "signal",
-      "ts": "2026-12-17T05:05:53+08:00",
-      "title": "币安带单 · Peney Nan Ventures Ltd · SOXL long",
-      "body": "**回合结算** 盈亏 +31.96%\n📈 SOXLUSDT 做多 入场：36.21559216309 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/9ea3ccb9e19f7f7de8bf",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-tg_4387143955",
-        "profile": "copy-tg_4387143955",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:614d2e7a1943a9353625",
-      "category": "signal",
-      "ts": "2026-12-17T04:02:07+08:00",
-      "title": "币安带单 · Sky株式会社 · SNDK short",
-      "body": "**开仓**\n📉 SNDKUSDT 做空\n入场：92 USDT\n开单价值：2036.88 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/4532994172262753536",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-4532994172262753536",
-        "profile": "copy-4532994172262753536",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:c0ae4d3d26198ed3bac5",
-      "category": "signal",
-      "ts": "2026-12-17T04:46:55+08:00",
-      "title": "币安带单 · Peney Nan Ventures Ltd · META short",
-      "body": "**回合结算** 盈亏 +1.12%\n📉 METAUSDT 做空 入场：43819.76489649 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/c0ae4d3d26198ed3bac5",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-tg_4387143955",
-        "profile": "copy-tg_4387143955",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:3f48c93e83cddb8ceabd",
-      "category": "signal",
-      "ts": "2026-12-17T02:51:02+08:00",
-      "title": "币安带单 · DAmorné · SOXL long",
-      "body": "**平仓提醒**\n📈 SOXLUSDT 做多\n入场：35.98 USDT\n开单价值：514.1542 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5219911688676500225",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5219911688676500225",
-        "profile": "copy-5219911688676500225",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:a4a503edbc4538ab45dc",
-      "category": "signal",
-      "ts": "2026-12-17T02:51:11+08:00",
-      "title": "币安带单 · DAmorné · SOXL long",
-      "body": "**开仓**\n📈 SOXLUSDT 做多\n入场：36.07 USDT\n开单价值：498.1267 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5219911688676500225",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5219911688676500225",
-        "profile": "copy-5219911688676500225",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:a0814fcaac582465aa65",
-      "category": "signal",
-      "ts": "2026-12-17T02:39:59+08:00",
-      "title": "币安带单 · Sky株式会社 · SKHYNIX short",
-      "body": "**开仓**\n📉 SKHYNIXUSDT 做空\n入场：893 USDT\n开单价值：1187.69 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/4532994172262753536",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-4532994172262753536",
-        "profile": "copy-4532994172262753536",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:list_realtime:2133271804978577838",
-      "category": "signal",
-      "ts": "2026-12-17T02:43:27+08:00",
-      "title": "list_realtime · @CryptoDanta · ANT short",
-      "body": "好久没见这么牛逼的标了\n顶着一堆空单酷酷涨\n他妈个巴子的\n上次还是 zcash:native \n\n解禁解禁都几把解禁到新高了。\n还几把解禁 $ANT https://t.co/0YFjRAZSp2\nhttps://x.com/CryptoDanta/status/2133271804978577838",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "cryptodanta",
-        "profile": "cryptodanta",
-        "source_mode": "list_realtime"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:c032d4712fb380b8d90b",
-      "category": "signal",
-      "ts": "2026-12-17T01:03:39+08:00",
-      "title": "币安带单 · 爽翻天 · ETH long",
-      "body": "**开仓**\n📈 ETHUSDT 做多\n入场：1316.02 USDT\n开单价值：2701.7891 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5170016259600335617",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5170016259600335617",
-        "profile": "copy-5170016259600335617",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:3aba20838e98f2cf7b60",
-      "category": "signal",
-      "ts": "2026-12-17T01:03:39+08:00",
-      "title": "币安带单 · 爽翻翻 · ETH long",
-      "body": "**开仓**\n📈 ETHUSDT 做多\n入场：1316.02 USDT\n开单价值：686.96244 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5261429206216458753",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5261429206216458753",
-        "profile": "copy-5261429206216458753",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:bd584eca7d5e80281802",
-      "category": "signal",
-      "ts": "2026-12-17T00:18:34+08:00",
-      "title": "币安带单 · 阿哲实记 · POWER long",
-      "body": "📈 POWERUSDT 做多\n入场：0.1324748 USDT\n开单价值：99.753524 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5256864043517141504",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5256864043517141504",
-        "profile": "copy-5256864043517141504",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:7cab097717183ea292d3",
-      "category": "signal",
-      "ts": "2026-12-17T00:36:02+08:00",
-      "title": "币安带单 · 阿哲实记 · EDEN long",
-      "body": "**回合结算** 盈亏 +1.30%\n📈 EDENUSDT 做多\n入场：0.0580777 USDT\n开单价值：576.13078 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5256864043517141504",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5256864043517141504",
-        "profile": "copy-5256864043517141504",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:3e123e5138a7ae54b5b0",
-      "category": "signal",
-      "ts": "2026-12-17T00:42:01+08:00",
-      "title": "币安带单 · 阿哲实记 · POWER long",
-      "body": "**回合结算** 盈亏 +1.23%\n📈 POWERUSDT 做多\n入场：0.1242393 USDT\n开单价值：93.552193 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5256864043517141504",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5256864043517141504",
-        "profile": "copy-5256864043517141504",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:893a54ec6c1d068a74f3",
-      "category": "signal",
-      "ts": "2026-12-17T00:42:11+08:00",
-      "title": "币安带单 · 阿哲实记 · ARK long",
-      "body": "**开仓**\n📈 ARKUSDT 做多\n入场：0.1359 USDT\n开单价值：200.7243 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5256864043517141504",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5256864043517141504",
-        "profile": "copy-5256864043517141504",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:3e9b7d2f8c3d07995f1f",
-      "category": "signal",
-      "ts": "2026-12-17T00:43:19+08:00",
-      "title": "币安带单 · 阿哲实记 · EDEN long",
-      "body": "**回合结算** 盈亏 +1.30%\n📈 EDENUSDT 做多\n入场：0.0588348 USDT\n开单价值：100.01916 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5256864043517141504",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5256864043517141504",
-        "profile": "copy-5256864043517141504",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:a7e826f244ffb6f2b61d",
-      "category": "signal",
-      "ts": "2026-12-17T00:48:44+08:00",
-      "title": "币安带单 · 阿哲实记 · POWER long",
-      "body": "**回合结算** 盈亏 +1.23%\n📈 POWERUSDT 做多\n入场：0.1257664 USDT\n开单价值：99.858522 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5256864043517141504",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5256864043517141504",
-        "profile": "copy-5256864043517141504",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:f1f0bd968f16fa744569",
-      "category": "signal",
-      "ts": "2026-12-17T01:00:00+08:00",
-      "title": "币安带单 · 阿哲实记 · STRK long",
-      "body": "**开仓**\n📈 STRKUSDT 做多\n入场：0.0398 USDT\n开单价值：94.82748 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5256864043517141504",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5256864043517141504",
-        "profile": "copy-5256864043517141504",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:779861b83ec680e282c2_open",
-      "category": "signal",
-      "ts": "2026-12-17T01:31:53+08:00",
-      "title": "币安带单 · Peney Nan Ventures Ltd · ANT short",
-      "body": "**回合结算** 盈亏 -3.95%\n📉 ANTUSDT 做空 入场：127.248957008 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/779861b83ec680e282c2_open",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-tg_4387143955",
-        "profile": "copy-tg_4387143955",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:459756429278684e8967",
-      "category": "signal",
-      "ts": "2026-12-16T23:53:02+08:00",
-      "title": "币安带单 · 星辰BTC · ETH long",
-      "body": "**开仓**\n📈 ETHUSDT 做多\n入场：1317 USDT\n开单价值：167000.87 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/4751838302089254401",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-4751838302089254401",
-        "profile": "copy-4751838302089254401",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:ec02da305dd82608f080",
-      "category": "signal",
-      "ts": "2026-12-16T23:38:27+08:00",
-      "title": "币安带单 · 爽翻天 · BTC long",
-      "body": "**开仓**\n📈 BTCUSDT 做多\n入场：42800 USDT\n开单价值：1412.4 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5170016259600335617",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5170016259600335617",
-        "profile": "copy-5170016259600335617",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:5b94227287ac72a1e90d",
-      "category": "signal",
-      "ts": "2026-12-17T00:10:03+08:00",
-      "title": "币安带单 · 爽翻天 · SOXL short",
-      "body": "**平仓提醒**\n📉 SOXLUSDT 做空\n入场：33.3 USDT\n开单价值：5542.119 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5170016259600335617",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5170016259600335617",
-        "profile": "copy-5170016259600335617",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:56815f7d8b2e37f6565c",
-      "category": "signal",
-      "ts": "2026-12-16T23:38:27+08:00",
-      "title": "币安带单 · 爽翻翻 · BTC long",
-      "body": "**开仓**\n📈 BTCUSDT 做多\n入场：42800 USDT\n开单价值：342.4 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5261429206216458753",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5261429206216458753",
-        "profile": "copy-5261429206216458753",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:67c4e86b80a417ee93f6",
-      "category": "signal",
-      "ts": "2026-12-17T00:06:13+08:00",
-      "title": "币安带单 · 爽翻翻 · SOXL short",
-      "body": "**平仓提醒**\n📉 SOXLUSDT 做空\n入场：33.3 USDT\n开单价值：1410.588 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5261429206216458753",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5261429206216458753",
-        "profile": "copy-5261429206216458753",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:802ceddc307706392997_open",
-      "category": "signal",
-      "ts": "2026-12-17T00:53:56+08:00",
-      "title": "币安带单 · Peney Nan Ventures Ltd · SPCX short",
-      "body": "**回合结算** 盈亏 +0.01%\n📉 SPCXUSDT 做空 入场：147.4175047968 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/802ceddc307706392997_open",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-tg_4387143955",
-        "profile": "copy-tg_4387143955",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:969a112a7834a843a40f",
-      "category": "signal",
-      "ts": "2026-12-16T23:19:51+08:00",
-      "title": "币安带单 · Sky株式会社 · BTC long",
-      "body": "**开仓**\n📈 BTCUSDT 做多\n入场：43100 USDT\n开单价值：1379.2 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/4532994172262753536",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-4532994172262753536",
-        "profile": "copy-4532994172262753536",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:144de95d8c9c4950a0a1_open",
-      "category": "signal",
-      "ts": "2026-12-05T13:26:37+08:00",
-      "title": "币安带单 · Peney Nan Ventures Ltd · BTCUSD1 short",
-      "body": "📉 BULLAUSDT 做空 入场：54519.97854382 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/144de95d8c9c4950a0a1_open",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-tg_4387143955",
-        "profile": "copy-tg_4387143955",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:ec1578e6844cfdd3cc4c_open",
-      "category": "signal",
-      "ts": "2026-12-05T13:26:36+08:00",
-      "title": "币安带单 · Peney Nan Ventures Ltd · BULLA short",
-      "body": "📉 JSTUSDT 做空 入场：68.12490731454 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/ec1578e6844cfdd3cc4c_open",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-tg_4387143955",
-        "profile": "copy-tg_4387143955",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:fcdc632040ca4762594d",
-      "category": "signal",
-      "ts": "2026-12-05T13:26:35+08:00",
-      "title": "币安带单 · Peney Nan Ventures Ltd · JST short",
-      "body": "📉 BULLAUSDT 做空 入场：0.0496944401776 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/fcdc632040ca4762594d",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-tg_4387143955",
-        "profile": "copy-tg_4387143955",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:2343075d0458c02295d5",
-      "category": "signal",
-      "ts": "2026-12-05T13:26:34+08:00",
-      "title": "币安带单 · Peney Nan Ventures Ltd · O short",
-      "body": "📉 BTCUSD1 做空 入场：59543.92205516 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/2343075d0458c02295d5",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-tg_4387143955",
-        "profile": "copy-tg_4387143955",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:7dad81db9184a6b660a7_open",
-      "category": "signal",
-      "ts": "2026-12-05T13:26:33+08:00",
-      "title": "币安带单 · Peney Nan Ventures Ltd · BTCUSD1 short",
-      "body": "**回合结算** 盈亏 -17147.67%\n📉 OUSDT 做空 入场：59543.92205516 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/7dad81db9184a6b660a7_open",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-tg_4387143955",
-        "profile": "copy-tg_4387143955",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:b1bad0e55f96a244b470",
-      "category": "signal",
-      "ts": "2026-12-05T13:26:32+08:00",
-      "title": "币安带单 · Peney Nan Ventures Ltd · BULLA short",
-      "body": "📉 EVAAUSDT 做空 入场：0.5909917554604 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/b1bad0e55f96a244b470",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-tg_4387143955",
-        "profile": "copy-tg_4387143955",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:fd7c7bf795ae102502ea",
-      "category": "signal",
-      "ts": "2026-12-05T13:26:31+08:00",
-      "title": "币安带单 · Peney Nan Ventures Ltd · BULLA short",
-      "body": "📉 EVAAUSDT 做空 入场：0.5588534640751 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/fd7c7bf795ae102502ea",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-tg_4387143955",
-        "profile": "copy-tg_4387143955",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:01f9f99ba30106b1394c",
-      "category": "signal",
-      "ts": "2026-12-05T13:26:30+08:00",
-      "title": "币安带单 · Peney Nan Ventures Ltd · O short",
-      "body": "📉 OUSDT 做空 入场：12.00863911473 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/01f9f99ba30106b1394c",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-tg_4387143955",
-        "profile": "copy-tg_4387143955",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:5cbce6cbca4a600a9661",
-      "category": "signal",
-      "ts": "2026-12-05T13:26:29+08:00",
-      "title": "币安带单 · Peney Nan Ventures Ltd · O short",
-      "body": "📉 OUSDT 做空 入场：0.1374638907938 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/5cbce6cbca4a600a9661",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-tg_4387143955",
-        "profile": "copy-tg_4387143955",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:bdea508403f989f0ffad",
-      "category": "signal",
-      "ts": "2026-12-05T13:26:28+08:00",
-      "title": "币安带单 · Peney Nan Ventures Ltd · O short",
-      "body": "**回合结算** 盈亏 +0.00%\n📉 OUSDT 做空 入场：0.1374638907938 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/bdea508403f989f0ffad",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-tg_4387143955",
-        "profile": "copy-tg_4387143955",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:f725f78268d9ca114a73",
-      "category": "signal",
-      "ts": "2026-12-05T13:26:27+08:00",
-      "title": "币安带单 · Peney Nan Ventures Ltd · BULLA short",
-      "body": "📉 OUSDT 做空 入场：59543.92205516 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/f725f78268d9ca114a73",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-tg_4387143955",
-        "profile": "copy-tg_4387143955",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:db2a1fb51c7e009e3ff5",
-      "category": "signal",
-      "ts": "2026-12-05T13:26:26+08:00",
-      "title": "币安带单 · Peney Nan Ventures Ltd · BTCUSD1 short",
-      "body": "**回合结算** 盈亏 +91.85%\n📉 OUSDT 做空 入场：12.00863911473 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/db2a1fb51c7e009e3ff5",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-tg_4387143955",
-        "profile": "copy-tg_4387143955",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:94a3cdc6d849a0ef4c73",
-      "category": "signal",
-      "ts": "2026-12-05T13:26:25+08:00",
-      "title": "币安带单 · Peney Nan Ventures Ltd · O short",
-      "body": "**回合结算** 盈亏 +0.00%\n📉 OUSDT 做空 入场：0.1374638907938 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/94a3cdc6d849a0ef4c73",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-tg_4387143955",
-        "profile": "copy-tg_4387143955",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:245eb64f846277c899e6",
-      "category": "signal",
-      "ts": "2026-12-05T13:26:24+08:00",
-      "title": "币安带单 · Peney Nan Ventures Ltd · O short",
-      "body": "📉 BTCUSD1 做空 入场：12.00863911473 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/245eb64f846277c899e6",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-tg_4387143955",
-        "profile": "copy-tg_4387143955",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:f3741520d77117bd4ae6",
-      "category": "signal",
-      "ts": "2026-12-05T13:26:23+08:00",
-      "title": "币安带单 · Peney Nan Ventures Ltd · O short",
-      "body": "📉 OUSDT 做空 入场：0.1374638907938 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/f3741520d77117bd4ae6",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-tg_4387143955",
-        "profile": "copy-tg_4387143955",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:c0c5e33699a6a652cff3",
-      "category": "signal",
-      "ts": "2026-12-05T13:26:22+08:00",
-      "title": "币安带单 · Peney Nan Ventures Ltd · O short",
-      "body": "**回合结算** 盈亏 -74052.04%\n📉 OUSDT 做空 入场：0.1374638907938 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/c0c5e33699a6a652cff3",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-tg_4387143955",
-        "profile": "copy-tg_4387143955",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:a80b05f76087b1fd0281",
-      "category": "signal",
-      "ts": "2026-12-05T13:26:21+08:00",
-      "title": "币安带单 · Peney Nan Ventures Ltd · O short",
-      "body": "**回合结算** 盈亏 -3417461.70%\n📉 OUSDT 做空 入场：59543.92205516 USDT 开单价值：\nhttps://x.com/copy-tg_4387143955/status/a80b05f76087b1fd0281",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-tg_4387143955",
-        "profile": "copy-tg_4387143955",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "bitget:card:638445:range_waiting",
-      "category": "bitget",
-      "ts": "2026-12-16T13:54:32+00:00",
-      "title": "自动下单 · XLM · range_waiting",
-      "body": "{\"holdSide\": null, \"orderType\": null, \"size\": null, \"stopLossPrice\": null, \"error\": null, \"reason\": \"awaiting_range_entry\"}",
-      "meta": {
-        "card_id": 638445,
-        "source": "collector_api"
-      }
-    },
-    {
-      "id": "bitget:card:638435:skipped",
-      "category": "bitget",
-      "ts": "2026-12-16T13:31:57+00:00",
-      "title": "自动下单 · 1000CATUSDT · skipped",
-      "body": "{\"holdSide\": null, \"orderType\": null, \"size\": null, \"stopLossPrice\": null, \"error\": null, \"reason\": \"price_crossed_below_range\"}",
-      "meta": {
-        "card_id": 638435,
-        "source": "collector_api"
-      }
-    },
-    {
-      "id": "bitget:card:638439:range_waiting",
-      "category": "bitget",
-      "ts": "2026-12-16T13:32:42+00:00",
-      "title": "自动下单 · XAUUSDT · range_waiting",
-      "body": "{\"holdSide\": null, \"orderType\": null, \"size\": null, \"stopLossPrice\": null, \"error\": null, \"reason\": \"awaiting_range_entry\"}",
-      "meta": {
-        "card_id": 638439,
-        "source": "collector_api"
-      }
-    },
-    {
-      "id": "bitget:card:638446:range_waiting",
-      "category": "bitget",
-      "ts": "2026-12-16T13:55:03+00:00",
-      "title": "自动下单 · CRO · range_waiting",
-      "body": "{\"holdSide\": null, \"orderType\": null, \"size\": null, \"stopLossPrice\": null, \"error\": null, \"reason\": \"awaiting_range_entry\"}",
-      "meta": {
-        "card_id": 638446,
-        "source": "collector_api"
-      }
-    },
-    {
-      "id": "bitget:card:638440:range_waiting",
-      "category": "bitget",
-      "ts": "2026-12-16T13:39:00+00:00",
-      "title": "自动下单 · XAU · range_waiting",
-      "body": "{\"holdSide\": null, \"orderType\": null, \"size\": null, \"stopLossPrice\": null, \"error\": null, \"reason\": \"awaiting_range_entry\"}",
-      "meta": {
-        "card_id": 638440,
-        "source": "collector_api"
-      }
-    },
-    {
-      "id": "bitget:card:638441:skipped",
-      "category": "bitget",
-      "ts": "2026-12-16T13:39:43+00:00",
-      "title": "自动下单 · XAU · skipped",
-      "body": "{\"holdSide\": null, \"orderType\": null, \"size\": null, \"stopLossPrice\": null, \"error\": null, \"reason\": \"price_crossed_below_range\"}",
-      "meta": {
-        "card_id": 638441,
-        "source": "collector_api"
-      }
-    },
-    {
-      "id": "bitget:card:644542:open_placed",
-      "category": "bitget",
-      "ts": "2026-12-16T14:24:06+00:00",
-      "title": "自动下单 · FRAXUSDT · open_placed",
-      "body": "{\"holdSide\": \"long\", \"orderType\": null, \"size\": \"100\", \"stopLossPrice\": \"0.272475\", \"error\": null, \"reason\": null}",
-      "meta": {
-        "card_id": 644542,
-        "source": "collector_api"
-      }
-    },
-    {
-      "id": "bitget:card:644533:failed",
-      "category": "bitget",
-      "ts": "2026-12-16T14:18:18+00:00",
-      "title": "自动下单 · MMT · failed",
-      "body": "{\"holdSide\": null, \"orderType\": null, \"size\": null, \"stopLossPrice\": null, \"error\": \"Bitget 已有 MMTUSDT long 仓位，跳过重复开仓\", \"reason\": \"duplicate_position\"}",
-      "meta": {
-        "card_id": 644533,
-        "source": "collector_api"
-      }
-    },
-    {
-      "id": "bitget:card:644540:failed",
-      "category": "bitget",
-      "ts": "2026-12-16T14:22:06+00:00",
-      "title": "自动下单 · MMT · failed",
-      "body": "{\"holdSide\": null, \"orderType\": null, \"size\": null, \"stopLossPrice\": null, \"error\": \"Bitget 已有 MMTUSDT long 仓位，跳过重复开仓\", \"reason\": \"duplicate_position\"}",
-      "meta": {
-        "card_id": 644540,
-        "source": "collector_api"
-      }
-    },
-    {
-      "id": "bitget:card:644571:open_placed",
-      "category": "bitget",
-      "ts": "2026-12-16T14:32:54+00:00",
-      "title": "自动下单 · ETHUSDT · open_placed",
-      "body": "{\"holdSide\": \"long\", \"orderType\": null, \"size\": \"0.22\", \"stopLossPrice\": \"1213.875\", \"error\": null, \"reason\": null}",
-      "meta": {
-        "card_id": 644571,
-        "source": "collector_api"
-      }
-    },
-    {
-      "id": "bitget:card:644566:open_placed",
-      "category": "bitget",
-      "ts": "2026-12-16T14:29:11+00:00",
-      "title": "自动下单 · INITUSDT · open_placed",
-      "body": "{\"holdSide\": \"long\", \"orderType\": null, \"size\": \"189\", \"stopLossPrice\": \"0.143523\", \"error\": null, \"reason\": null}",
-      "meta": {
-        "card_id": 644566,
-        "source": "collector_api"
-      }
-    },
-    {
-      "id": "bitget:card:644538:failed",
-      "category": "bitget",
-      "ts": "2026-12-16T14:23:21+00:00",
-      "title": "自动下单 · FARTCOIN · failed",
-      "body": "{\"holdSide\": null, \"orderType\": null, \"size\": null, \"stopLossPrice\": null, \"error\": \"Bitget 已有 FARTCOINUSDT long 仓位，跳过重复开仓\", \"reason\": \"duplicate_position\"}",
-      "meta": {
-        "card_id": 644538,
-        "source": "collector_api"
       }
     }
   ]
