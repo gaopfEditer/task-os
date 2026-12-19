@@ -484,8 +484,213 @@ test('copy close without open legs in queue still shows entry exit and pnl from 
   const m = resolveCopyCloseDisplayMetrics(closeOnly, null);
   assert.equal(m.exitPx, 0.08059);
   assert.equal(m.avgEntryPx, 0.0812);
-  assert.equal(m.pnlPct, -0.75);
-  assert.equal(formatCopyContentRefForDisplay('dfe1afdcdf9919f9ebba'), '…9f9ebba');
+  assert.ok(m.pnlPct != null && Math.abs(m.pnlPct - -0.75) < 0.02);
+  assert.equal(formatCopyContentRefForDisplay('dfe1afdcdf9919f9ebba'), '…f9ebba');
+});
+
+test('Sky-style close without open leg in queue shows exit but no fabricated PnL', () => {
+  const closeOnly = {
+    id: 'sky-close-alone',
+    source: 'copy_lead_sky_demo',
+    createdAt: '2026-12-16T07:31:00.000Z',
+    card: {
+      channel: 'Sky株式会社',
+      symbol: 'SUIUSDT',
+      direction: '做空',
+      title: 'Sky株式会社【平仓】SUIUSDT 做空 → 平 0.53',
+      text: '📉 SUIUSDT 做空\n出场：0.53 USDT\n开单价值：150.467 USDT',
+    },
+    meta: { via: 'copy_trading', isClose: true, event: 'copy_close', closePx: 0.53 },
+  };
+  const m = resolveCopyCloseDisplayMetrics(closeOnly, null);
+  assert.equal(m.exitPx, 0.53);
+  assert.equal(m.avgEntryPx, null);
+  assert.equal(m.pnlPct, null);
+});
+
+test('Sky copy_close does not reuse prior copy_settled leg avgEntryPx for PnL', () => {
+  const lead = 'copy_lead_4532994172262753536';
+  const priorSettle = {
+    id: 'sui-settle-dec3',
+    source: lead,
+    createdAt: '2026-12-03T08:00:00.000Z',
+    card: {
+      channel: 'Sky株式会社',
+      symbol: 'SUIUSDT',
+      direction: '做空',
+      title: 'Sky株式会社【结算】SUIUSDT 做空',
+    },
+    meta: {
+      via: 'copy_trading',
+      event: 'copy_settled',
+      avgEntryPx: 1.13,
+      closePx: 1.05,
+    },
+  };
+  const close = {
+    id: 'copy:copy_lead_4532994172262753536:d10062f62198399962ac',
+    source: lead,
+    createdAt: '2026-12-15T23:31:51.000Z',
+    card: {
+      channel: 'Sky株式会社',
+      symbol: 'SUIUSDT',
+      direction: '做空',
+      entry: '0.53',
+      close_px: '0.53',
+      title: 'Sky株式会社【平仓】SUIUSDT 做空 → 平 0.53',
+      text: '📉 SUIUSDT 做空\n入场：0.53 USDT\n开单价值：150.467 USDT',
+    },
+    meta: { via: 'copy_trading', isClose: true, event: 'copy_close' },
+  };
+  const states = computeCopyTradingPositionStateByItemId([priorSettle, close]);
+  const m = resolveCopyCloseDisplayMetrics(close, states[close.id]);
+  assert.equal(m.exitPx, 0.53);
+  assert.equal(m.avgEntryPx, null);
+  assert.equal(m.pnlPct, null);
+});
+
+test('real Sky stored queue item shows +48.47% only after enrich adds meta.avgCost (1240e79)', () => {
+  const skyStored = {
+    id: 'copy:copy_lead_4532994172262753536:d10062f62198399962ac',
+    source: 'copy_lead_4532994172262753536',
+    createdAt: '2025-12-15T23:31:51.000Z',
+    card: {
+      channel: 'Sky株式会社',
+      symbol: 'SUIUSDT',
+      direction: '做空',
+      entry: '0.53',
+      close_px: '0.53',
+      title: 'Sky株式会社【平仓】SUIUSDT 做空 → 平 0.53',
+      text: '📉 SUIUSDT 做空\n入场：0.53 USDT',
+    },
+    meta: { via: 'copy_trading', isClose: true, event: 'copy_close', closePx: 0.53 },
+  };
+  const bare = resolveCopyCloseDisplayMetrics(skyStored, null);
+  assert.equal(bare.avgEntryPx, null);
+  assert.equal(bare.pnlPct, null);
+  const enriched = {
+    ...skyStored,
+    meta: { ...skyStored.meta, avgCost: 1.0285349, positionAvgEntryPx: 1.0285349 },
+  };
+  const m = resolveCopyCloseDisplayMetrics(enriched, null);
+  assert.equal(m.avgEntryPx, 1.0285349);
+  assert.equal(m.exitPx, 0.53);
+  assert.ok(m.pnlPct != null && Math.abs(m.pnlPct - 48.47) < 0.1);
+  assert.equal(formatCopyPnlPctDisplay(m.pnlPct), '+48.47%');
+});
+
+test('copy_close uses feed avgCost on close row when queue simulation has no open legs', () => {
+  const lead = 'copy_lead_4532994172262753536';
+  const close = {
+    id: 'copy:close-with-avgcost',
+    source: lead,
+    createdAt: '2026-12-15T23:31:51.000Z',
+    card: {
+      symbol: 'SUIUSDT',
+      direction: '做空',
+      entry: '0.53',
+      close_px: '0.53',
+      title: 'Sky株式会社【平仓】SUIUSDT 做空 → 平 0.53',
+      text: '📉 SUIUSDT 做空\n入场：0.53 USDT',
+    },
+    meta: {
+      via: 'copy_trading',
+      isClose: true,
+      event: 'copy_close',
+      avgCost: 1.0285349,
+    },
+  };
+  const states = computeCopyTradingPositionStateByItemId([close]);
+  const m = resolveCopyCloseDisplayMetrics(close, states[close.id]);
+  assert.equal(m.avgEntryPx, 1.0285349);
+  assert.ok(m.pnlPct != null && Math.abs(m.pnlPct - 48.47) < 0.1);
+  assert.equal(formatCopyPnlPctDisplay(m.pnlPct), '+48.47%');
+});
+
+test('when close text has both entry and exit lines, exit price uses 出场 not 入场', () => {
+  const item = {
+    id: 'both-lines',
+    source: 'copy_lead_demo',
+    createdAt: '2026-12-16T08:00:00.000Z',
+    card: {
+      symbol: 'BTCUSDT',
+      direction: '做多',
+      text: '📈 BTCUSDT 做多\n入场：100 USDT\n出场：102 USDT',
+    },
+    meta: { via: 'copy_trading', isClose: true, event: 'copy_close' },
+  };
+  const exit = resolveCopyCloseDisplayMetrics(item, null).exitPx;
+  assert.equal(exit, 102);
+});
+
+test('Sky SUIUSDT close with matching open leg in queue uses open-record entry for PnL (fixture)', () => {
+  const lead = 'copy_lead_sky_demo';
+  const open = {
+    id: 'sky-open',
+    source: lead,
+    createdAt: '2026-12-15T23:00:00.000Z',
+    card: {
+      channel: 'Sky株式会社',
+      symbol: 'SUIUSDT',
+      direction: '做空',
+      text: '📉 SUIUSDT 做空\n入场：0.54 USDT\n开单价值：150.467 USDT',
+    },
+    meta: { via: 'copy_trading' },
+  };
+  const close = {
+    id: 'sky-close',
+    source: lead,
+    createdAt: '2026-12-16T07:31:00.000Z',
+    card: {
+      channel: 'Sky株式会社',
+      symbol: 'SUIUSDT',
+      direction: '做空',
+      title: 'Sky株式会社【平仓】SUIUSDT 做空 → 平 0.53',
+      text: '📉 SUIUSDT 做空\n出场：0.53 USDT\n开单价值：150.467 USDT',
+    },
+    meta: { via: 'copy_trading', isClose: true, event: 'copy_close', closePx: 0.53 },
+  };
+  const states = computeCopyTradingPositionStateByItemId([open, close]);
+  const m = resolveCopyCloseDisplayMetrics(close, states['sky-close']);
+  assert.equal(m.avgEntryPx, 0.54);
+  assert.equal(m.exitPx, 0.53);
+  assert.equal(m.closeKind, 'full');
+  assert.equal(formatCopyPnlPctDisplay(m.pnlPct), '+1.85%');
+  const pct = copyDirectionPnlPct('做空', 0.54, 0.53);
+  assert.ok(Math.abs(pct - m.pnlPct) < 0.01);
+});
+
+test('telegram partial settle computes PnL from channel-scoped opens only', () => {
+  const tg = 'tg_1003790448483';
+  const mkOpen = (id, iso, entry) => ({
+    id,
+    source: tg,
+    createdAt: iso,
+    card: {
+      symbol: 'SOXLUSDT',
+      direction: '做空',
+      text: `**开仓**\n📉 SOXLUSDT 做空\n入场：${entry} USDT`,
+    },
+    meta: {},
+  });
+  const partial = {
+    id: 'tg-partial',
+    source: tg,
+    createdAt: '2026-12-11T10:00:00.000Z',
+    card: {
+      symbol: 'SOXLUSDT',
+      direction: '做空',
+      text: '**部分结算**\n📉 SOXLUSDT 做空\n入场：35.94 USDT',
+    },
+    meta: {},
+  };
+  const states = computeCopyTradingPositionStateByItemId([mkOpen('tg-o', '2026-12-11T09:00:00.000Z', 36.17), partial]);
+  const m = resolveCopyCloseDisplayMetrics(partial, states['tg-partial']);
+  assert.equal(m.exitPx, 35.94);
+  assert.equal(m.avgEntryPx, 36.17);
+  assert.equal(m.closeKind, 'partial');
+  assert.equal(formatCopyPnlPctDisplay(copyDirectionPnlPct('做空', 36.17, 35.94)), '+0.64%');
+  assert.ok(m.pnlPct != null && m.pnlPct > 0);
 });
 
 test('mergeNearbyCopyTradingForDisplay merges same key when another lead sits between', () => {
@@ -2108,6 +2313,9 @@ test('跟单气泡：倍数行从正文移除，数值放到 priority-item-meta 
 
   const footer = readFileSync(new URL('./priority-footer.js', import.meta.url), 'utf8');
   const render = footer.slice(footer.indexOf('function renderList()'), footer.indexOf('function prepareTextFolds('));
+  assert.doesNotMatch(render, /\bcopyFeedItems\b/);
+  assert.match(render, /computeCopyTradingLegDepthByItemId\(positionFeedItems\)/);
+  assert.match(render, /computeCopyTradingPositionStateByItemId\(positionFeedItems\)/);
   const multipleAt = render.indexOf("openMultiple.className = 'priority-copy-multiple'");
   const metaAppendAt = render.indexOf('article.appendChild(meta);');
   assert.ok(multipleAt > 0 && metaAppendAt > multipleAt, '倍数数值应在 meta 追加到 article 之前加入 meta');

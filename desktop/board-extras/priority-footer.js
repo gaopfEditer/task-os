@@ -250,11 +250,16 @@ export function priorityNotice(item, sourceName) {
     var summary = buildCdpPlatformSummary(item, [item]);
     if (summary) parts.push(summary.split('\n')[0]);
   } else {
-    var pmeta = metaOf(item);
-    if (pmeta.via === 'copy_trading' && pmeta.isClose) parts.push('平仓提醒');
+    if (isFeedCloseDisplayItem(item)) {
+      var closeM = resolveCopyCloseDisplayMetrics(
+        item,
+        null,
+      );
+      if (closeM.pnlPct != null) parts.push('盈亏 ' + formatCopyPnlPctDisplay(closeM.pnlPct));
+      else if (view.yieldValue) parts.push(view.yieldValue);
+    } else if (view.yieldValue) parts.push(view.yieldValue);
     if (view.symbol) parts.push(view.symbol);
     if (view.direction) parts.push(view.direction);
-    if (view.yieldValue) parts.push(view.yieldValue);
   }
   var body = parts.join(' ');
   if (!body) body = view.text || '新优先卡片';
@@ -1459,7 +1464,8 @@ export function describeItem(item, sourceName) {
     text: shortText(card, meta),
     openNotionalMultiple: splitCopyOpenNotionalMultipleLine(fullCardText(card)).multiple,
     via: meta.via === 'ocr' || meta.via === 'text' ? meta.via : (meta.via === 'copy_trading' ? 'copy' : ''),
-    isClose: !!meta.isClose || meta.event === 'copy_close' || meta.event === 'copy_settled',
+    isClose: !!meta.isClose || meta.event === 'copy_close' || meta.event === 'copy_settled'
+      || feedTextImpliesClose(card, item && item.source),
     interval: stringFrom(firstEntry(card, ['interval', '周期'])) || String(meta.interval || '').trim(),
     volumeSurge: stringFrom(firstEntry(card, ['volumeSurgeLabel', '是否放量'])) || String(meta.volumeSurgeLabel || '').trim(),
     pattern: stringFrom(firstEntry(card, ['pattern', '形态'])) || String(meta.pattern || '').trim(),
@@ -1468,7 +1474,7 @@ export function describeItem(item, sourceName) {
     exchange: stringFrom(firstEntry(card, ['exchange', '交易所'])) || String(meta.exchange || '').trim(),
     platform: stringFrom(firstEntry(card, ['platform', '平台'])) || String(meta.platform || '').trim(),
     reason: stringFrom(firstEntry(card, ['reason', '原因'])) || String(meta.reason || '').trim(),
-    entry: (meta.via === 'copy_trading' && (meta.isClose || meta.event === 'copy_close' || meta.event === 'copy_settled'))
+    entry: isFeedCloseDisplayItem(item)
       ? ''
       : (stringFrom(firstEntry(card, ENTRY_KEYS)) || String(meta.entry || '').trim()),
     cardId: stringFrom(firstEntry(card, ['cardId', '卡片'])) || String(meta.cardId || '').trim()
@@ -1979,6 +1985,61 @@ export function isCopyTradingQueueItem(item) {
   return String(item.source || '').indexOf('copy_lead_') === 0;
 }
 
+/** Telegram 频道跟单信号（与币安 copy_lead 队列隔离，不共用开仓价）。 */
+export function isTelegramQueueItem(item) {
+  if (!item || typeof item !== 'object') return false;
+  return String(item.source || '').indexOf('tg_') === 0;
+}
+
+function feedCardTextBlob(item) {
+  return fullCardText(cardOf(item));
+}
+
+/** 正文里的平仓/部分结算标记（币安带单 TG 推送等）。 */
+function feedTextImpliesClose(card, sourceId) {
+  if (String(sourceId || '').indexOf('tg_') !== 0) return false;
+  var blob = fullCardText(card);
+  if (!blob) return false;
+  return /(?:\*\*平仓|平仓提醒|【平仓】|全部平仓|部分平仓|回合结算|部分结算)/.test(blob)
+    || /→\s*平\s*[\d.]/.test(blob);
+}
+
+function feedTextImpliesPartialClose(card, sourceId) {
+  if (String(sourceId || '').indexOf('tg_') !== 0) return false;
+  var blob = fullCardText(card);
+  return !!blob && /部分结算|部分平仓/.test(blob);
+}
+
+/** 跟单气泡：是否展示「平仓/结算」盈亏行（币安 live-feed 或 Telegram 频道）。 */
+export function isFeedCloseDisplayItem(item) {
+  if (!item || typeof item !== 'object') return false;
+  var meta = metaOf(item);
+  if (isCopyTradingQueueItem(item)) {
+    return !!(meta.isClose || meta.event === 'copy_close' || meta.event === 'copy_settled');
+  }
+  if (isTelegramQueueItem(item)) {
+    if (meta.isClose || meta.event === 'copy_close' || meta.event === 'copy_settled') return true;
+    return feedTextImpliesClose(cardOf(item), item.source);
+  }
+  return false;
+}
+
+function feedTradingActionBucket(item) {
+  if (!item) return 'open';
+  var meta = metaOf(item);
+  if (meta.event === 'copy_settled') return 'settled';
+  if (meta.isClose || meta.event === 'copy_close') return 'close';
+  if (isCopyTradingQueueItem(item)) return 'open';
+  if (isTelegramQueueItem(item)) {
+    var blob = feedCardTextBlob(item);
+    if (/回合结算|部分结算/.test(blob)) return 'settled';
+    if (feedTextImpliesClose(cardOf(item), item.source)) return 'close';
+    if (/\*\*开仓|【开仓】/.test(blob)) return 'open';
+    return 'open';
+  }
+  return 'open';
+}
+
 function normalizeCopyTradingSideToken(item) {
   var view = describeItem(item, '');
   var dir = compactHintDirection(view.direction) || String(view.direction || '').trim();
@@ -2094,8 +2155,60 @@ export function copyTradingPositionKey(item) {
   return String(item.source || '').trim() + '|' + sym + '|' + normalizeCopyTradingSideToken(item);
 }
 
+/** 模拟持仓键：copy 与 Telegram 分池，同 lead/频道+币+方向。 */
+export function feedTradingPositionKey(item) {
+  if (isCopyTradingQueueItem(item)) {
+    var ck = copyTradingPositionKey(item);
+    return ck ? 'copy:' + ck : '';
+  }
+  if (!isTelegramQueueItem(item)) return '';
+  var view = describeItem(item, '');
+  var sym = compactHintSymbol(view.symbol) || String(cardOf(item).symbol || '').trim();
+  sym = sym ? sym.toUpperCase() : '';
+  return 'tg:' + String(item.source || '').trim() + '|' + sym + '|' + normalizeCopyTradingSideToken(item);
+}
+
 /** 本笔平仓后仓位倍数余额占比低于此阈值时，视为全部平仓。 */
 export var COPY_POSITION_REMAINING_FULL_THRESHOLD = 0.2;
+
+/** live-feed / 结算卡下发的持仓均价字段（不含 card.entry，平仓卡 entry 常为平仓价）。 */
+var FEED_POSITION_AVG_KEYS = [
+  'avgEntryPx', 'avg_entry_px', 'avgCost', 'avg_cost',
+  'positionAvgEntryPx', 'position_avg_entry_px',
+  'openAvgPx', 'open_avg_px', 'entryAvgPx', 'entry_avg_px',
+];
+
+function feedAvgPriceEqualsExit(avg, exitPx) {
+  if (avg == null || exitPx == null) return false;
+  var a = Number(avg);
+  var x = Number(exitPx);
+  if (!isFinite(a) || !isFinite(x) || a <= 0 || x <= 0) return false;
+  var scale = Math.max(Math.abs(a), Math.abs(x), 1);
+  return Math.abs(a - x) <= scale * 1e-9;
+}
+
+/**
+ * 从单条跟单卡读取持仓均价；平仓场景下剔除与出场价相同的值（避免把平仓价当日均价）。
+ * @param {unknown} item
+ * @param {number|null|undefined} exitPx
+ */
+function pickFeedAvgEntryPx(item, exitPx) {
+  if (!item) return null;
+  var meta = metaOf(item);
+  var card = cardOf(item);
+  var i;
+  for (i = 0; i < FEED_POSITION_AVG_KEYS.length; i++) {
+    var key = FEED_POSITION_AVG_KEYS[i];
+    var fromMeta = parseTradeNumber(meta[key]);
+    if (fromMeta != null && fromMeta > 0 && !feedAvgPriceEqualsExit(fromMeta, exitPx)) return fromMeta;
+  }
+  for (i = 0; i < FEED_POSITION_AVG_KEYS.length; i++) {
+    var ckey = FEED_POSITION_AVG_KEYS[i];
+    var fromCard = parseTradeNumber(card[ckey]);
+    if (fromCard != null && fromCard > 0 && !feedAvgPriceEqualsExit(fromCard, exitPx)) return fromCard;
+  }
+  return null;
+}
 
 function parseCopyItemNotionalMultiple(item) {
   return parseCopyItemNotionalMultipleLoose(item, true);
@@ -2111,6 +2224,17 @@ function parseCopyItemNotionalMultipleLoose(item, requireNotionalLine) {
   return null;
 }
 
+function parseCopyEntryFromCardText(card) {
+  var title = stringFrom(firstEntry(card, TEXT_TITLE_KEYS));
+  var body = stringFrom(firstEntry(card, TEXT_BODY_KEYS));
+  var blob = (title + ' ' + body).trim();
+  if (!blob) return null;
+  var m = blob.match(/入场[：:\s]*([\d.]+)/);
+  if (!m) return null;
+  var n = parseTradeNumber(m[1]);
+  return n != null && n > 0 ? n : null;
+}
+
 function parseCopyItemEntryPx(item) {
   var meta = metaOf(item);
   var card = cardOf(item);
@@ -2122,17 +2246,13 @@ function parseCopyItemEntryPx(item) {
   if (entry != null && entry > 0) return entry;
   var metaEntry = parseTradeNumber(meta.entry);
   if (metaEntry != null && metaEntry > 0) return metaEntry;
+  var fromText = parseCopyEntryFromCardText(card);
+  if (fromText != null) return fromText;
   return null;
 }
 
-function parseCopyFeedAvgEntryPx(item) {
-  var meta = metaOf(item);
-  var card = cardOf(item);
-  var fromMeta = parseTradeNumber(meta.avgEntryPx);
-  if (fromMeta != null && fromMeta > 0) return fromMeta;
-  var fromCard = parseTradeNumber(card.avg_entry_px);
-  if (fromCard != null && fromCard > 0) return fromCard;
-  return null;
+function parseCopyFeedAvgEntryPx(item, exitPx) {
+  return pickFeedAvgEntryPx(item, exitPx);
 }
 
 function parseCopyExitFromCardText(card) {
@@ -2146,6 +2266,16 @@ function parseCopyExitFromCardText(card) {
   return n != null && n > 0 ? n : null;
 }
 
+/** 平仓正文仅写「入场：」时当作出场/结算价；已有「出场」行时不用入场价顶替。 */
+function parseMislabeledCloseExitFromCardText(card) {
+  var title = stringFrom(firstEntry(card, TEXT_TITLE_KEYS));
+  var body = stringFrom(firstEntry(card, TEXT_BODY_KEYS));
+  var blob = (title + ' ' + body).trim();
+  if (!blob) return null;
+  if (/(?:平仓价|出场)[：:\s]*[\d.]/.test(blob) || /→\s*平\s*[\d.]/.test(blob)) return null;
+  return parseCopyEntryFromCardText(card);
+}
+
 function parseCopyItemExitPx(item) {
   var meta = metaOf(item);
   var card = cardOf(item);
@@ -2155,7 +2285,10 @@ function parseCopyItemExitPx(item) {
   if (fromCard != null && fromCard > 0) return fromCard;
   var fromText = parseCopyExitFromCardText(card);
   if (fromText != null) return fromText;
-  if (copyTradingActionBucket(item) === 'close' || copyTradingActionBucket(item) === 'settled') {
+  var bucket = feedTradingActionBucket(item);
+  if (bucket === 'close' || bucket === 'settled') {
+    var mislabeled = parseMislabeledCloseExitFromCardText(card);
+    if (mislabeled != null) return mislabeled;
     var entry = parseTradeNumber(stringFrom(firstEntry(card, ENTRY_KEYS)));
     if (entry != null && entry > 0) return entry;
   }
@@ -2202,9 +2335,9 @@ export function formatCopyPnlPctDisplay(pct) {
  * @param {{ avgEntryPx?: number|null, exitPx?: number|null, pnlPct?: number|null }} [posState]
  */
 export function resolveCopyCloseDisplayMetrics(item, posState) {
-  var avg = posState && posState.avgEntryPx != null ? posState.avgEntryPx : null;
-  if (avg == null) avg = parseCopyFeedAvgEntryPx(item);
   var exitPx = posState && posState.exitPx != null ? posState.exitPx : parseCopyItemExitPx(item);
+  var avg = posState && posState.avgEntryPx != null ? posState.avgEntryPx : null;
+  if (avg == null) avg = parseCopyFeedAvgEntryPx(item, exitPx);
   var pnl = posState && posState.pnlPct != null ? posState.pnlPct : null;
   if (pnl == null) pnl = copyItemYieldPct(item, avg, exitPx);
   return {
@@ -2218,6 +2351,8 @@ export function resolveCopyCloseDisplayMetrics(item, posState) {
 }
 
 function copyItemYieldPct(item, avgEntryPx, exitPx) {
+  var computed = copyDirectionPnlPct(describeItem(item, '').direction, avgEntryPx, exitPx);
+  if (computed != null && isFinite(computed)) return computed;
   var meta = metaOf(item);
   var card = cardOf(item);
   var fromMeta = parseTradeNumber(meta.yield_pct);
@@ -2227,7 +2362,7 @@ function copyItemYieldPct(item, avgEntryPx, exitPx) {
     var y = parseTradeNumber(hit.value);
     if (y != null && isFinite(y)) return y;
   }
-  return copyDirectionPnlPct(describeItem(item, '').direction, avgEntryPx, exitPx);
+  return null;
 }
 
 /**
@@ -2242,7 +2377,7 @@ export function computeCopyTradingPositionStateByItemId(items) {
   var byId = Object.create(null);
   var rows = [];
   (items || []).forEach(function (item) {
-    if (!item || !item.id || !isCopyTradingQueueItem(item)) return;
+    if (!item || !item.id || !feedTradingPositionKey(item)) return;
     var ts = itemTimestampMs(item);
     if (!isFinite(ts)) return;
     rows.push({ item: item, ts: ts });
@@ -2253,9 +2388,9 @@ export function computeCopyTradingPositionStateByItemId(items) {
   });
   rows.forEach(function (row) {
     var item = row.item;
-    var pk = copyTradingPositionKey(item);
+    var pk = feedTradingPositionKey(item);
     if (!pk) return;
-    var bucket = copyTradingActionBucket(item);
+    var bucket = feedTradingActionBucket(item);
     var st = pos[pk] || { legCount: 0, multSum: 0, avgEntry: null };
     if (bucket === 'open') {
       var openMult = parseCopyItemNotionalMultiple(item);
@@ -2281,18 +2416,20 @@ export function computeCopyTradingPositionStateByItemId(items) {
       };
     } else if (bucket === 'close') {
       var beforeMult = st.multSum;
+      var exitPx = parseCopyItemExitPx(item);
       var avgAtClose = st.avgEntry;
-      if (avgAtClose == null) avgAtClose = parseCopyFeedAvgEntryPx(item);
+      if (avgAtClose == null) avgAtClose = pickFeedAvgEntryPx(item, exitPx);
       var closeMult = parseCopyItemNotionalMultiple(item);
       if (closeMult == null && st.legCount > 0 && beforeMult > 0) {
         closeMult = beforeMult / st.legCount;
       }
       if (closeMult == null) closeMult = beforeMult > 0 ? beforeMult : 1;
       closeMult = Math.min(closeMult, beforeMult > 0 ? beforeMult : closeMult);
-      var exitPx = parseCopyItemExitPx(item);
       var remainingRatio = beforeMult > 0 ? Math.max(0, (beforeMult - closeMult) / beforeMult) : 0;
+      var partialHint = isTelegramQueueItem(item) && feedTextImpliesPartialClose(cardOf(item), item.source);
       var fullByRatio = beforeMult > 0 && remainingRatio < COPY_POSITION_REMAINING_FULL_THRESHOLD;
       var fullByMult = beforeMult <= 0 || closeMult >= beforeMult;
+      if (partialHint && beforeMult > 0) fullByMult = false;
       if (fullByRatio || fullByMult) {
         st.multSum = 0;
         st.legCount = 0;
@@ -2309,25 +2446,28 @@ export function computeCopyTradingPositionStateByItemId(items) {
         avgEntryPx: avgAtClose,
         exitPx: exitPx,
         pnlPct: pnlPct,
-        closeKind: remainingRatio === 0 ? 'full' : 'partial',
+        closeKind: partialHint ? 'partial' : (remainingRatio === 0 ? 'full' : 'partial'),
         remainingRatio: remainingRatio,
       };
     } else if (bucket === 'settled') {
       var settleExit = parseCopyItemExitPx(item);
       var settleAvg = st.avgEntry;
-      if (settleAvg == null) settleAvg = parseCopyFeedAvgEntryPx(item);
+      if (settleAvg == null) settleAvg = pickFeedAvgEntryPx(item, settleExit);
       var settlePnl = copyItemYieldPct(item, settleAvg, settleExit);
-      st.multSum = 0;
-      st.legCount = 0;
-      st.avgEntry = null;
+      var settlePartial = isTelegramQueueItem(item) && feedTextImpliesPartialClose(cardOf(item), item.source);
+      if (!settlePartial) {
+        st.multSum = 0;
+        st.legCount = 0;
+        st.avgEntry = null;
+      }
       pos[pk] = st;
       byId[item.id] = {
-        legCount: 0,
+        legCount: st.legCount,
         avgEntryPx: settleAvg,
         exitPx: settleExit,
         pnlPct: settlePnl,
-        closeKind: 'full',
-        remainingRatio: 0,
+        closeKind: settlePartial ? 'partial' : 'full',
+        remainingRatio: settlePartial ? (st.multSum > 0 ? 1 : 0) : 0,
       };
     }
   });
@@ -2981,6 +3121,9 @@ var api = {
   dedupeCopyTradingItems: dedupeCopyTradingItems,
   COPY_TRADING_DISPLAY_MERGE_WINDOW_MS: COPY_TRADING_DISPLAY_MERGE_WINDOW_MS,
   isCopyTradingQueueItem: isCopyTradingQueueItem,
+  isTelegramQueueItem: isTelegramQueueItem,
+  isFeedCloseDisplayItem: isFeedCloseDisplayItem,
+  feedTradingPositionKey: feedTradingPositionKey,
   copyTradingDisplayMergeKey: copyTradingDisplayMergeKey,
   mergeNearbyCopyTradingForDisplay: mergeNearbyCopyTradingForDisplay,
   formatCopyTradingAddOnMarker: formatCopyTradingAddOnMarker,
@@ -3569,9 +3712,11 @@ function mountFooter(footer) {
     if (list && !list.hidden) listScrollPreserve = list.scrollTop || 0;
     list.textContent = '';
     var items = itemsForList();
-    var copyFeedItems = Object.keys(listItemById).map(function (id) { return listItemById[id]; });
-    var copyPosStateByItemId = computeCopyTradingPositionStateByItemId(copyFeedItems);
-    var legDepthByItemId = computeCopyTradingLegDepthByItemId(copyFeedItems);
+    var positionFeedItems = (state.items || []).filter(function (it) {
+      return it && feedTradingPositionKey(it);
+    });
+    var copyPosStateByItemId = computeCopyTradingPositionStateByItemId(positionFeedItems);
+    var legDepthByItemId = computeCopyTradingLegDepthByItemId(positionFeedItems);
     if (!items.length) {
       var empty = document.createElement('p');
       empty.className = 'priority-empty';
@@ -3690,17 +3835,19 @@ function mountFooter(footer) {
         }
       } else if (
         view.symbol || view.direction || view.yieldValue
-        || (metaOf(item).via === 'copy_trading' && view.isClose)
+        || isFeedCloseDisplayItem(item)
       ) {
         var main = document.createElement('div');
         main.className = 'priority-item-main';
         var copyCloseMetrics = null;
-        if (metaOf(item).via === 'copy_trading' && view.isClose) {
+        if (isFeedCloseDisplayItem(item)) {
           var closeTag = document.createElement('span');
           closeTag.className = 'priority-copy-close-tag';
           var copyClosePos = copyTradingPositionStateForDisplayItem(item, copyPosStateByItemId, listMergeById, listItemById);
           copyCloseMetrics = resolveCopyCloseDisplayMetrics(item, copyClosePos);
-          if (metaOf(item).event === 'copy_settled') closeTag.textContent = '结算';
+          var closeBlob = feedCardTextBlob(item);
+          if (metaOf(item).event === 'copy_settled' || /回合结算/.test(closeBlob)) closeTag.textContent = '结算';
+          else if (/部分结算|部分平仓/.test(closeBlob)) closeTag.textContent = '部分结算';
           else if (copyCloseMetrics.closeKind === 'full') closeTag.textContent = '全部平仓';
           else if (copyCloseMetrics.closeKind === 'partial') closeTag.textContent = '部分平仓';
           else closeTag.textContent = '平仓';
@@ -3716,7 +3863,7 @@ function mountFooter(footer) {
           dir.textContent = view.direction;
           main.appendChild(dir);
         }
-        if (metaOf(item).via === 'copy_trading' && view.isClose) {
+        if (isFeedCloseDisplayItem(item)) {
           if (!copyCloseMetrics) {
             copyCloseMetrics = resolveCopyCloseDisplayMetrics(
               item,
@@ -3727,8 +3874,12 @@ function mountFooter(footer) {
             var legLine = document.createElement('span');
             legLine.className = 'priority-copy-legline';
             var legParts = [];
+            var closePosForLabel = copyClosePos || copyTradingPositionStateForDisplayItem(
+              item, copyPosStateByItemId, listMergeById, listItemById,
+            );
+            var entryLabel = closePosForLabel && closePosForLabel.legCount > 1 ? '均价' : '入场';
             if (copyCloseMetrics.avgEntryPx != null) {
-              legParts.push('入场 ' + formatCopyTradePrice(copyCloseMetrics.avgEntryPx));
+              legParts.push(entryLabel + ' ' + formatCopyTradePrice(copyCloseMetrics.avgEntryPx));
             }
             if (copyCloseMetrics.exitPx != null) {
               legParts.push('出场 ' + formatCopyTradePrice(copyCloseMetrics.exitPx));
@@ -3772,7 +3923,7 @@ function mountFooter(footer) {
       var copyTradePos = isCopyTradingQueueItem(item)
         ? copyTradingPositionStateForDisplayItem(item, copyPosStateByItemId, listMergeById, listItemById)
         : null;
-      var copyTradeClose = metaOf(item).via === 'copy_trading' && view.isClose;
+      var copyTradeClose = isFeedCloseDisplayItem(item);
       var copyCloseTradeMetrics = copyTradeClose
         ? resolveCopyCloseDisplayMetrics(item, copyTradePos)
         : null;
