@@ -100,7 +100,6 @@ export var KOLVIP_AUTOTRADE_SOURCES = Object.freeze([
 
 /** 与 auto-script/telegram/channel_profiles.json 频道条目对齐；Telegram 页签占位与统计 */
 export var TELEGRAM_FEED_SOURCES = Object.freeze([
-  Object.freeze({ id: 'tg_1004346465376', name: 'twitter先行消息' }),
   Object.freeze({ id: 'tg_1001766481463', name: '砸锅卖铁去炒币' }),
   Object.freeze({ id: 'tg_1003938902957', name: 'Nine Call' }),
   Object.freeze({ id: 'tg_1003790448483', name: '胖猫社区' }),
@@ -108,7 +107,8 @@ export var TELEGRAM_FEED_SOURCES = Object.freeze([
   Object.freeze({ id: 'tg_1002666021235', name: 'Ashley的旺財情報局' }),
   Object.freeze({ id: 'tg_1003962150986', name: '熊貓說交易🐼' }),
   Object.freeze({ id: 'tg_1001908181865', name: 'Aura_幣圈策略' }),
-  Object.freeze({ id: 'tg_1002355647897', name: '[KAI]的幣圈策略分享' })
+  Object.freeze({ id: 'tg_1002355647897', name: '[KAI]的幣圈策略分享' }),
+  Object.freeze({ id: 'tg_1006046756625', name: '核動力鈔級玩家' })
 ]);
 
 export var QUEUE_LIMIT = 200;
@@ -831,21 +831,50 @@ export function isCopyLeadSourceId(sourceId) {
 export function buildCopyLeadFavoriteIndex(catalogSources, items) {
   var fav = Object.create(null);
   (catalogSources || []).forEach(function (src) {
-    if (!src || !src.id || !isCopyLeadSourceId(src.id)) return;
-    if (favoriteFromRecord(src)) fav[src.id] = true;
+    if (!src || !src.id) return;
+    var tab = prioritySourceTab(src.id);
+    if (tab === 'copy' && isCopyLeadSourceId(src.id) && favoriteFromRecord(src)) {
+      fav[src.id] = true;
+    }
+    if (tab === 'telegram' && String(src.id).indexOf('tg_') === 0 && favoriteFromRecord(src)) {
+      fav[src.id] = true;
+    }
   });
   (items || []).forEach(function (item) {
-    if (!item || !item.source || !isCopyLeadSourceId(item.source)) return;
-    if (copyLeadFavoriteFromItem(item)) fav[String(item.source)] = true;
+    if (!item || !item.source) return;
+    var sid = String(item.source);
+    if (!isCopyLeadSourceId(sid) && sid.indexOf('tg_') !== 0) return;
+    if (copyLeadFavoriteFromItem(item)) fav[sid] = true;
   });
   return fav;
+}
+
+function catalogTotalRSortKey(row) {
+  if (!row || typeof row !== 'object') return null;
+  var keys = ['total_r', 'totalR', 'actual_r', 'actualR', 'r'];
+  for (var i = 0; i < keys.length; i++) {
+    var n = Number(row[keys[i]]);
+    if (Number.isFinite(n)) return n;
+  }
+  return null;
+}
+
+function catalogProfileOrder(row) {
+  if (!row || typeof row !== 'object') return null;
+  var n = Number(row.profileOrder);
+  return Number.isFinite(n) ? n : null;
 }
 
 export var COPY_LEAD_FAVORITE_MARK = '🌟 ';
 
 export function withCopyLeadFavoriteStar(displayName, sourceId, favoriteIndex) {
   var base = String(displayName == null ? '' : displayName);
-  if (!isCopyLeadSourceId(sourceId) || !favoriteIndex || !favoriteIndex[sourceId]) return base;
+  var sid = String(sourceId || '');
+  var showStar =
+    favoriteIndex &&
+    favoriteIndex[sid] &&
+    (isCopyLeadSourceId(sid) || sid.indexOf('tg_') === 0);
+  if (!showStar) return base;
   if (base.indexOf(COPY_LEAD_FAVORITE_MARK) === 0) return base;
   return COPY_LEAD_FAVORITE_MARK + base;
 }
@@ -891,15 +920,34 @@ export function arrangeSourcesForFooterTab(tabId, sources, items) {
       if (!seen[src.id]) add(src);
     });
   }
-  var favoriteIndex = tab === 'copy' ? buildCopyLeadFavoriteIndex(list, items) : null;
+  var favoriteIndex =
+    tab === 'copy' || tab === 'telegram' ? buildCopyLeadFavoriteIndex(list, items) : null;
+  function catalogRow(id) {
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && list[i].id === id) return list[i];
+    }
+    return null;
+  }
   out.sort(function (a, b) {
     if (tab === 'copy') {
       if (a.id === BINANCE_COPY_ROOT_SOURCE_ID) return -1;
       if (b.id === BINANCE_COPY_ROOT_SOURCE_ID) return 1;
+    }
+    if (tab === 'copy' || tab === 'telegram') {
       var af = favoriteIndex && favoriteIndex[a.id];
       var bf = favoriteIndex && favoriteIndex[b.id];
       if (af && !bf) return -1;
       if (!af && bf) return 1;
+      var ar = catalogTotalRSortKey(catalogRow(a.id));
+      var br = catalogTotalRSortKey(catalogRow(b.id));
+      if (ar != null && br != null && br !== ar) return br - ar;
+      if (br != null && ar == null) return 1;
+      if (ar != null && br == null) return -1;
+      if (tab === 'telegram') {
+        var ap = catalogProfileOrder(catalogRow(a.id));
+        var bp = catalogProfileOrder(catalogRow(b.id));
+        if (ap != null && bp != null && ap !== bp) return ap - bp;
+      }
     }
     return String(a.name).localeCompare(String(b.name), 'zh-Hans-CN');
   });
@@ -925,7 +973,7 @@ function mergeCatalogSourceFields(prev, next) {
     name: name || prev.id
   };
   if (next.stats || prev.stats) row.stats = next.stats || prev.stats;
-  var keys = ['win_rate', 'winRate', 'total_r', 'totalR', 'settled', 'wins', 'favorite'];
+  var keys = ['win_rate', 'winRate', 'total_r', 'totalR', 'settled', 'wins', 'favorite', 'profileOrder'];
   for (var i = 0; i < keys.length; i++) {
     var k = keys[i];
     if (next[k] != null) row[k] = next[k];
@@ -944,7 +992,7 @@ export function mergeFeedCatalogSources(listed) {
       name: src.name || src.id
     };
     if (src.stats) row.stats = src.stats;
-    var keys = ['win_rate', 'winRate', 'total_r', 'totalR', 'settled', 'wins', 'ranges', 'rangeStats', 'favorite'];
+    var keys = ['win_rate', 'winRate', 'total_r', 'totalR', 'settled', 'wins', 'ranges', 'rangeStats', 'favorite', 'profileOrder'];
     for (var ki = 0; ki < keys.length; ki++) {
       if (src[keys[ki]] != null) row[keys[ki]] = src[keys[ki]];
     }
@@ -1419,6 +1467,10 @@ export function formatFeedOriginLabel(raw) {
 }
 
 /** 信号卡片 / 挂单 / CDP 的 kolvip·telegram 等来源标签 */
+export function normChanLabel(s) {
+  return String(s == null ? '' : s).replace(/\s+/g, '').trim();
+}
+
 export function resolveFeedOrigin(item) {
   if (!item || typeof item !== 'object') return '';
   var meta = metaOf(item);
@@ -1446,9 +1498,13 @@ export function describeItem(item, sourceName) {
   var meta = metaOf(item);
   var channel = stringFrom(firstEntry(card, CHANNEL_KEYS));
   if (!channel && meta.channel) channel = stringFrom(meta.channel);
+  var tsMs = itemTimestampMs(item);
+  var timeIso = isFinite(tsMs) ? new Date(tsMs).toISOString() : (item && typeof item.createdAt === 'string' ? item.createdAt : '');
+  var srcLabel = sourceName || (item && item.source) || '';
+  if (channel && srcLabel && normChanLabel(channel) === normChanLabel(srcLabel)) channel = '';
   return {
     id: item && typeof item.id === 'string' ? item.id : '',
-    time: item && typeof item.createdAt === 'string' ? item.createdAt : '',
+    time: timeIso,
     sourceName: sourceName || (item && item.source) || '',
     feedOrigin: resolveFeedOrigin(item),
     channel: channel,
@@ -1570,9 +1626,17 @@ export function rangeStartMs(rangeKey, now) {
 
 export function itemTimestampMs(item) {
   if (!item || typeof item !== 'object') return NaN;
-  var raw = item.createdAt;
+  var meta = item.meta && typeof item.meta === 'object' ? item.meta : null;
+  var card = item.card && typeof item.card === 'object' ? item.card : null;
+  var raw = null;
+  if (meta && meta.messageCreatedAtMs != null && isFinite(Number(meta.messageCreatedAtMs)) && Number(meta.messageCreatedAtMs) > 0) {
+    raw = Number(meta.messageCreatedAtMs);
+  }
+  if (raw == null || raw === '') raw = item.createdAt;
   if (raw == null || raw === '') raw = item.created_at;
-  if ((raw == null || raw === '') && item.meta && item.meta.timeMs != null) raw = item.meta.timeMs;
+  if (raw == null || raw === '') raw = meta && meta.signalAt != null ? meta.signalAt : null;
+  if (raw == null || raw === '') raw = card && card.signalAt != null ? card.signalAt : null;
+  if ((raw == null || raw === '') && meta && meta.timeMs != null) raw = meta.timeMs;
   if (typeof raw === 'number' && isFinite(raw) && raw > 0) {
     return raw < 1e12 ? raw * 1000 : raw;
   }
@@ -1969,6 +2033,78 @@ function copyTradingItemRank(item) {
   return settled + close + ts / 1e15;
 }
 
+function normalizeTelegramCardBodyForDedupe(card) {
+  return String(fullCardText(card) || card.title || '')
+    .replace(/卡片\s*#\s*\d+/gi, '')
+    .replace(/輕/g, '轻')
+    .replace(/倉/g, '仓')
+    .replace(/巿/g, '市')
+    .replace(/價/g, '价')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 120);
+}
+
+function telegramCardDisplayDedupeKey(item) {
+  if (!item || prioritySourceTab(item.source) !== 'telegram') return '';
+  var meta = metaOf(item);
+  var card = cardOf(item);
+  var isCard = meta.kind === 'card' || meta.via === 'card';
+  var hash = String(meta.sourceTextHash || meta.source_text_hash || '').trim();
+  if (hash) return String(item.source) + ':hash:' + hash;
+  var sym = String(card.symbol || '').trim().toUpperCase();
+  var dir = String(card.direction || '').trim();
+  var body = normalizeTelegramCardBodyForDedupe(card);
+  if (isCard && sym && body) return String(item.source) + ':sig:' + sym + ':' + body;
+  var msg = String(meta.messageId || '').trim();
+  if (msg) return String(item.source) + ':msg:' + msg;
+  if (sym && body) return String(item.source) + ':sig:' + sym + ':' + body;
+  var internal = String(meta.internalCardId || '').trim();
+  if (internal) return String(item.source) + ':id:' + internal;
+  var cid = String(meta.cardId || card.cardId || '').trim();
+  if (cid) return String(item.source) + ':cid:' + cid;
+  return '';
+}
+
+function telegramCardDisplayRank(item) {
+  var meta = metaOf(item);
+  var st = String(meta.status || '').toLowerCase();
+  var active = st === 'active' ? 4 : st === 'archived' ? 1 : 2;
+  var internal = Number(meta.internalCardId);
+  var ts = itemTimestampMs(item);
+  if (!isFinite(ts)) ts = 0;
+  return active * 1e16 + (isFinite(internal) ? internal : 0) * 1e6 + ts;
+}
+
+export function dedupeTelegramCardDisplayItems(items) {
+  var list = items || [];
+  var winners = Object.create(null);
+  var keyed = Object.create(null);
+  list.forEach(function (item) {
+    if (!item) return;
+    var key = telegramCardDisplayDedupeKey(item);
+    if (!key) return;
+    keyed[key] = true;
+    var prev = winners[key];
+    if (!prev || telegramCardDisplayRank(item) >= telegramCardDisplayRank(prev)) winners[key] = item;
+  });
+  if (!Object.keys(winners).length) return list.slice();
+  var used = Object.create(null);
+  var out = [];
+  list.forEach(function (item) {
+    if (!item) return;
+    var key = telegramCardDisplayDedupeKey(item);
+    if (!key) {
+      out.push(item);
+      return;
+    }
+    if (used[key]) return;
+    used[key] = true;
+    out.push(winners[key] || item);
+  });
+  return out;
+}
+
 /** Display-only: merge same-lead copy legs within this window in the bubble list. */
 export var COPY_TRADING_DISPLAY_MERGE_WINDOW_MS = 60 * 60 * 1000;
 
@@ -2125,6 +2261,27 @@ function parseCopyItemEntryPx(item) {
   return null;
 }
 
+function parseCopySettlementObjectPx(obj, keys) {
+  if (!obj || typeof obj !== 'object') return null;
+  for (var i = 0; i < keys.length; i++) {
+    var n = parseTradeNumber(obj[keys[i]]);
+    if (n != null && n > 0) return n;
+  }
+  return null;
+}
+
+function parseCopyOpenFromCardText(card) {
+  var title = stringFrom(firstEntry(card, TEXT_TITLE_KEYS));
+  var body = stringFrom(firstEntry(card, TEXT_BODY_KEYS));
+  var blob = (title + ' ' + body).trim();
+  if (!blob) return null;
+  var m = blob.match(/开[^→\n@]*@\s*([\d.]+)/)
+    || blob.match(/(?:均价|开仓)[：:\s]*([\d.]+)/);
+  if (!m) return null;
+  var n = parseTradeNumber(m[1]);
+  return n != null && n > 0 ? n : null;
+}
+
 function parseCopyFeedAvgEntryPx(item) {
   var meta = metaOf(item);
   var card = cardOf(item);
@@ -2132,6 +2289,16 @@ function parseCopyFeedAvgEntryPx(item) {
   if (fromMeta != null && fromMeta > 0) return fromMeta;
   var fromCard = parseTradeNumber(card.avg_entry_px);
   if (fromCard != null && fromCard > 0) return fromCard;
+  var fromRound = parseCopySettlementObjectPx(meta.copyRound, [
+    'open_entry_px', 'entry_px', 'avg_entry_px', 'open_avg_px',
+  ]);
+  if (fromRound != null) return fromRound;
+  var fromSettle = parseCopySettlementObjectPx(meta.copySettlement, [
+    'entry_px', 'open_entry_px', 'avg_entry_px', 'open_avg_px',
+  ]);
+  if (fromSettle != null) return fromSettle;
+  var fromText = parseCopyOpenFromCardText(card);
+  if (fromText != null) return fromText;
   return null;
 }
 
@@ -2140,7 +2307,9 @@ function parseCopyExitFromCardText(card) {
   var body = stringFrom(firstEntry(card, TEXT_BODY_KEYS));
   var blob = (title + ' ' + body).trim();
   if (!blob) return null;
-  var m = blob.match(/→\s*平\s*([\d.]+)/) || blob.match(/(?:平仓价|出场)[：:\s]*([\d.]+)/);
+  var m = blob.match(/→\s*平\s*([\d.]+)/)
+    || blob.match(/平[^→\n@]*@\s*([\d.]+)/)
+    || blob.match(/(?:平仓价|出场)[：:\s]*([\d.]+)/);
   if (!m) return null;
   var n = parseTradeNumber(m[1]);
   return n != null && n > 0 ? n : null;
@@ -2153,6 +2322,14 @@ function parseCopyItemExitPx(item) {
   if (fromMeta != null && fromMeta > 0) return fromMeta;
   var fromCard = parseTradeNumber(card.close_px);
   if (fromCard != null && fromCard > 0) return fromCard;
+  var fromRound = parseCopySettlementObjectPx(meta.copyRound, [
+    'close_exit_px', 'exit_px', 'close_px',
+  ]);
+  if (fromRound != null) return fromRound;
+  var fromSettle = parseCopySettlementObjectPx(meta.copySettlement, [
+    'exit_px', 'close_exit_px', 'close_px',
+  ]);
+  if (fromSettle != null) return fromSettle;
   var fromText = parseCopyExitFromCardText(card);
   if (fromText != null) return fromText;
   if (copyTradingActionBucket(item) === 'close' || copyTradingActionBucket(item) === 'settled') {
@@ -2202,11 +2379,13 @@ export function formatCopyPnlPctDisplay(pct) {
  * @param {{ avgEntryPx?: number|null, exitPx?: number|null, pnlPct?: number|null }} [posState]
  */
 export function resolveCopyCloseDisplayMetrics(item, posState) {
-  var avg = posState && posState.avgEntryPx != null ? posState.avgEntryPx : null;
-  if (avg == null) avg = parseCopyFeedAvgEntryPx(item);
-  var exitPx = posState && posState.exitPx != null ? posState.exitPx : parseCopyItemExitPx(item);
-  var pnl = posState && posState.pnlPct != null ? posState.pnlPct : null;
-  if (pnl == null) pnl = copyItemYieldPct(item, avg, exitPx);
+  var feedAvg = parseCopyFeedAvgEntryPx(item);
+  var simAvg = posState && posState.avgEntryPx != null ? posState.avgEntryPx : null;
+  var avg = feedAvg != null ? feedAvg : simAvg;
+  var feedExit = parseCopyItemExitPx(item);
+  var simExit = posState && posState.exitPx != null ? posState.exitPx : null;
+  var exitPx = feedExit != null ? feedExit : simExit;
+  var pnl = copyItemYieldPct(item, avg, exitPx);
   return {
     avgEntryPx: avg != null && isFinite(avg) ? avg : null,
     exitPx: exitPx != null && isFinite(exitPx) ? exitPx : null,
@@ -2218,6 +2397,8 @@ export function resolveCopyCloseDisplayMetrics(item, posState) {
 }
 
 function copyItemYieldPct(item, avgEntryPx, exitPx) {
+  var fromPrices = copyDirectionPnlPct(describeItem(item, '').direction, avgEntryPx, exitPx);
+  if (fromPrices != null && avgEntryPx != null && exitPx != null) return fromPrices;
   var meta = metaOf(item);
   var card = cardOf(item);
   var fromMeta = parseTradeNumber(meta.yield_pct);
@@ -2227,7 +2408,7 @@ function copyItemYieldPct(item, avgEntryPx, exitPx) {
     var y = parseTradeNumber(hit.value);
     if (y != null && isFinite(y)) return y;
   }
-  return copyDirectionPnlPct(describeItem(item, '').direction, avgEntryPx, exitPx);
+  return fromPrices;
 }
 
 /**
@@ -2281,8 +2462,8 @@ export function computeCopyTradingPositionStateByItemId(items) {
       };
     } else if (bucket === 'close') {
       var beforeMult = st.multSum;
-      var avgAtClose = st.avgEntry;
-      if (avgAtClose == null) avgAtClose = parseCopyFeedAvgEntryPx(item);
+      var avgAtClose = parseCopyFeedAvgEntryPx(item);
+      if (avgAtClose == null) avgAtClose = st.avgEntry;
       var closeMult = parseCopyItemNotionalMultiple(item);
       if (closeMult == null && st.legCount > 0 && beforeMult > 0) {
         closeMult = beforeMult / st.legCount;
@@ -2314,8 +2495,8 @@ export function computeCopyTradingPositionStateByItemId(items) {
       };
     } else if (bucket === 'settled') {
       var settleExit = parseCopyItemExitPx(item);
-      var settleAvg = st.avgEntry;
-      if (settleAvg == null) settleAvg = parseCopyFeedAvgEntryPx(item);
+      var settleAvg = parseCopyFeedAvgEntryPx(item);
+      if (settleAvg == null) settleAvg = st.avgEntry;
       var settlePnl = copyItemYieldPct(item, settleAvg, settleExit);
       st.multSum = 0;
       st.legCount = 0;
@@ -2442,13 +2623,50 @@ function sortFeedItemsNewestFirst(items) {
  * then merge nearby copy legs (same lead + symbol + side + open/close, 1h).
  * 消息 / 新卡 must count this list, not raw queue legs.
  */
+/** Telegram 页签：隐藏直播 chatter / 战报营销，保留信号卡片（含核动力等频道）。 */
+export function isTelegramFeedDisplayItem(item) {
+  if (!item || prioritySourceTab(item.source) !== 'telegram') return true;
+  if (isTelegramFeedNoiseItem(item)) return false;
+  return isTradeCard(item) || isSignalCard(item);
+}
+
+export function isTelegramFeedNoiseItem(item) {
+  if (!item || prioritySourceTab(item.source) !== 'telegram') return false;
+  var card = cardOf(item);
+  var meta = metaOf(item);
+  var text = String(
+    fullCardText(card) || card.title || meta.preview || ''
+  ).trim();
+  if (!text) {
+    var kind = String(meta.kind || '').trim();
+    if (kind === 'message' || meta.via === 'message') return true;
+    return !isTradeCard(item) && !isSignalCard(item);
+  }
+  if (/^待[補补]充$/i.test(text)) return true;
+  if (/^active\s+\d+$/i.test(text)) return true;
+  if (/^卡片\s*#\d+/.test(text) && /勝率|胜率为|哈哈|沒有一單|没有一单/i.test(text)) return true;
+  if (/Ashley帶你賺U|頻道戰績重磅公布|開\d+單[，,]\s*賺\d+單/i.test(text)) return true;
+  if (/NOT開始幸好|旺旺情報局.*(套保|沖動|冲动)/i.test(text)) return true;
+  if (/🏆\s*勝率\s*100|胜率\s*100\s*哈哈/i.test(text)) return true;
+  if (/核动力[鈔钞級级]玩家.*(今日繼續止盈|止盈拿下)|(@bitgetnico).*止盈拿下/i.test(text)) return true;
+  if (/訂單流日內|黃金出現共振|可供最新思考/i.test(text)) return true;
+  var kindMsg = String(meta.kind || '').trim();
+  if ((kindMsg === 'message' || meta.via === 'message') && !isSignalCard(item)) {
+    if (!firstEntry(card, SYMBOL_KEYS) && !firstEntry(card, DIRECTION_KEYS)) return true;
+    if (/頻道戰績|重磅公布|累計盈利|帶你賺/i.test(text)) return true;
+    if (/(?:^|\n)#\w+\s*(多單|空單)\s*TP\d+/m.test(text) && !/進場|开仓|入场|市價|市价|止损|止損|止盈/.test(text)) return true;
+  }
+  return false;
+}
+
 export function displayFeedItems(items, sourceId) {
   var filtered = (items || []).filter(function (item) {
     if (!item) return false;
     if (isCdpFeedFragment(item)) return false;
+    if (!isTelegramFeedDisplayItem(item)) return false;
     return !sourceId || itemBelongsToFeedSource(item, sourceId);
   });
-  var sorted = sortFeedItemsNewestFirst(dedupeCopyTradingItems(filtered));
+  var sorted = sortFeedItemsNewestFirst(dedupeTelegramCardDisplayItems(dedupeCopyTradingItems(filtered)));
   var packed = mergeNearbyCopyTradingForDisplay(sorted);
   var itemById = Object.create(null);
   sorted.forEach(function (item) {
@@ -2456,6 +2674,17 @@ export function displayFeedItems(items, sourceId) {
   });
   packed.itemById = itemById;
   return packed;
+}
+
+/** 某来源经 Telegram 展示过滤 + 时间范围后的条数（气泡空状态提示用） */
+export function countDisplayFeedItemsForSource(items, sourceId, rangeKey, now) {
+  if (!sourceId) return 0;
+  var pool = (items || []).filter(function (item) {
+    return item && itemBelongsToFeedSource(item, sourceId);
+  });
+  var packed = displayFeedItems(pool, sourceId);
+  var rows = packed.items || [];
+  return filterItemsByRange(rows, rangeKey, now).length;
 }
 
 function displayRowIsNewCard(item, mergeById, itemById, seenMap) {
@@ -2863,7 +3092,7 @@ export function parseSources(body) {
   if (source.stats && typeof source.stats === 'object') row.stats = source.stats;
     if (source.ranges && typeof source.ranges === 'object') row.ranges = source.ranges;
     if (source.rangeStats && typeof source.rangeStats === 'object') row.rangeStats = source.rangeStats;
-    var passthrough = ['win_rate', 'winRate', 'total_r', 'totalR', 'settled', 'wins', 'favorite'];
+    var passthrough = ['win_rate', 'winRate', 'total_r', 'totalR', 'settled', 'wins', 'favorite', 'profileOrder'];
     for (var pi = 0; pi < passthrough.length; pi++) {
       var pk = passthrough[pi];
       if (source[pk] != null) row[pk] = source[pk];
@@ -3032,6 +3261,8 @@ var api = {
   sourceCounts: sourceCounts,
   buildSourceCountIndex: buildSourceCountIndex,
   displayFeedItems: displayFeedItems,
+  isTelegramFeedDisplayItem: isTelegramFeedDisplayItem,
+  isTelegramFeedNoiseItem: isTelegramFeedNoiseItem,
   sourceCountsFromIndex: sourceCountsFromIndex,
   footerTabUnseenCounts: footerTabUnseenCounts,
   footerRows: footerRows,
@@ -3580,7 +3811,16 @@ function mountFooter(footer) {
         return item && (!listSource || itemBelongsToFeedSource(item, listSource));
       });
       if (hadOlder) {
-        empty.textContent = '该时段暂无消息（当前：' + rangeOptionLabel(currentRange()) + '）';
+        var rangeLbl = rangeOptionLabel(currentRange());
+        var widerCount = 0;
+        if (listSource && prioritySourceTab(listSource) === 'telegram' && currentRange() !== 'week' && currentRange() !== '30d' && currentRange() !== 'all') {
+          widerCount = countDisplayFeedItemsForSource(state.items, listSource, 'week', new Date());
+        }
+        if (widerCount > 0) {
+          empty.textContent = '当前「' + rangeLbl + '」下无可展示卡片，近一周内有 ' + widerCount + ' 条，请点「近一周」';
+        } else {
+          empty.textContent = '该时段暂无消息（当前：' + rangeLbl + '）';
+        }
       } else if (listSource === OI_REPORT_SOURCE_ID) {
         empty.textContent = state.oiConfigured ? '暂无 BTC/ETH 5m 放量影线' : '未连接到本机 /oi（127.0.0.1:8765）';
       } else if (isExtendedAutoscriptFeedSourceId(listSource)) {
@@ -3620,7 +3860,7 @@ function mountFooter(footer) {
         feedOrigin.textContent = view.feedOrigin;
         meta.appendChild(feedOrigin);
       }
-      if (view.channel) {
+      if (view.channel && normChanLabel(view.channel) !== normChanLabel(view.sourceName)) {
         var feedChannel = document.createElement('span');
         feedChannel.className = 'priority-feed-channel';
         feedChannel.textContent = view.channel;

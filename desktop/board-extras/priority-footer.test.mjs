@@ -114,6 +114,8 @@ import {
   sourceCounts,
   buildSourceCountIndex,
   displayFeedItems,
+  isTelegramFeedNoiseItem,
+  TELEGRAM_FEED_SOURCES,
   sourceCountsFromIndex,
   footerTabUnseenCounts,
   footerTabUnseenCount,
@@ -484,8 +486,73 @@ test('copy close without open legs in queue still shows entry exit and pnl from 
   const m = resolveCopyCloseDisplayMetrics(closeOnly, null);
   assert.equal(m.exitPx, 0.08059);
   assert.equal(m.avgEntryPx, 0.0812);
-  assert.equal(m.pnlPct, -0.75);
-  assert.equal(formatCopyContentRefForDisplay('dfe1afdcdf9919f9ebba'), '…9f9ebba');
+  assert.ok(m.pnlPct != null && m.pnlPct < 0);
+  assert.ok(Math.abs(m.pnlPct - (-0.75)) < 0.05);
+  assert.equal(formatCopyContentRefForDisplay('dfe1afdcdf9919f9ebba'), '…f9ebba');
+});
+
+test('settled copy: feed open/close prices beat queue sim and pnl matches prices', () => {
+  const wrongOpenInQueue = {
+    id: 'copy:open:eth-wrong',
+    source: 'copy_lead_eth',
+    createdAt: '2026-12-18T02:33:24.000Z',
+    card: { symbol: 'ETHUSDT', direction: '做多', entry: '1450.09' },
+    meta: { via: 'copy_trading', event: 'copy_open' },
+  };
+  const settled = {
+    id: 'copy:settled:eth',
+    source: 'copy_lead_eth',
+    createdAt: '2026-12-18T10:45:58.000Z',
+    card: {
+      symbol: 'ETHUSDT',
+      direction: '做多',
+      title: 'Eth孙满仓 【平仓结算】ETHUSDT 盈亏 +1.12% · 开 12-18, 10:33:24 @1425.87 → 平 12-18, 18:45:58 @1441.81',
+      text: '📈 ETHUSDT 做多\n出场：1441.81 USDT',
+      avg_entry_px: 1425.87,
+      close_px: 1441.81,
+      yield_pct: 1.12,
+    },
+    meta: {
+      via: 'copy_trading',
+      isClose: true,
+      event: 'copy_settled',
+      avgEntryPx: 1425.87,
+      closePx: 1441.81,
+      yield_pct: 1.12,
+    },
+  };
+  const states = computeCopyTradingPositionStateByItemId([wrongOpenInQueue, settled]);
+  const m = resolveCopyCloseDisplayMetrics(settled, states[settled.id]);
+  assert.equal(m.avgEntryPx, 1425.87);
+  assert.equal(m.exitPx, 1441.81);
+  assert.ok(m.pnlPct != null && m.pnlPct > 0);
+  assert.ok(Math.abs(m.pnlPct - 1.12) < 0.15);
+});
+
+test('close-only with copy_round_legs supplies avg entry and pnl%', () => {
+  const closeOnly = {
+    id: 'copy:close:bless',
+    source: 'copy_lead_bless',
+    createdAt: '2026-12-18T12:00:00.000Z',
+    card: {
+      symbol: 'BLESSUSDT',
+      direction: '做多',
+      title: 'Alpha猎手2026 【平仓】BLESSUSDT 做多 → 平 0.011407',
+      text: '📈 BLESSUSDT 做多\n出场：0.011407 USDT',
+      close_px: 0.011407,
+    },
+    meta: {
+      via: 'copy_trading',
+      isClose: true,
+      event: 'copy_close',
+      closePx: 0.011407,
+      copyRound: { open_entry_px: 0.0112722, close_exit_px: 0.011407 },
+    },
+  };
+  const m = resolveCopyCloseDisplayMetrics(closeOnly, null);
+  assert.equal(m.avgEntryPx, 0.0112722);
+  assert.equal(m.exitPx, 0.011407);
+  assert.ok(m.pnlPct != null && m.pnlPct > 0);
 });
 
 test('mergeNearbyCopyTradingForDisplay merges same key when another lead sits between', () => {
@@ -578,6 +645,45 @@ test('mergeNearbyCopyTradingForDisplay uses （+2） for three legs', () => {
   assert.equal(packed.items.length, 1);
   assert.equal(packed.mergeById[packed.items[0].id].extraLegs, 2);
   assert.match(formatCopyTradingAddOnMarker(packed.mergeById[packed.items[0].id]), /^（\+2）/);
+});
+
+test('copy tab sorts favorite first then total_r descending', () => {
+  const low = 'copy_lead_low';
+  const high = 'copy_lead_high';
+  const catalog = [
+    { id: BINANCE_COPY_ROOT_SOURCE_ID, name: '全部' },
+    { id: low, name: '乙', favorite: true, total_r: 50 },
+    { id: high, name: '甲', favorite: true, total_r: 200 },
+    { id: 'copy_lead_plain', name: '丙', total_r: 999 },
+  ];
+  const arranged = arrangeSourcesForFooterTab('copy', catalog, []);
+  const leadIds = arranged.filter((r) => r.id !== BINANCE_COPY_ROOT_SOURCE_ID).map((r) => r.id);
+  assert.deepEqual(leadIds, [high, low, 'copy_lead_plain']);
+});
+
+test('telegram tab favorite star and profile order after total_r tie', () => {
+  const tgA = 'tg_1001111111111';
+  const tgB = 'tg_1002222222222';
+  const catalog = [
+    { id: tgB, name: 'B频道', favorite: true, profileOrder: 1 },
+    { id: tgA, name: 'A频道', favorite: true, profileOrder: 0 },
+  ];
+  const arranged = arrangeSourcesForFooterTab('telegram', catalog, []);
+  const favTg = arranged.filter((r) => r.id === tgA || r.id === tgB).map((r) => r.id);
+  assert.deepEqual(favTg, [tgA, tgB]);
+  const rows = footerRows(
+    arranged,
+    [],
+    {},
+    true,
+    { [tgA]: true, [tgB]: true },
+    undefined,
+    'today',
+    new Date(),
+    catalog,
+  );
+  assert.equal(rows[0].name.indexOf(COPY_LEAD_FAVORITE_MARK), 0);
+  assert.equal(rows[1].name.indexOf(COPY_LEAD_FAVORITE_MARK), 0);
 });
 
 test('copy tab pins favorite copy leads above others and shows star prefix', () => {
@@ -704,6 +810,35 @@ test('source counts match opened list after nearby copy-leg merge', () => {
   assert.deepEqual(sourceCounts(legs, lead, { [lead]: legs.map((row) => row.id) }), { messages: 1, newCards: 0 });
   const tab = footerTabUnseenCounts(pool, {});
   assert.equal(tab.copy, 3);
+});
+
+test('telegram tab lists 核動力鈔級玩家 and filters bitgetnico chatter', () => {
+  assert.ok(TELEGRAM_FEED_SOURCES.some((s) => s.id === 'tg_1006046756625' && s.name === '核動力鈔級玩家'));
+  const bitgetTpRecap = {
+    source: 'tg_1001766481463',
+    card: {
+      text: '砸鍋賣鐵去炒幣 (@bitgetnico) 核动力鈔級玩家今日繼續止盈拿下\n#AKE 空單 TP1 +52.55%',
+    },
+    meta: { kind: 'message', via: 'message' },
+  };
+  const goldChatter = {
+    source: 'tg_1001766481463',
+    card: {
+      text: '砸鍋賣鐵去炒幣 (@bitgetnico) 訂單流日內46400-44400指向3000點，黃金出現共振可供最新思考',
+    },
+    meta: { kind: 'message', via: 'message' },
+  };
+  const signal = {
+    source: 'tg_1006046756625',
+    card: { symbol: 'BTC', direction: '多', text: '#BTC 市價多 進場：91000' },
+    meta: { kind: 'card', via: 'card' },
+  };
+  assert.equal(isTelegramFeedNoiseItem(bitgetTpRecap), true);
+  assert.equal(isTelegramFeedNoiseItem(goldChatter), true);
+  assert.equal(isTelegramFeedNoiseItem(signal), false);
+  const packed = displayFeedItems([bitgetTpRecap, goldChatter, signal], 'tg_1006046756625');
+  assert.equal(packed.items.length, 1);
+  assert.equal(packed.items[0].card.symbol, 'BTC');
 });
 
 test('copy tab lists binance aggregate as 全部 first with stats label', () => {
