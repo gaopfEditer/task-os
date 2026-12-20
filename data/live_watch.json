@@ -1,8 +1,210 @@
 {
   "version": 1,
-  "updated_at": "2026-12-20T08:00:09+08:00",
-  "last_slot": "2026-12-20T08:00+08:00",
+  "updated_at": "2026-12-20T16:00:09+08:00",
+  "last_slot": "2026-12-20T16:00+08:00",
   "items": [
+    {
+      "id": "meta:bitget:api:1797753600",
+      "category": "bitget",
+      "ts": "2026-12-20T16:00:00+08:00",
+      "title": "Collector API 不可用",
+      "body": "http://127.0.0.1:3851/api/discord/signal-cards?from=2026-12-20T12%3A00%3A00%2B08%3A00&to=2026-12-20T16%3A00%3A00%2B08%3A00&limit=200\nHTTP Error 502: Bad Gateway",
+      "meta": {
+        "level": "info"
+      }
+    },
+    {
+      "id": "meta:publish:gap:1797753600",
+      "category": "publish",
+      "ts": "2026-12-20T16:00:00+08:00",
+      "title": "发布日志提示",
+      "body": "当日发布日志不存在: /Users/maotouying/frontend/code/1.operations/python-ai-operate/output/publish_logs/publish_2026-12-20.log",
+      "meta": {
+        "level": "info"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:9408a7765d79e10d4035",
+      "category": "signal",
+      "ts": "2026-12-20T15:26:32+08:00",
+      "title": "币安带单 · 阿哲实记 · BTW long",
+      "body": "📈 BTWUSDT 做多\n入场：2.7757083 USDT\n开单价值：99.925499 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5256864043517141504",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5256864043517141504",
+        "profile": "copy-5256864043517141504",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:7f87be822a89e5e2faac",
+      "category": "signal",
+      "ts": "2026-12-20T13:21:29+08:00",
+      "title": "币安带单 · Sky株式会社 · ETH short",
+      "body": "**平仓提醒**\n📉 ETHUSDT 做空\n入场：1540 USDT\n开单价值：4909.52 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/4532994172262753536",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-4532994172262753536",
+        "profile": "copy-4532994172262753536",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:9ea3ec2e86e83f7f5934",
+      "category": "signal",
+      "ts": "2026-12-20T12:45:12+08:00",
+      "title": "币安带单 · 阿哲实记 · INIT long",
+      "body": "📈 INITUSDT 做多\n入场：0.29233 USDT\n开单价值：49.98843 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5256864043517141504",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5256864043517141504",
+        "profile": "copy-5256864043517141504",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:bce1998e9ef890c5a426",
+      "category": "signal",
+      "ts": "2026-12-20T12:11:30+08:00",
+      "title": "币安带单 · 阿哲实记 · MMT long",
+      "body": "**开仓**\n📈 MMTUSDT 做多\n入场：0.158 USDT\n开单价值：93.694 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5256864043517141504",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5256864043517141504",
+        "profile": "copy-5256864043517141504",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:5f7e8d3a1a34ef88e5f7",
+      "category": "signal",
+      "ts": "2026-12-20T12:03:13+08:00",
+      "title": "币安带单 · Alpha猎手2026 · MMT long",
+      "body": "**平仓提醒**\n📈 MMTUSDT 做多\n入场：0.1604 USDT\n开单价值：33.3632 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5152672783936404993",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5152672783936404993",
+        "profile": "copy-5152672783936404993",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:484f4cf2c22b285c7103",
+      "category": "signal",
+      "ts": "2026-12-20T12:04:43+08:00",
+      "title": "币安带单 · Alpha猎手2026 · MMT long",
+      "body": "**平仓提醒**\n📈 MMTUSDT 做多\n入场：0.1585 USDT\n开单价值：101.123 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5152672783936404993",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5152672783936404993",
+        "profile": "copy-5152672783936404993",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:ec8ef1cae5226f2a4029",
+      "category": "signal",
+      "ts": "2026-12-20T12:05:14+08:00",
+      "title": "币安带单 · Alpha猎手2026 · MMT long",
+      "body": "**平仓提醒**\n📈 MMTUSDT 做多\n入场：0.1593 USDT\n开单价值：68.0211 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5152672783936404993",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5152672783936404993",
+        "profile": "copy-5152672783936404993",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:4e05b00f5703fe5f193f",
+      "category": "signal",
+      "ts": "2026-12-20T12:05:28+08:00",
+      "title": "币安带单 · Alpha猎手2026 · MMT long",
+      "body": "**平仓提醒**\n📈 MMTUSDT 做多\n入场：0.1584 USDT\n开单价值：67.7952 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5152672783936404993",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5152672783936404993",
+        "profile": "copy-5152672783936404993",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:894a9caaf9653c2be99b",
+      "category": "signal",
+      "ts": "2026-12-20T12:06:35+08:00",
+      "title": "币安带单 · Alpha猎手2026 · MMT long",
+      "body": "**平仓提醒**\n📈 MMTUSDT 做多\n入场：0.1592 USDT\n开单价值：28.4968 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5152672783936404993",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5152672783936404993",
+        "profile": "copy-5152672783936404993",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:3bbc5db68d14894de2fa",
+      "category": "signal",
+      "ts": "2026-12-20T12:06:45+08:00",
+      "title": "币安带单 · Alpha猎手2026 · MMT long",
+      "body": "**平仓提醒**\n📈 MMTUSDT 做多\n入场：0.1587 USDT\n开单价值：24.4398 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5152672783936404993",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5152672783936404993",
+        "profile": "copy-5152672783936404993",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:7ed4382f20ca66b19a22",
+      "category": "signal",
+      "ts": "2026-12-20T12:06:59+08:00",
+      "title": "币安带单 · Alpha猎手2026 · MMT long",
+      "body": "**平仓提醒**\n📈 MMTUSDT 做多\n入场：0.1584 USDT\n开单价值：34.5312 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5152672783936404993",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5152672783936404993",
+        "profile": "copy-5152672783936404993",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:17fd246bd1988b5cd999",
+      "category": "signal",
+      "ts": "2026-12-20T12:07:08+08:00",
+      "title": "币安带单 · Alpha猎手2026 · MMT long",
+      "body": "**平仓提醒**\n📈 MMTUSDT 做多\n入场：0.1573 USDT\n开单价值：26.4264 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5152672783936404993",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5152672783936404993",
+        "profile": "copy-5152672783936404993",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:f1dff2dd2e1efa58e072",
+      "category": "signal",
+      "ts": "2026-12-20T12:07:14+08:00",
+      "title": "币安带单 · Alpha猎手2026 · MMT long",
+      "body": "**平仓提醒**\n📈 MMTUSDT 做多\n入场：0.1573 USDT\n开单价值：88.8745 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5152672783936404993",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5152672783936404993",
+        "profile": "copy-5152672783936404993",
+        "source_mode": "binance_copy_trading"
+      }
+    },
     {
       "id": "bitget:card:1677330:skipped",
       "category": "bitget",
@@ -6709,216 +6911,6 @@
       "ts": "2026-12-18T15:45:48+08:00",
       "title": "币安广场 · @square-creator-446e63a9fd9ef · SKHYNIX long",
       "body": "梭哈需要勇气 · 4h Follow Not interested in this post Report Block User $SKHYNIX 开盘一拉，一看美爹没有跟涨，马上就砸下来 SKHYNIXUSDT Perp Opening …\n梭哈需要勇气 · 4h Follow Not interested in this post Report Block User $SKHYNIX 开盘一拉，一看美爹没有跟涨，马上就砸下来 SKHYNIXUSDT Perp Opening Long -142.94USDT SKHYNIX +0.30% 5 1.3k\nhttps://www.binance.com/zh-CN/square/post/400068161208738",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "square-creator-446e63a9fd9ef",
-        "profile": "square-creator-446e63a9fd9ef",
-        "source_mode": "binance_square"
-      }
-    },
-    {
-      "id": "sig:binance_square:399882086695329",
-      "category": "signal",
-      "ts": "2026-12-18T15:45:31+08:00",
-      "title": "币安广场 · @square-creator-446e63a9fd9ef · SNDK short",
-      "body": "深情韭菜星星 · 16h Follow Not interested in this post Report Block User $SNDK 什么情况？？十点半挂的98空单委托，止盈设的94.8，咋才4分钟就给我平了 硬吃吗🤑 SNDKU…\n深情韭菜星星 · 16h Follow Not interested in this post Report Block User $SNDK 什么情况？？十点半挂的98空单委托，止盈设的94.8，咋才4分钟就给我平了 硬吃吗🤑 SNDKUSDT Perp Closed Short +160.00USDT SNDK -4.42% 4 2.1k\nhttps://www.binance.com/zh-CN/square/post/399882086695329",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "square-creator-446e63a9fd9ef",
-        "profile": "square-creator-446e63a9fd9ef",
-        "source_mode": "binance_square"
-      }
-    },
-    {
-      "id": "sig:binance_square:400039456181563",
-      "category": "signal",
-      "ts": "2026-12-18T15:45:23+08:00",
-      "title": "币安广场 · @square-creator-446e63a9fd9ef · SKHYNIX short",
-      "body": "天菜交易员01 · 6h Follow Not interested in this post Report Block User $SKHYNIX 刚刚不是很牛吗？800见 SKHYNIXUSDT Perp Opening Short +…\n天菜交易员01 · 6h Follow Not interested in this post Report Block User $SKHYNIX 刚刚不是很牛吗？800见 SKHYNIXUSDT Perp Opening Short +334.15USDT SKHYNIX +0.29% 4 1 2.2k\nhttps://www.binance.com/zh-CN/square/post/400039456181563",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "square-creator-446e63a9fd9ef",
-        "profile": "square-creator-446e63a9fd9ef",
-        "source_mode": "binance_square"
-      }
-    },
-    {
-      "id": "sig:binance_square:399588768254308",
-      "category": "signal",
-      "ts": "2026-12-17T00:00:00+08:00",
-      "title": "币安广场 · @square-creator-446e63a9fd9ef · BTC long",
-      "body": "首席操盘手 · 12月17日 Follow Not interested in this post Report Block User 7 日账户盈利榜 TOP 已经把刚刚亏钱的60个比特币仓位加仓到90个比特币了 打算一单赚千万，今年赚一…\n首席操盘手 · 12月17日 Follow Not interested in this post Report Block User 7 日账户盈利榜 TOP 已经把刚刚亏钱的60个比特币仓位加仓到90个比特币了 打算一单赚千万，今年赚一个亿 而且现在空单赚了20万u 多单的90个比特币也开始赚了，后续打算加仓到200个比特币左右 一单A8 BTC -0.76% 66 1 131 152.3k\nhttps://www.binance.com/zh-CN/square/post/399588768254308",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "square-creator-446e63a9fd9ef",
-        "profile": "square-creator-446e63a9fd9ef",
-        "source_mode": "binance_square"
-      }
-    },
-    {
-      "id": "sig:binance_square:400123340882636",
-      "category": "signal",
-      "ts": "2026-12-18T15:44:55+08:00",
-      "title": "币安广场 · @square-creator-446e63a9fd9ef · BNB long",
-      "body": "幸运鹅- · 29m Follow Not interested in this post Report Block User 30D成交量榜 TOP 这一组照片是在江苏徐州睢宁县下面的一个乡镇拍的。 走过那么多地方，讲真，苏北、皖北、鲁南…\n幸运鹅- · 29m Follow Not interested in this post Report Block User 30D成交量榜 TOP 这一组照片是在江苏徐州睢宁县下面的一个乡镇拍的。 走过那么多地方，讲真，苏北、皖北、鲁南、豫东这一带，总给我一种特别的感觉。 中原大地多出帝王将相。翻开历史，这片土地一旦到了百姓吃不饱饭的时候，往往也意味着天下即将迎来一场大变局。 有时候想想，这跟币圈也有几分相似。人在顺境中往往很难突破自己，很多人都是经历过爆仓、归零、负债累累，才真正开始反思自己的认知与生存方式。 乱世出英雄，逆市见人性。希望下一…\nhttps://www.binance.com/zh-CN/square/post/400123340882636",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "square-creator-446e63a9fd9ef",
-        "profile": "square-creator-446e63a9fd9ef",
-        "source_mode": "binance_square"
-      }
-    },
-    {
-      "id": "sig:binance_square:400126729913725",
-      "category": "signal",
-      "ts": "2026-12-18T15:19:49+08:00",
-      "title": "币安广场 · @square-creator-446e63a9fd9ef · FRAX short",
-      "body": "A晴天 · 15m Follow Not interested in this post Report Block User $FRAX 嘛的，一直来回杀，就不能多下来，让劳资走吗？ FRAXUSDT Perp Opening Short …\nA晴天 · 15m Follow Not interested in this post Report Block User $FRAX 嘛的，一直来回杀，就不能多下来，让劳资走吗？ FRAXUSDT Perp Opening Short -143.57USDT FRAX +14.15% 2 1 221\nhttps://www.binance.com/zh-CN/square/post/400126729913725",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "square-creator-446e63a9fd9ef",
-        "profile": "square-creator-446e63a9fd9ef",
-        "source_mode": "binance_square"
-      }
-    },
-    {
-      "id": "sig:binance_square:400098691444487",
-      "category": "signal",
-      "ts": "2026-12-18T15:44:12+08:00",
-      "title": "币安广场 · @square-creator-446e63a9fd9ef · ANT short",
-      "body": "广东扛单王 · 2h Follow Not interested in this post Report Block User 30 日账户盈利榜 TOP $ANT 爆仓还是回本，兄弟们，扛单王看开了，今天关闭币安，不看行情，去打高尔夫一天…\n广东扛单王 · 2h Follow Not interested in this post Report Block User 30 日账户盈利榜 TOP $ANT 爆仓还是回本，兄弟们，扛单王看开了，今天关闭币安，不看行情，去打高尔夫一天，明天起床再看，祝大家好运！ ANTUSDT Perp Opening Short -392,063.07USDT ANT +2.99% 47 1 15 27.5k\nhttps://www.binance.com/zh-CN/square/post/400098691444487",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "square-creator-446e63a9fd9ef",
-        "profile": "square-creator-446e63a9fd9ef",
-        "source_mode": "binance_square"
-      }
-    },
-    {
-      "id": "sig:binance_square:400127424801050",
-      "category": "signal",
-      "ts": "2026-12-18T15:43:47+08:00",
-      "title": "币安广场 · @square-creator-446e63a9fd9ef · BTW long",
-      "body": "Prof李文亚 · 12m Follow Not interested in this post Report Block User $BTW 亏600，资费赚700，其实还行。每天小吃200u，值得继续拿一拿 BTWUSDT Perp O…\nProf李文亚 · 12m Follow Not interested in this post Report Block User $BTW 亏600，资费赚700，其实还行。每天小吃200u，值得继续拿一拿 BTWUSDT Perp Opening Long -621.51USDT BTW +1.24% 4 251 279\nhttps://www.binance.com/zh-CN/square/post/400127424801050",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "square-creator-446e63a9fd9ef",
-        "profile": "square-creator-446e63a9fd9ef",
-        "source_mode": "binance_square"
-      }
-    },
-    {
-      "id": "sig:binance_square:400025068177013",
-      "category": "signal",
-      "ts": "2026-12-18T15:43:38+08:00",
-      "title": "币安广场 · @square-creator-446e63a9fd9ef · SNDK short",
-      "body": "零贰BTC · 7h Follow Not interested in this post Report Block User $SNDK 半夜来袭，这波小仓位头尾吃满了 SNDKUSDT Perp Closed Short +2,903.…\n零贰BTC · 7h Follow Not interested in this post Report Block User $SNDK 半夜来袭，这波小仓位头尾吃满了 SNDKUSDT Perp Closed Short +2,903.29USDT SNDK -4.42% 2 1.8k\nhttps://www.binance.com/zh-CN/square/post/400025068177013",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "square-creator-446e63a9fd9ef",
-        "profile": "square-creator-446e63a9fd9ef",
-        "source_mode": "binance_square"
-      }
-    },
-    {
-      "id": "sig:binance_square:400122710064524",
-      "category": "signal",
-      "ts": "2026-12-18T15:43:13+08:00",
-      "title": "币安广场 · @square-creator-446e63a9fd9ef · ETH long",
-      "body": "小夏合约选手 · 31m Follow Not interested in this post Report Block User 给老子冲，我详细，以太绝对第一个出抗量子 ETHUSDT Perp Opening Long +172.02…\n小夏合约选手 · 31m Follow Not interested in this post Report Block User 给老子冲，我详细，以太绝对第一个出抗量子 ETHUSDT Perp Opening Long +172.02USDT ETH +1.71% 301 306\nhttps://www.binance.com/zh-CN/square/post/400122710064524",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "square-creator-446e63a9fd9ef",
-        "profile": "square-creator-446e63a9fd9ef",
-        "source_mode": "binance_square"
-      }
-    },
-    {
-      "id": "sig:binance_square:50012917160081",
-      "category": "signal",
-      "ts": "2026-12-18T15:43:02+08:00",
-      "title": "币安广场 · @square-creator-446e63a9fd9ef · BTC long",
-      "body": "探长老K · 1h 直播牛人榜 Top7 Follow Not interested in this post Report Block User 🎙️ 继续挖掘妖币，妖币时代来临！ LIVE 2.5k listens User-c4655…\n探长老K · 1h 直播牛人榜 Top7 Follow Not interested in this post Report Block User 🎙️ 继续挖掘妖币，妖币时代来临！ LIVE 2.5k listens User-c4655784: K哥，take这个币看下 Socorro Leandry Mvw2: somi看看k哥 Dee Schaadt I4Fn: xpin基本面咋样 庄弃盘了没 Socorro Leandry Mvw2: 现在值得布局哪些 User-c4655784: K哥，pieverse这个 User-c4655784:…\nhttps://www.binance.com/zh-CN/square/post/50012917160081",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "square-creator-446e63a9fd9ef",
-        "profile": "square-creator-446e63a9fd9ef",
-        "source_mode": "binance_square"
-      }
-    },
-    {
-      "id": "sig:binance_square:400057161121826",
-      "category": "signal",
-      "ts": "2026-12-18T11:39:41+08:00",
-      "title": "币安广场 · @square-creator-446e63a9fd9ef · INIT short",
-      "body": "小十要空诈骗币 · 2小时 关注 对这篇文章不感兴趣 举报 屏蔽用户 $INIT 一个被黑客攻击3次的代币，逆势拉盘，这不是纯诈骗么 INITUSDT 永续 正在做空 -285.28USDT INIT +17.61% 998\nhttps://www.binance.com/zh-CN/square/post/400057161121826",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "square-creator-446e63a9fd9ef",
-        "profile": "square-creator-446e63a9fd9ef",
-        "source_mode": "binance_square"
-      }
-    },
-    {
-      "id": "sig:binance_square:400035733399306",
-      "category": "signal",
-      "ts": "2026-12-18T09:39:32+08:00",
-      "title": "币安广场 · @square-creator-446e63a9fd9ef · BLESS long",
-      "body": "南北绿豆哈基咪 · 4小时 关注 对这篇文章不感兴趣 举报 屏蔽用户 $BLESS 感谢大哥，好人一生平安！ BLESSUSDT 永续 正在做多 -579.95USDT BLESS +34.98% 12 2 4.7k\nhttps://www.binance.com/zh-CN/square/post/400035733399306",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "square-creator-446e63a9fd9ef",
-        "profile": "square-creator-446e63a9fd9ef",
-        "source_mode": "binance_square"
-      }
-    },
-    {
-      "id": "sig:binance_square:400064789817495",
-      "category": "signal",
-      "ts": "2026-12-18T11:39:08+08:00",
-      "title": "币安广场 · @square-creator-446e63a9fd9ef · SKHYNIX long",
-      "body": "不当大雪碧 · 2小时 关注 对这篇文章不感兴趣 举报 屏蔽用户 30D成交量榜 TOP $SKHYNIX nm的一开多就上不去了😅 SKHYNIXUSDT 永续 正在做多 -636.06USDT SKHYNIX -0.12% 3 1 1.…\n不当大雪碧 · 2小时 关注 对这篇文章不感兴趣 举报 屏蔽用户 30D成交量榜 TOP $SKHYNIX nm的一开多就上不去了😅 SKHYNIXUSDT 永续 正在做多 -636.06USDT SKHYNIX -0.12% 3 1 1.6k\nhttps://www.binance.com/zh-CN/square/post/400064789817495",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "square-creator-446e63a9fd9ef",
-        "profile": "square-creator-446e63a9fd9ef",
-        "source_mode": "binance_square"
-      }
-    },
-    {
-      "id": "sig:binance_square:400067685111440",
-      "category": "signal",
-      "ts": "2026-12-18T11:38:42+08:00",
-      "title": "币安广场 · @square-creator-446e63a9fd9ef · BTC,ETH short",
-      "body": "Crypto钟良 · 2小时 看跌 取消关注 对这篇文章不感兴趣 举报 屏蔽用户 行情跌下来了，拍大腿，怎么高位没有去做空呢？有啥用呢？开单前，要有自己的逻辑，如果你是看空的，你觉得趋势是空头，那么反弹不就是高空的机会？同样，如果你是多头方…\nCrypto钟良 · 2小时 看跌 取消关注 对这篇文章不感兴趣 举报 屏蔽用户 行情跌下来了，拍大腿，怎么高位没有去做空呢？有啥用呢？开单前，要有自己的逻辑，如果你是看空的，你觉得趋势是空头，那么反弹不就是高空的机会？同样，如果你是多头方向，那么就盯紧每一次的回踩，去看准支撑找低多！ 行情从来不是看到涨了，再去后知后觉追涨，也不是看到跌了，跑去再追空。这种只针对单边大行情，但是这种极端的大行情少见，真的来了，大部分人都懵了，不敢下手，选择观望了！ 空单目前全部已经解套，浮盈当中，利润根据自己的仓位，去适当减仓，然后改保本损。今天思路依旧高空为主，…\nhttps://www.binance.com/zh-CN/square/post/400067685111440",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "square-creator-446e63a9fd9ef",
-        "profile": "square-creator-446e63a9fd9ef",
-        "source_mode": "binance_square"
-      }
-    },
-    {
-      "id": "sig:binance_square:399874637655067",
-      "category": "signal",
-      "ts": "2026-12-18T13:07:16+08:00",
-      "title": "币安广场 · @square-creator-446e63a9fd9ef · ZEC long",
-      "body": "张伟666 · 31分钟 关注 对这篇文章不感兴趣 举报 屏蔽用户 $ZEC 看着绿油油的持仓，懊悔当初的冲动，可逻辑没有崩塌，便继续坚持。 ZECUSDT 永续 正在做多 +4,903.32USDT ZEC -1.52% 305 312\nhttps://www.binance.com/zh-CN/square/post/399874637655067",
       "meta": {
         "important": false,
         "trade": true,
