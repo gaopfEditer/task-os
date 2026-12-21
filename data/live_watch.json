@@ -1,8 +1,280 @@
 {
   "version": 1,
-  "updated_at": "2026-12-21T00:00:12+08:00",
-  "last_slot": "2026-12-21T00:00+08:00",
+  "updated_at": "2026-12-21T08:00:10+08:00",
+  "last_slot": "2026-12-21T08:00+08:00",
   "items": [
+    {
+      "id": "meta:bitget:api:1797811200",
+      "category": "bitget",
+      "ts": "2026-12-21T08:00:00+08:00",
+      "title": "Collector API 不可用",
+      "body": "http://127.0.0.1:3851/api/discord/signal-cards?from=2026-12-21T00%3A00%3A00%2B08%3A00&to=2026-12-21T08%3A00%3A00%2B08%3A00&limit=200\nHTTP Error 502: Bad Gateway",
+      "meta": {
+        "level": "info"
+      }
+    },
+    {
+      "id": "meta:publish:gap:1797811200",
+      "category": "publish",
+      "ts": "2026-12-21T08:00:00+08:00",
+      "title": "发布日志提示",
+      "body": "当日发布日志不存在: /Users/maotouying/frontend/code/1.operations/python-ai-operate/output/publish_logs/publish_2026-12-21.log",
+      "meta": {
+        "level": "info"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:d8601b28717990e9bb3e",
+      "category": "signal",
+      "ts": "2026-12-21T07:04:11+08:00",
+      "title": "币安带单 · Tony梭哈小号 · VVV short",
+      "body": "**开仓**\n📉 VVVUSDT 做空\n入场：30.79869972 USDT\n开单价值：676.95542 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5298756035999092224",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5298756035999092224",
+        "profile": "copy-5298756035999092224",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:8fa39f7de204d31b0218",
+      "category": "signal",
+      "ts": "2026-12-21T06:56:02+08:00",
+      "title": "币安带单 · Tony梭哈小号 · VVV short",
+      "body": "**开仓**\n📉 VVVUSDT 做空\n入场：30.99868336 USDT\n开单价值：847.81399 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5298756035999092224",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5298756035999092224",
+        "profile": "copy-5298756035999092224",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:8d53f18d712e6513086c",
+      "category": "signal",
+      "ts": "2026-12-21T06:35:19+08:00",
+      "title": "币安带单 · Tony梭哈小号 · VVV short",
+      "body": "**开仓**\n📉 VVVUSDT 做空\n入场：31.13984239 USDT\n开单价值：337.86729 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5298756035999092224",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5298756035999092224",
+        "profile": "copy-5298756035999092224",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:c8ab1485ac56a586d134",
+      "category": "signal",
+      "ts": "2026-12-21T06:35:53+08:00",
+      "title": "币安带单 · Tony梭哈小号 · VVV short",
+      "body": "**开仓**\n📉 VVVUSDT 做空\n入场：31.19626787 USDT\n开单价值：776.78707 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5298756035999092224",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5298756035999092224",
+        "profile": "copy-5298756035999092224",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:30cc3787a0179ec00546",
+      "category": "signal",
+      "ts": "2026-12-21T01:32:39+08:00",
+      "title": "币安带单 · Tony梭哈小号 · VVV short",
+      "body": "**开仓**\n📉 VVVUSDT 做空\n入场：30.80807474 USDT\n开单价值：1046.8584 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5298756035999092224",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5298756035999092224",
+        "profile": "copy-5298756035999092224",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:827804b0a1a4ac045580",
+      "category": "signal",
+      "ts": "2026-12-21T01:19:50+08:00",
+      "title": "币安带单 · Tony梭哈小号 · VVV short",
+      "body": "**开仓**\n📉 VVVUSDT 做空\n入场：31.10708418 USDT\n开单价值：1123.2768 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5298756035999092224",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5298756035999092224",
+        "profile": "copy-5298756035999092224",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:e9937a451295c0005aeb",
+      "category": "signal",
+      "ts": "2026-12-21T01:20:02+08:00",
+      "title": "币安带单 · Tony梭哈小号 · VVV short",
+      "body": "**开仓**\n📉 VVVUSDT 做空\n入场：31.19567242 USDT\n开单价值：559.96232 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5298756035999092224",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5298756035999092224",
+        "profile": "copy-5298756035999092224",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:c1c3d4428dc8401b72c3",
+      "category": "signal",
+      "ts": "2026-12-21T01:20:29+08:00",
+      "title": "币安带单 · Tony梭哈小号 · VVV short",
+      "body": "**开仓**\n📉 VVVUSDT 做空\n入场：31.49134972 USDT\n开单价值：403.40419 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5298756035999092224",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5298756035999092224",
+        "profile": "copy-5298756035999092224",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:07087614a60e034e7cba",
+      "category": "signal",
+      "ts": "2026-12-21T01:20:36+08:00",
+      "title": "币安带单 · Tony梭哈小号 · VVV short",
+      "body": "**开仓**\n📉 VVVUSDT 做空\n入场：31.433 USDT\n开单价值：302.69979 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5298756035999092224",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5298756035999092224",
+        "profile": "copy-5298756035999092224",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:a508b5590f6beb2961a8",
+      "category": "signal",
+      "ts": "2026-12-21T01:20:41+08:00",
+      "title": "币安带单 · Tony梭哈小号 · VVV short",
+      "body": "**开仓**\n📉 VVVUSDT 做空\n入场：31.44 USDT\n开单价值：459.9672 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5298756035999092224",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5298756035999092224",
+        "profile": "copy-5298756035999092224",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:47dbb821235f3398bca9",
+      "category": "signal",
+      "ts": "2026-12-21T01:20:46+08:00",
+      "title": "币安带单 · Tony梭哈小号 · VVV short",
+      "body": "**开仓**\n📉 VVVUSDT 做空\n入场：31.38775408 USDT\n开单价值：460.77223 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5298756035999092224",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5298756035999092224",
+        "profile": "copy-5298756035999092224",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:3a4d6a9e9c018e973513",
+      "category": "signal",
+      "ts": "2026-12-21T01:21:08+08:00",
+      "title": "币安带单 · Tony梭哈小号 · VVV short",
+      "body": "**开仓**\n📉 VVVUSDT 做空\n入场：31.40904983 USDT\n开单价值：560.96563 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5298756035999092224",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5298756035999092224",
+        "profile": "copy-5298756035999092224",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:aea8035405bd8c7c20e5",
+      "category": "signal",
+      "ts": "2026-12-21T01:21:18+08:00",
+      "title": "币安带单 · Tony梭哈小号 · VVV short",
+      "body": "**开仓**\n📉 VVVUSDT 做空\n入场：31.352 USDT\n开单价值：584.7148 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5298756035999092224",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5298756035999092224",
+        "profile": "copy-5298756035999092224",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:bc411e04bfb578acddee",
+      "category": "signal",
+      "ts": "2026-12-21T01:21:26+08:00",
+      "title": "币安带单 · Tony梭哈小号 · VVV short",
+      "body": "**开仓**\n📉 VVVUSDT 做空\n入场：31.29296141 USDT\n开单价值：575.79049 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5298756035999092224",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5298756035999092224",
+        "profile": "copy-5298756035999092224",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:7f17430ef6b08ae06320",
+      "category": "signal",
+      "ts": "2026-12-21T01:21:42+08:00",
+      "title": "币安带单 · Tony梭哈小号 · VVV short",
+      "body": "**开仓**\n📉 VVVUSDT 做空\n入场：31.34478741 USDT\n开单价值：831.57721 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5298756035999092224",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5298756035999092224",
+        "profile": "copy-5298756035999092224",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:f9fb82b4439db91f2124",
+      "category": "signal",
+      "ts": "2026-12-21T01:22:00+08:00",
+      "title": "币安带单 · Tony梭哈小号 · VVV short",
+      "body": "**开仓**\n📉 VVVUSDT 做空\n入场：31.2685563 USDT\n开单价值：1021.8564 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5298756035999092224",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5298756035999092224",
+        "profile": "copy-5298756035999092224",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:a7ee3077ef3ffe4f8e39",
+      "category": "signal",
+      "ts": "2026-12-21T01:22:20+08:00",
+      "title": "币安带单 · Tony梭哈小号 · VVV short",
+      "body": "**开仓**\n📉 VVVUSDT 做空\n入场：31.23714441 USDT\n开单价值：1113.9166 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5298756035999092224",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5298756035999092224",
+        "profile": "copy-5298756035999092224",
+        "source_mode": "binance_copy_trading"
+      }
+    },
+    {
+      "id": "sig:binance_copy_trading:d4a1fe3f5da6083dd522",
+      "category": "signal",
+      "ts": "2026-12-21T01:22:24+08:00",
+      "title": "币安带单 · Tony梭哈小号 · VVV short",
+      "body": "**开仓**\n📉 VVVUSDT 做空\n入场：31.19647434 USDT\n开单价值：1112.7782 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5298756035999092224",
+      "meta": {
+        "important": false,
+        "trade": true,
+        "handle": "copy-5298756035999092224",
+        "profile": "copy-5298756035999092224",
+        "source_mode": "binance_copy_trading"
+      }
+    },
     {
       "id": "meta:bitget:api:1797782400",
       "category": "bitget",
@@ -6624,286 +6896,6 @@
         "trade": true,
         "handle": "copy-5219911688676500225",
         "profile": "copy-5219911688676500225",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:4d731dbfa5b1ad3ab08e",
-      "category": "signal",
-      "ts": "2026-12-17T23:11:17+08:00",
-      "title": "币安带单 · DAmorné · SOXL long",
-      "body": "**回合结算** 盈亏 +3.44%\n📈 SOXLUSDT 做多\n入场：42.7 USDT\n开单价值：497.455 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5219911688676500225",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5219911688676500225",
-        "profile": "copy-5219911688676500225",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:60249574bc6e126d50d9",
-      "category": "signal",
-      "ts": "2026-12-18T02:00:00+08:00",
-      "title": "币安带单 · DAmorné · SOXL long",
-      "body": "**回合结算** 盈亏 +3.44%\n📈 SOXLUSDT 做多\n入场：44.17 USDT\n开单价值：514.5805 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5219911688676500225",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5219911688676500225",
-        "profile": "copy-5219911688676500225",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:043d2acd9a6c1336f1a0",
-      "category": "signal",
-      "ts": "2026-12-18T02:00:07+08:00",
-      "title": "币安带单 · DAmorné · SOXL long",
-      "body": "**回合结算** 盈亏 +3.35%\n📈 SOXLUSDT 做多\n入场：44.23 USDT\n开单价值：497.5875 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5219911688676500225",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5219911688676500225",
-        "profile": "copy-5219911688676500225",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:6fb6795319dc82691547",
-      "category": "signal",
-      "ts": "2026-12-18T04:57:32+08:00",
-      "title": "币安带单 · DAmorné · SOXL long",
-      "body": "**回合结算** 盈亏 +3.35%\n📈 SOXLUSDT 做多\n入场：45.71 USDT\n开单价值：514.2375 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5219911688676500225",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5219911688676500225",
-        "profile": "copy-5219911688676500225",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:238c76e07064ea457f25",
-      "category": "signal",
-      "ts": "2026-12-18T04:57:37+08:00",
-      "title": "币安带单 · DAmorné · SOXL long",
-      "body": "**开仓**\n📈 SOXLUSDT 做多\n入场：45.77 USDT\n开单价值：497.5199 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5219911688676500225",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5219911688676500225",
-        "profile": "copy-5219911688676500225",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:ed4323248ba0bf8087d4",
-      "category": "signal",
-      "ts": "2026-12-18T01:05:11+08:00",
-      "title": "币安带单 · 鎏渊 · ETH short",
-      "body": "**开仓**\n📉 ETHUSDT 做空\n入场：1499 USDT\n开单价值：149900 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5108371059752839168",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5108371059752839168",
-        "profile": "copy-5108371059752839168",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:f011d783f6a297b53919",
-      "category": "signal",
-      "ts": "2026-12-18T02:11:23+08:00",
-      "title": "币安带单 · 鎏渊 · BTC short",
-      "body": "**开仓**\n📉 BTCUSDT 做空\n入场：46444 USDT\n开单价值：232220 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5108371059752839168",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5108371059752839168",
-        "profile": "copy-5108371059752839168",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:68954fd513a07fcefcdc",
-      "category": "signal",
-      "ts": "2026-12-18T03:06:28+08:00",
-      "title": "币安带单 · 鎏渊 · ZEC short",
-      "body": "**开仓**\n📉 ZECUSDT 做空\n入场：684 USDT\n开单价值：68400 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5108371059752839168",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5108371059752839168",
-        "profile": "copy-5108371059752839168",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:8f651fd4f1a76c67ad3f",
-      "category": "signal",
-      "ts": "2026-12-18T19:03:32+08:00",
-      "title": "币安带单 · 鎏渊 · MU long",
-      "body": "**开仓**\n📈 MUUSDT 做多\n入场：809 USDT\n开单价值：80900 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5108371059752839168",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5108371059752839168",
-        "profile": "copy-5108371059752839168",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:99ad1e084b22f6d46e0b",
-      "category": "signal",
-      "ts": "2026-12-18T10:36:04+08:00",
-      "title": "币安带单 · 爽翻翻 · BTC long",
-      "body": "**开仓**\n📈 BTCUSDT 做多\n入场：44440.3 USDT\n开单价值：177.7612 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5261429206216458753",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5261429206216458753",
-        "profile": "copy-5261429206216458753",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:7cad5e3056db65840d82",
-      "category": "signal",
-      "ts": "2026-12-17T20:44:38+08:00",
-      "title": "币安带单 · 阿哲实记 · POWER long",
-      "body": "📈 POWERUSDT 做多\n入场：0.1415857 USDT\n开单价值：150.22243 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5256864043517141504",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5256864043517141504",
-        "profile": "copy-5256864043517141504",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:e163c75afa23a998f0f9",
-      "category": "signal",
-      "ts": "2026-12-17T22:07:37+08:00",
-      "title": "币安带单 · 阿哲实记 · CLO long",
-      "body": "📈 CLOUSDT 做多\n入场：0.0579 USDT\n开单价值：99.9933 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5256864043517141504",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5256864043517141504",
-        "profile": "copy-5256864043517141504",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:fe48e6fed64ef55b59f3",
-      "category": "signal",
-      "ts": "2026-12-17T22:08:32+08:00",
-      "title": "币安带单 · 阿哲实记 · STRK long",
-      "body": "📈 STRKUSDT 做多\n入场：0.04234378 USDT\n开单价值：200.01508 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5256864043517141504",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5256864043517141504",
-        "profile": "copy-5256864043517141504",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:4575f3af3cd11d358c2f",
-      "category": "signal",
-      "ts": "2026-12-17T22:26:27+08:00",
-      "title": "币安带单 · 阿哲实记 · NOT long",
-      "body": "**回合结算** 盈亏 -0.34%\n📈 NOTUSDT 做多\n入场：0.0003188 USDT\n开单价值：94.403056 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5256864043517141504",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5256864043517141504",
-        "profile": "copy-5256864043517141504",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:53ea814ecbe7ca5ade8d",
-      "category": "signal",
-      "ts": "2026-12-17T22:41:26+08:00",
-      "title": "币安带单 · 阿哲实记 · CLO long",
-      "body": "**回合结算** 盈亏 +5.02%\n📈 CLOUSDT 做多\n入场：0.05378 USDT\n开单价值：92.87806 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5256864043517141504",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5256864043517141504",
-        "profile": "copy-5256864043517141504",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:088044479d7a45d68ae1",
-      "category": "signal",
-      "ts": "2026-12-17T23:19:35+08:00",
-      "title": "币安带单 · 阿哲实记 · CLO long",
-      "body": "**回合结算** 盈亏 +5.02%\n📈 CLOUSDT 做多\n入场：0.0564781 USDT\n开单价值：100.02272 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5256864043517141504",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5256864043517141504",
-        "profile": "copy-5256864043517141504",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:c418a01044a1ee8dda00",
-      "category": "signal",
-      "ts": "2026-12-18T01:12:14+08:00",
-      "title": "币安带单 · 阿哲实记 · POWER long",
-      "body": "**开仓**\n📈 POWERUSDT 做多\n入场：0.1346272 USDT\n开单价值：456.38621 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5256864043517141504",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5256864043517141504",
-        "profile": "copy-5256864043517141504",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:cff624f100cb72414392",
-      "category": "signal",
-      "ts": "2026-12-18T01:15:03+08:00",
-      "title": "币安带单 · 阿哲实记 · NOT long",
-      "body": "**回合结算** 盈亏 -0.34%\n📈 NOTUSDT 做多\n入场：0.0003177 USDT\n开单价值：99.999887 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5256864043517141504",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5256864043517141504",
-        "profile": "copy-5256864043517141504",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:0f79194adfde1947f1b2",
-      "category": "signal",
-      "ts": "2026-12-18T01:15:48+08:00",
-      "title": "币安带单 · 阿哲实记 · INIT long",
-      "body": "📈 INITUSDT 做多\n入场：0.2321 USDT\n开单价值：99.803 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5256864043517141504",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5256864043517141504",
-        "profile": "copy-5256864043517141504",
-        "source_mode": "binance_copy_trading"
-      }
-    },
-    {
-      "id": "sig:binance_copy_trading:6c600d7a23967bc49a7e",
-      "category": "signal",
-      "ts": "2026-12-18T02:51:44+08:00",
-      "title": "币安带单 · 阿哲实记 · CLO long",
-      "body": "**开仓**\n📈 CLOUSDT 做多\n入场：0.0541 USDT\n开单价值：95.8111 USDT\nhttps://www.binance.com/zh-CN/copy-trading/lead-details/5256864043517141504",
-      "meta": {
-        "important": false,
-        "trade": true,
-        "handle": "copy-5256864043517141504",
-        "profile": "copy-5256864043517141504",
         "source_mode": "binance_copy_trading"
       }
     }
