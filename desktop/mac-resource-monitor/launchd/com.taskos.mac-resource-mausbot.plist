@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.taskos.mac-resource-mausbot</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/python3</string>
+    <string>__TASKOS_REPO__/desktop/mac-resource-monitor/trigger_mausbot_hourly.py</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Minute</key>
+    <integer>3</integer>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>__HOME__/Library/Logs/task-os-mac-resource/mausbot.log</string>
+  <key>StandardErrorPath</key>
+  <string>__HOME__/Library/Logs/task-os-mac-resource/mausbot.err</string>
+</dict>
+</plist>

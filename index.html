@@ -448,6 +448,17 @@
   .res-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
   .lw-bar { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-bottom: 8px; }
   .lw-bar input { flex: 1 1 240px; min-width: 0; }
+  .mr-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .mr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; margin-bottom: 10px; }
+  .mr-panel { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
+  .mr-row { display: grid; grid-template-columns: 88px 1fr auto; gap: 8px; align-items: center; font-size: 12px; margin: 4px 0; }
+  .mr-bar { height: 8px; background: #eef1f4; border-radius: 4px; overflow: hidden; }
+  .mr-bar span { display: block; height: 100%; background: #fd8c73; border-radius: 4px; }
+  .mr-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mr-val { font-variant-numeric: tabular-nums; color: var(--muted); }
+  .mr-kv { font-size: 13px; margin: 6px 0; }
+  .mr-bot { margin: 8px 0; padding: 10px 12px; background: #f6f8fa; border-left: 3px solid #fd8c73; }
+  .mr-ev { font-size: 12px; color: var(--muted); margin: 6px 0 0; padding-left: 18px; }
   .lw-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-bottom: 10px; }
   .lw-filters .res-tags { margin-bottom: 0; }
   .lw-range { flex-wrap: nowrap; }
@@ -748,6 +759,7 @@
     <a href="#resources" data-tab="resources">资源</a>
     <a href="#memo" data-tab="memo">备忘清单</a>
     <a href="#livewatch" data-tab="livewatch">实时关注</a>
+    <a href="#macresource" data-tab="macresource">mac资源占用</a>
   </div>
   <div class="tabs-right">
     <a href="#bots" data-tab="bots">Bot</a>
@@ -939,6 +951,13 @@
   <section class="tab" id="tab-memo">
     <h2 class="pagetitle">备忘清单：待额度充足时执行</h2>
     <div id="memo"><div class="nodata">加载中…</div></div>
+  </section>
+
+  <section class="tab" id="tab-macresource">
+    <h2 class="pagetitle">mac资源占用</h2>
+    <p class="hint" style="margin:0 0 8px">本机 SSD 写入与内存按小时汇总，并合并 <code>vpn_guard</code> 网络状态与 MausBot 小时结论。数据来自 <code>~/Library/Application Support/task-os-mac-resource/</code>，由桌面版 Tauri 只读加载；GitHub Pages 打开时仅提示在 macOS 桌面版查看。</p>
+    <div class="mr-toolbar"><button type="button" id="macResourceRefresh">刷新</button><span id="macResourceInfo" class="hint"></span></div>
+    <div id="macResourceHost"><div class="nodata">加载中…</div></div>
   </section>
 
   <section class="tab" id="tab-livewatch">
@@ -6853,7 +6872,7 @@
       history.replaceState(null, '', '#highvalue');
     }
     var focusView = FOCUS_VIEWS[parts[0]];
-    var tab = focusView ? 'focus' : (['cockpit', 'board', 'calendar', 'detail', 'memo', 'docs', 'resources', 'bots', 'livewatch', 'highvalue', 'cryptoops'].indexOf(parts[0]) >= 0 ? parts[0] : 'cockpit');
+    var tab = focusView ? 'focus' : (['cockpit', 'board', 'calendar', 'detail', 'memo', 'docs', 'resources', 'bots', 'livewatch', 'macresource', 'highvalue', 'cryptoops'].indexOf(parts[0]) >= 0 ? parts[0] : 'cockpit');
     setTab(tab);
     if (tab === 'cockpit') { renderCockpit(); loadCommandCenter(); }
     if (tab === 'board') renderBoardTab();
@@ -6884,6 +6903,10 @@
       if (parts[1] === 'creative' && location.hash !== '#bots/creative') history.replaceState(null, '', '#bots/creative');
     }
     if (tab === 'livewatch') { renderLiveWatch(); loadLiveWatch(); }
+    if (tab === 'macresource') {
+      if (window.TaskOsMacResource) TaskOsMacResource.load(true);
+      else if ($('macResourceHost')) $('macResourceHost').innerHTML = '<p class="nodata">脚本未加载。GitHub 网页版仅提示：请使用 macOS Task OS 桌面版查看本 tab。</p>';
+    }
     if (tab === 'highvalue') { if (!hvEditorActive()) renderHv(); loadHv(); renderHvc(); loadHvc(); }
     if (tab === 'cryptoops') {
       state.cryptoOps.pane = parts[1] === 'daily' ? 'daily' : parts[1] === 'chat' ? 'chat' : 'accounts';
@@ -7390,7 +7413,12 @@
     }, function () {});
   }
   hydrateTokenFromKeychain().then(load);
+  var macResRef = $('macResourceRefresh');
+  if (macResRef) macResRef.addEventListener('click', function () {
+    if (window.TaskOsMacResource) TaskOsMacResource.load(true);
+  });
 })();
 </script>
+<script src="desktop/board-extras/mac-resource-tab.js" defer></script>
 </body>
 </html>
