@@ -18,6 +18,9 @@ const KEYRING_USER: &str = "taskos.github_token";
 const PRIORITY_KEYRING_USER: &str = "taskos.priority_config";
 const WINDOW_POS_FILE: &str = "window-positions.json";
 const DEV_STATIC_PORT: u16 = 1420;
+const MAC_RESOURCE_SUBDIR: &str = "Library/Application Support/task-os-mac-resource";
+const MAC_RESOURCE_MAX_BYTES: usize = 2_000_000;
+const MAC_RESOURCE_HOURLY_TAIL_BYTES: usize = 512_000;
 
 /// `tauri dev` 会起本地静态服；开机自启或双击 debug exe 时通常没有该服务，需改走内嵌 dist。
 fn dev_static_server_available() -> bool {
@@ -712,6 +715,87 @@ async fn market_http_get(url: String) -> Result<PriorityHttpResponse, String> {
         .map_err(|err| err.to_string())?
 }
 
+fn mac_resource_data_dir() -> Result<PathBuf, String> {
+    let home = std::env::var("HOME").map_err(|_| "HOME is not set".to_string())?;
+    let dir = PathBuf::from(home).join(MAC_RESOURCE_SUBDIR);
+    Ok(dir)
+}
+
+fn mac_resource_leaf_name(key: &str) -> Option<&'static str> {
+    match key.trim() {
+        "latest" => Some("latest.json"),
+        "hourly" => Some("hourly.jsonl"),
+        "mausbot" => Some("mausbot-latest.json"),
+        _ => None,
+    }
+}
+
+fn read_tail_bytes(path: &PathBuf, max_tail: usize, max_total: usize) -> Result<String, String> {
+    let meta = fs::metadata(path).map_err(|e| e.to_string())?;
+    let len = meta.len() as usize;
+    if len > max_total {
+        return Err("mac resource file too large".into());
+    }
+    if len <= max_tail {
+        return fs::read_to_string(path).map_err(|e| e.to_string());
+    }
+    use std::io::{Read, Seek, SeekFrom};
+    let mut file = fs::File::open(path).map_err(|e| e.to_string())?;
+    file.seek(SeekFrom::End(-(max_tail as i64)))
+        .map_err(|e| e.to_string())?;
+    let mut buf = Vec::with_capacity(max_tail);
+    file.read_to_end(&mut buf).map_err(|e| e.to_string())?;
+    let text = String::from_utf8_lossy(&buf).into_owned();
+    if let Some(idx) = text.find('\n') {
+        return Ok(text[idx + 1..].to_string());
+    }
+    Ok(text)
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct MacResourceFilePayload {
+    key: String,
+    body: String,
+}
+
+#[tauri::command]
+fn read_mac_resource_monitor(file: String) -> Result<MacResourceFilePayload, String> {
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = file;
+        return Err("mac resource monitor is only available on macOS".into());
+    }
+
+    #[cfg(target_os = "macos")]
+    {
+        let key = file.trim().to_string();
+        let leaf = mac_resource_leaf_name(&key).ok_or("invalid mac resource file key")?;
+        let base = mac_resource_data_dir()?;
+        let path = base.join(leaf);
+        let canonical_base = base
+            .canonicalize()
+            .unwrap_or_else(|_| base.clone());
+        let canonical_path = path
+            .canonicalize()
+            .map_err(|_| format!("mac resource file not found: {leaf}"))?;
+        if !canonical_path.starts_with(&canonical_base) {
+            return Err("invalid mac resource path".into());
+        }
+        let body = if leaf == "hourly.jsonl" {
+            read_tail_bytes(&canonical_path, MAC_RESOURCE_HOURLY_TAIL_BYTES, MAC_RESOURCE_MAX_BYTES)?
+        } else {
+            let body = fs::read_to_string(&canonical_path)
+                .map_err(|e| format!("read mac resource file failed: {e}"))?;
+            if body.len() > MAC_RESOURCE_MAX_BYTES {
+                return Err("mac resource file too large".into());
+            }
+            body
+        };
+        Ok(MacResourceFilePayload { key, body })
+    }
+}
+
 #[tauri::command]
 fn set_price_bubble_layout(app: tauri::AppHandle, mode: String) -> Result<(), String> {
     let win = app
@@ -815,7 +899,8 @@ pub fn run() {
             priority_http_get,
             oi_report_queue_get,
             autoscript_live_feed_get,
-            market_http_get
+            market_http_get,
+            read_mac_resource_monitor
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
@@ -961,6 +1046,13 @@ mod tests {
         assert!(config.notify);
         assert!(config.secret.is_empty());
         assert!(config.base_url.is_empty());
+    }
+
+    #[test]
+    fn mac_resource_keys_are_fixed() {
+        assert_eq!(super::mac_resource_leaf_name("latest"), Some("latest.json"));
+        assert!(super::mac_resource_leaf_name("../etc/passwd").is_none());
+        assert!(super::mac_resource_leaf_name("latest.json").is_none());
     }
 
     #[test]
