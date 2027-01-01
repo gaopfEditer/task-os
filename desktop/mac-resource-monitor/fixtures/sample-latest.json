@@ -1,0 +1,40 @@
+{
+  "updatedAt": "2026-12-21T00:05:00Z",
+  "platform": "darwin",
+  "currentSnapshot": {
+    "diskWriteTotalBytes": 1200000000000,
+    "memory": {
+      "activeBytes": 8000000000,
+      "wiredBytes": 2000000000,
+      "compressedBytes": 1500000000,
+      "pressureSnippet": "System-wide memory free percentage: 45%",
+      "swap": "total = 1024.00M"
+    },
+    "processCount": 42
+  },
+  "currentHour": {
+    "hourKey": "2026-12-21T08",
+    "diskWriteBytes": 3500000000,
+    "samples": 1,
+    "topDiskApps": [
+      { "app": "Cursor", "diskWriteDelta": 2800000000, "memBytes": 1200000000 },
+      { "app": "Slack", "diskWriteDelta": 400000000, "memBytes": 600000000 }
+    ],
+    "topMemApps": [
+      { "app": "Cursor", "diskWriteDelta": 2800000000, "memBytes": 1200000000 }
+    ],
+    "vpn": {
+      "currentProxy": { "port": 7890, "owner": "clash", "ok": true, "node": "HK-1" },
+      "state": { "last_action": "ok", "last_health": "2026-12-21T00:04:00Z" },
+      "hourEvents": [{ "ts": "2026-12-21T00:03:00Z", "type": "health" }]
+    },
+    "mausbot": { "status": "missing", "conclusion": null }
+  },
+  "hourlyRecent": [],
+  "vpn": {
+    "currentProxy": { "port": 7890, "owner": "clash", "ok": true },
+    "state": {},
+    "hourEvents": []
+  },
+  "mausbot": { "status": "missing", "conclusion": null }
+}

@@ -24,6 +24,7 @@ for (const name of [
   "price-bubble.js",
   "price-bubble.css",
   "priority-footer.js",
+  "mac-resource-tab.js",
 ]) {
   const src = join(extrasDir, name);
   if (!existsSync(src)) {
@@ -47,6 +48,13 @@ if (!html.includes(marker)) {
     '<script src="market-symbols.js" defer></script>\n<script src="taskos-desktop.js" defer></script>'
   );
 }
+if (!html.includes("mac-resource-tab.js")) {
+  html = html.replace(
+    '<script src="taskos-desktop.js" defer></script>',
+    '<script src="taskos-desktop.js" defer></script>\n<script src="mac-resource-tab.js" defer></script>'
+  );
+}
+html = html.replaceAll("desktop/board-extras/mac-resource-tab.js", "mac-resource-tab.js");
 writeFileSync(join(dist, "index.html"), html);
 
 mkdirSync(join(dist, "data"), { recursive: true });

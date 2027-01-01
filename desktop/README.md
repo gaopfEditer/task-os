@@ -31,6 +31,10 @@ npm run tauri:build      # 发布：内嵌 dist，产物在 src-tauri/target/rel
 
 发布版 `tauri build` 将 dist 打进安装包，不依赖本地服务。
 
+### macOS：看板「mac资源占用」
+
+本机监控脚本与 launchd 模板在 [`mac-resource-monitor/README.md`](mac-resource-monitor/README.md)。安装 launchd 并重建桌面应用后，看板会从 `~/Library/Application Support/task-os-mac-resource/` 经 Tauri 命令 `read_mac_resource_monitor` 只读展示（GitHub Pages 上同一 tab 仅提示使用桌面版）。
+
 ### 自定义图标（可选）
 
 ```bash
